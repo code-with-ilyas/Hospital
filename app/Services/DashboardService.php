@@ -115,6 +115,25 @@ class DashboardService
             $invoicesToday = \App\Models\BillingInvoice::whereDate('invoice_date', now()->toDateString())->where('status', '!=', 'void')->count();
         }
 
+        // Phase 5B: HR + general inventory KPIs.
+        $staffOnLeaveToday = 0;
+        $staffPresentToday = 0;
+        $generalLowStock = 0;
+        $pendingPos = 0;
+        $payrollStatus = '—';
+        if (Schema::hasTable('hr_attendances')) {
+            $staffOnLeaveToday = \App\Models\HrAttendance::whereDate('date', now()->toDateString())->where('status', 'on_leave')->count();
+            $staffPresentToday = \App\Models\HrAttendance::whereDate('date', now()->toDateString())->whereIn('status', ['present', 'late', 'half_day'])->count();
+        }
+        if (Schema::hasTable('inv_items')) {
+            $generalLowStock = app(InventoryService::class)->lowStockItems()->count();
+            $pendingPos = \App\Models\InvPurchaseOrder::where('status', 'pending')->count();
+        }
+        if (Schema::hasTable('hr_payrolls')) {
+            $currentPayroll = \App\Models\HrPayroll::where('year', now()->year)->where('month', now()->month)->first();
+            $payrollStatus = $currentPayroll ? ($currentPayroll->isFinalized() ? 'Finalized' : 'Draft') : 'Not generated';
+        }
+
         return [
             ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
             ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
@@ -146,6 +165,11 @@ class DashboardService
             ['key' => 'ot_in_progress', 'label' => 'Surgeries In Progress', 'value' => $surgeriesInProgress, 'icon' => 'activity', 'tone' => 'teal', 'phase' => 4],
             ['key' => 'departments', 'label' => 'Departments', 'value' => Department::where('is_active', true)->count(), 'icon' => 'building-2', 'tone' => 'blue', 'phase' => 1],
             ['key' => 'staff_total', 'label' => 'Total Staff Users', 'value' => User::where('is_active', true)->count(), 'icon' => 'user-cog', 'tone' => 'teal', 'phase' => 1],
+            ['key' => 'staff_present', 'label' => 'Staff Present Today', 'value' => $staffPresentToday, 'icon' => 'user-check', 'tone' => 'teal', 'phase' => 5],
+            ['key' => 'staff_on_leave', 'label' => 'Staff on Leave Today', 'value' => $staffOnLeaveToday, 'icon' => 'calendar-days', 'tone' => 'amber', 'phase' => 5],
+            ['key' => 'payroll_status', 'label' => 'Payroll — '.now()->format('M Y'), 'value' => $payrollStatus, 'icon' => 'wallet', 'tone' => 'blue', 'phase' => 5],
+            ['key' => 'inventory_low_stock', 'label' => 'Inventory Low Stock', 'value' => $generalLowStock, 'icon' => 'package', 'tone' => 'red', 'phase' => 5],
+            ['key' => 'pending_pos', 'label' => 'POs Pending Approval', 'value' => $pendingPos, 'icon' => 'clipboard-list', 'tone' => 'amber', 'phase' => 5],
         ];
     }
 
