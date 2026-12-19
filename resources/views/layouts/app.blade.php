@@ -196,8 +196,12 @@
                 {{ $header }}
             @endisset
             @if(session('success'))
-                <div class="mb-4 flex items-start gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900">
-                    <x-icon name="check" class="mt-0.5 h-5 w-5 shrink-0" /> {{ session('success') }}
+                {{-- Small success toast (bottom-right, auto-dismiss) — no big popups --}}
+                <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 6000)"
+                     class="fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-2.5 rounded-2xl bg-navy-900 px-4 py-3 text-sm font-medium text-white shadow-lift dark:bg-white dark:text-navy-900">
+                    <x-icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-tealmed-300 dark:text-tealmed-600" />
+                    <span>{{ session('success') }}</span>
+                    <button @click="show = false" class="ml-1 shrink-0 text-white/60 hover:text-white dark:text-navy-400 dark:hover:text-navy-900"><x-icon name="x" class="h-4 w-4" /></button>
                 </div>
             @endif
             @if(session('error'))

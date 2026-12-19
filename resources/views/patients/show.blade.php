@@ -40,9 +40,9 @@
 
     <div x-data="{ tab: 'overview' }" class="mt-6">
         <div class="flex flex-wrap gap-2">
-            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments'] as $key => $label)
+            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments', 'admissions' => 'Admissions (IPD)'] as $key => $label)
                 <button @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'bg-navy-900 text-white dark:bg-white dark:text-navy-900' : 'bg-white text-navy-900 ring-1 ring-navy-200 hover:bg-navy-50 dark:bg-navy-900 dark:text-slate-100 dark:ring-navy-700'"
-                        class="rounded-full px-4 py-2 text-sm font-semibold transition">{{ $label }}@if($key === 'documents') ({{ $patient->documents->count() }})@endif</button>
+                        class="rounded-full px-4 py-2 text-sm font-semibold transition">{{ $label }}@if($key === 'documents') ({{ $patient->documents->count() }})@endif @if($key === 'admissions' && ($admissions ?? collect())->isNotEmpty()) ({{ $admissions->count() }})@endif</button>
             @endforeach
         </div>
 
@@ -191,6 +191,45 @@
                     <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="calendar-days" class="h-7 w-7" /></span>
                     <p class="mt-4 font-bold text-slate-900 dark:text-white">No appointments yet</p>
                     <p class="mt-1 text-sm text-slate-500">Book this patient's first appointment from the button above.</p>
+                </div>
+            @endif
+        </div>
+
+        {{-- Admissions history (Phase 3A IPD) --}}
+        <div x-show="tab === 'admissions'" x-cloak class="mt-4">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                @if($activeAdmission ?? null)
+                    <p class="flex items-center gap-2 text-sm font-semibold text-tealmed-700 dark:text-tealmed-300"><x-icon name="bed-double" class="h-5 w-5" /> Currently admitted — {{ $activeAdmission->ward->name }} Bed {{ $activeAdmission->bed?->bed_number }} (Day {{ $activeAdmission->dayOfStay() }})</p>
+                @else
+                    <p class="text-sm text-slate-500">This patient is not admitted right now.</p>
+                @endif
+                @can('ipd.create')
+                    @unless($activeAdmission ?? null)
+                        <a href="{{ route('admissions.create', ['patient_id' => $patient->id]) }}" class="btn-teal !px-4 !py-2 text-xs"><x-icon name="plus" class="h-4 w-4" /> Admit Patient</a>
+                    @endunless
+                @endcan
+            </div>
+            @if(($admissions ?? collect())->isNotEmpty())
+                <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+                    <thead><tr><th>Admission</th><th class="hidden sm:table-cell">Ward / Bed</th><th class="hidden md:table-cell">Doctor</th><th class="hidden lg:table-cell">Diagnosis</th><th>Status</th><th class="text-right">IPD</th></tr></thead>
+                    <tbody>
+                        @foreach($admissions as $admission)
+                            <tr>
+                                <td class="whitespace-nowrap font-semibold">{{ $admission->admitted_at->format('d-m-Y') }}<span class="block text-xs font-normal text-slate-400">{{ $admission->admission_number }} · {{ $admission->dayOfStay() }} day(s)@if($admission->discharged_at) · out {{ $admission->discharged_at->format('d-m-Y') }}@endif</span></td>
+                                <td class="hidden sm:table-cell">{{ $admission->ward->name }}<span class="block text-xs text-slate-400">Bed {{ $admission->bed?->bed_number }}</span></td>
+                                <td class="hidden md:table-cell">{{ $admission->doctor->name }}</td>
+                                <td class="hidden max-w-[220px] lg:table-cell"><span class="block truncate" title="{{ $admission->diagnosis }}">{{ $admission->diagnosis ?: '—' }}</span></td>
+                                <td><span class="badge whitespace-nowrap ring-1 {{ $admission->statusBadgeClasses() }}">{{ $admission->statusLabel() }}</span></td>
+                                <td class="text-right"><a href="{{ route('admissions.show', $admission) }}" class="rounded-full bg-tealmed-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-tealmed-500">View IPD</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table></div></div>
+            @else
+                <div class="card p-10 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="bed-double" class="h-7 w-7" /></span>
+                    <p class="mt-4 font-bold text-slate-900 dark:text-white">No admissions yet</p>
+                    <p class="mt-1 text-sm text-slate-500">IPD admissions with ward, bed, doctor and discharge summaries will appear here.</p>
                 </div>
             @endif
         </div>

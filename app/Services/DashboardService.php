@@ -34,6 +34,23 @@ class DashboardService
             $opdCompletedToday = \App\Models\OpdVisit::whereDate('visit_date', now()->toDateString())->where('status', 'completed')->count();
         }
 
+        // Phase 3A: real IPD + bed counts.
+        $admittedPatients = 0;
+        $admissionsToday = 0;
+        $dischargesToday = 0;
+        $bedsAvailable = 0;
+        $bedsOccupied = 0;
+        if (Schema::hasTable('admissions')) {
+            $admittedPatients = \App\Models\Admission::active()->count();
+            $admissionsToday = \App\Models\Admission::whereDate('admitted_at', now()->toDateString())->count();
+            $dischargesToday = \App\Models\Admission::whereDate('discharged_at', now()->toDateString())
+                ->whereIn('status', \App\Models\Admission::OUTCOMES)->count();
+        }
+        if (Schema::hasTable('beds')) {
+            $bedsAvailable = \App\Models\Bed::available()->count();
+            $bedsOccupied = \App\Models\Bed::where('status', 'occupied')->count();
+        }
+
         return [
             ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
             ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
@@ -41,11 +58,12 @@ class DashboardService
             ['key' => 'opd_completed', 'label' => 'OPD Completed Today', 'value' => $opdCompletedToday, 'icon' => 'calendar-check', 'tone' => 'teal', 'phase' => 2],
             ['key' => 'doctors_total', 'label' => 'Total Doctors', 'value' => $doctorsTotal, 'icon' => 'stethoscope', 'tone' => 'blue', 'phase' => 1],
             ['key' => 'doctors_available', 'label' => 'Available Doctors', 'value' => $doctorsAvailable, 'icon' => 'user-check', 'tone' => 'teal', 'phase' => 1],
-            ['key' => 'admitted', 'label' => 'Admitted Patients', 'value' => $this->countIfExists('admissions'), 'icon' => 'bed-double', 'tone' => 'blue', 'phase' => 3],
-            ['key' => 'discharged', 'label' => 'Discharged Patients', 'value' => 0, 'icon' => 'log-out', 'tone' => 'teal', 'phase' => 3],
+            ['key' => 'admitted', 'label' => 'Admitted Patients', 'value' => $admittedPatients, 'icon' => 'bed-double', 'tone' => 'blue', 'phase' => 3],
+            ['key' => 'admissions_today', 'label' => 'Admissions Today', 'value' => $admissionsToday, 'icon' => 'log-in', 'tone' => 'teal', 'phase' => 3],
+            ['key' => 'discharged', 'label' => 'Discharges Today', 'value' => $dischargesToday, 'icon' => 'log-out', 'tone' => 'teal', 'phase' => 3],
             ['key' => 'emergency', 'label' => 'Emergency Patients', 'value' => $this->countIfExists('emergency_cases'), 'icon' => 'siren', 'tone' => 'red', 'phase' => 3],
-            ['key' => 'beds_available', 'label' => 'Available Beds', 'value' => $this->countIfExists('beds'), 'icon' => 'bed', 'tone' => 'teal', 'phase' => 3],
-            ['key' => 'beds_occupied', 'label' => 'Occupied Beds', 'value' => 0, 'icon' => 'bed', 'tone' => 'amber', 'phase' => 3],
+            ['key' => 'beds_available', 'label' => 'Available Beds', 'value' => $bedsAvailable, 'icon' => 'bed', 'tone' => 'teal', 'phase' => 3],
+            ['key' => 'beds_occupied', 'label' => 'Occupied Beds', 'value' => $bedsOccupied, 'icon' => 'bed', 'tone' => 'amber', 'phase' => 3],
             ['key' => 'revenue_today', 'label' => "Today's Revenue", 'value' => 0, 'money' => true, 'icon' => 'banknote', 'tone' => 'teal', 'phase' => 5],
             ['key' => 'revenue_month', 'label' => 'Monthly Revenue', 'value' => 0, 'money' => true, 'icon' => 'trending-up', 'tone' => 'blue', 'phase' => 5],
             ['key' => 'pending_payments', 'label' => 'Pending Payments', 'value' => 0, 'money' => true, 'icon' => 'clock', 'tone' => 'amber', 'phase' => 5],
@@ -109,10 +127,10 @@ class DashboardService
             'registrations_empty' => array_sum($regData) === 0,
             'beds' => json_encode([
                 'type' => 'doughnut',
-                'data' => ['labels' => ['Available', 'Occupied', 'Reserved', 'Cleaning'], 'datasets' => [['data' => [0, 0, 0, 0], 'backgroundColor' => ['#0d9488', '#0F2A4A', '#f59e0b', '#94a3b8']]]],
+                'data' => ['labels' => ['Available', 'Occupied', 'Reserved', 'Cleaning'], 'datasets' => [['data' => $this->bedStatusCounts(), 'backgroundColor' => ['#0d9488', '#0F2A4A', '#f59e0b', '#94a3b8']]]],
                 'options' => ['responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['position' => 'bottom']]],
             ]),
-            'beds_empty' => true,
+            'beds_empty' => array_sum($this->bedStatusCounts()) === 0,
             'departments' => json_encode([
                 'type' => 'bar',
                 'data' => ['labels' => $deptLabels, 'datasets' => [['label' => 'Doctors', 'data' => $deptData, 'backgroundColor' => '#0d9488', 'borderRadius' => 6]]],
@@ -124,6 +142,22 @@ class DashboardService
     public function recentNotifications(User $user)
     {
         return AppNotification::visibleTo($user)->latest()->limit(6)->get();
+    }
+
+    /** [available, occupied, reserved, cleaning] — real bed counts (Phase 3A). */
+    private function bedStatusCounts(): array
+    {
+        if (! Schema::hasTable('beds')) {
+            return [0, 0, 0, 0];
+        }
+        $counts = \App\Models\Bed::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+
+        return [
+            (int) ($counts['available'] ?? 0),
+            (int) ($counts['occupied'] ?? 0),
+            (int) ($counts['reserved'] ?? 0),
+            (int) ($counts['cleaning'] ?? 0),
+        ];
     }
 
     private function countIfExists(string $table): int

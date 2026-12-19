@@ -43,13 +43,13 @@
         <div class="card p-6">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold text-slate-900 dark:text-white">Bed Occupancy</h2>
-                <span class="badge bg-navy-50 text-navy-600 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700">Phase 3</span>
+                @can('wards.view')<a href="{{ route('wards.index') }}" class="text-xs font-semibold text-tealmed-600 hover:underline">Open Bed Board →</a>@endcan
             </div>
             <div class="relative mt-4 h-64">
                 <canvas data-chart-config='{!! $charts['beds'] !!}'></canvas>
                 @if($charts['beds_empty'])
                     <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">Wards & beds arrive in Phase 3</p>
+                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">No beds yet — add wards &amp; beds to see occupancy</p>
                     </div>
                 @endif
             </div>

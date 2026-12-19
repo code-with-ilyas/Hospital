@@ -12,6 +12,13 @@
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Token {{ $visit->token }} · {{ $visit->doctor->name }} ({{ $visit->doctor->department?->name }}) · {{ $visit->statusLabel() }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
+                @can('ipd.create')
+                    @if($visit->admission)
+                        <a href="{{ route('admissions.show', $visit->admission) }}" class="btn-teal"><x-icon name="bed-double" class="h-4 w-4" /> View IPD Admission</a>
+                    @elseif($visit->status !== 'cancelled')
+                        <a href="{{ route('admissions.create', ['opd_visit_id' => $visit->id]) }}" class="btn-teal"><x-icon name="bed-double" class="h-4 w-4" /> Admit Patient (IPD)</a>
+                    @endif
+                @endcan
                 @if($visit->prescription)
                     <a href="{{ route('opd.prescription.print', $visit) }}" target="_blank" class="btn-ghost"><x-icon name="printer" class="h-4 w-4" /> Prescription</a>
                     <a href="{{ route('opd.prescription.pdf', $visit) }}" class="btn-ghost"><x-icon name="download" class="h-4 w-4" /> PDF</a>

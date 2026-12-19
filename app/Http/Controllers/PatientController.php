@@ -105,11 +105,21 @@ class PatientController extends Controller
             $visits = $patient->opdVisits()->with(['doctor', 'prescription', 'bill'])->limit(15)->get();
         }
 
+        // Phase 3A: real IPD admission history.
+        $admissions = collect();
+        $activeAdmission = null;
+        if (Schema::hasTable('admissions')) {
+            $admissions = $patient->admissions()->with(['doctor', 'ward', 'bed'])->limit(15)->get();
+            $activeAdmission = $admissions->firstWhere(fn ($a) => $a->isActive());
+        }
+
         return view('patients.show', [
             'patient' => $patient,
             'visits' => $visits,
             'appointments' => $appointments,
             'hasAppointmentsTable' => Schema::hasTable('appointments'),
+            'admissions' => $admissions,
+            'activeAdmission' => $activeAdmission,
         ]);
     }
 
