@@ -13,7 +13,7 @@ class Doctor extends Model
 {
     protected $fillable = [
         'user_id', 'department_id', 'name', 'specialization', 'qualifications',
-        'photo', 'consultation_fee', 'experience_years', 'bio',
+        'photo', 'consultation_fee', 'commission_percent', 'experience_years', 'bio',
         'is_featured', 'is_available', 'is_active',
     ];
 
@@ -21,6 +21,7 @@ class Doctor extends Model
     {
         return [
             'consultation_fee' => 'decimal:2',
+            'commission_percent' => 'decimal:2',
             'is_featured' => 'boolean',
             'is_available' => 'boolean',
             'is_active' => 'boolean',
@@ -35,6 +36,12 @@ class Doctor extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Phase 5B: linked HR employee record (salary / payslips). */
+    public function employee(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(HrEmployee::class);
     }
 
     public function photoUrl(): ?string
