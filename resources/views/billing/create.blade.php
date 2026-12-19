@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 5A · Billing</p>
+                <p class="eyebrow">Billing</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">New Invoice</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Pick the patient and the encounter — OPD, bed, doctor visits, pharmacy, lab, radiology and OT charges are collected automatically.</p>
             </div>
@@ -73,7 +73,7 @@
                 <p x-show="!patient" class="text-sm text-slate-500">Select a patient to preview pending charges.</p>
                 <p x-show="loading" x-cloak class="text-sm text-slate-500">Collecting charges…</p>
                 <div x-show="patient && !loading" x-cloak>
-                    <div class="overflow-x-hidden"><table class="hms-table w-full">
+                    <div class="table-scroll"><table class="hms-table w-full">
                         <thead><tr><th>Charge</th><th>Source</th><th>Qty</th><th>Rate</th><th class="text-right">Amount</th></tr></thead>
                         <tbody>
                             <template x-for="(c, i) in charges" :key="i">
@@ -114,7 +114,8 @@
                 admissionId: '', opdVisitId: '', charges: [], subtotal: '', loading: false,
                 init() {
                     @if($patient)
-                        this.patient = @json(['id' => $patient->id, 'full_name' => $patient->full_name, 'mr_number' => $patient->mr_number, 'phone' => $patient->phone]);
+                        @php($patientJson = ['id' => $patient->id, 'full_name' => $patient->full_name, 'mr_number' => $patient->mr_number, 'phone' => $patient->phone])
+                        this.patient = @json($patientJson);
                         this.q = this.patient.full_name;
                         this.loadEncounters().then(() => {
                             @if($admissionId) this.encounterType = 'admission'; this.admissionId = '{{ $admissionId }}'; @endif

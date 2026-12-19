@@ -5,7 +5,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 2B · Scheduling</p>
+                <p class="eyebrow">Scheduling</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Appointments</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Today: {{ ($todayCounts['scheduled'] ?? 0) + ($todayCounts['confirmed'] ?? 0) }} upcoming · {{ $todayCounts['checked_in'] ?? 0 }} checked in · {{ $todayCounts['completed'] ?? 0 }} completed. Double-booking is blocked at the database level.</p>
             </div>

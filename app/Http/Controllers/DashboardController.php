@@ -3,12 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Services\DashboardService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(DashboardService $dashboard): View
+    public function index(DashboardService $dashboard): View|RedirectResponse
     {
+        // Phase 6B: Patient-role accounts belong to the Patient Portal.
+        if (auth()->user()->hasRole('Patient') && ! auth()->user()->can('patients.view')) {
+            return redirect()->route('portal');
+        }
+
         return view('dashboard', [
             'kpis' => $dashboard->kpis(),
             'charts' => $dashboard->charts(),
@@ -23,6 +29,10 @@ class DashboardController extends Controller
             'todayAppointments' => \Illuminate\Support\Facades\Schema::hasTable('appointments')
                 ? \App\Models\Appointment::with(['patient', 'doctor'])->forDate(now())->orderBy('slot_start')->limit(6)->get()
                 : collect(),
+            // Phase 7: backup status card (admins only — backups.view).
+            'backupStatus' => auth()->user()->can('backups.view') && \Illuminate\Support\Facades\Schema::hasTable('backups')
+                ? app(\App\Services\BackupService::class)->status()
+                : null,
         ]);
     }
 }

@@ -166,6 +166,24 @@ class Patient extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** Phase 6B: notification channel opt-in/out for this patient. */
+    public function notificationPreference(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(NotificationPreference::class);
+    }
+
+    /** Phase 6B: outbound notification messages for this patient. */
+    public function notificationMessages(): HasMany
+    {
+        return $this->hasMany(NotificationMessage::class)->latest('id');
+    }
+
+    /** Phase 6B: portal OTP challenges for this patient. */
+    public function portalOtps(): HasMany
+    {
+        return $this->hasMany(PatientPortalOtp::class)->latest('id');
+    }
+
     public function photoUrl(): ?string
     {
         return PublicImage::url($this->photo);

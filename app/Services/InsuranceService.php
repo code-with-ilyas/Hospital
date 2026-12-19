@@ -148,7 +148,12 @@ class InsuranceService
             AuditLogger::log('insurance.claim_approved', $claim,
                 "Claim {$claim->claim_number} approved — approved {$claim->approvedLabel()} of claimed {$claim->claimedLabel()}; patient payable {$claim->patientPayableLabel()}");
 
-            return $claim->fresh();
+            $approved = $claim->fresh();
+
+            // Phase 6B: notify the patient (idempotent, never blocks the decision).
+            app(NotificationService::class)->safe(fn ($n) => $n->claimDecided($approved));
+
+            return $approved;
         });
     }
 
@@ -175,7 +180,12 @@ class InsuranceService
             AuditLogger::log('insurance.claim_rejected', $claim,
                 "Claim {$claim->claim_number} rejected — {$reason}. A new claim can now be opened on this invoice.");
 
-            return $claim->fresh();
+            $rejected = $claim->fresh();
+
+            // Phase 6B: notify the patient (idempotent, never blocks the decision).
+            app(NotificationService::class)->safe(fn ($n) => $n->claimDecided($rejected));
+
+            return $rejected;
         });
     }
 
@@ -259,6 +269,11 @@ class InsuranceService
 
             AuditLogger::log('insurance.claim_payment', $claim,
                 "Insurance payment ".Money::pkr($amountPaisa)." received for claim {$claim->claim_number} — receipt {$billingPayment->receipt_number}; company outstanding ".Money::pkr($claim->companyOutstandingPaisa()).", invoice balance ".$invoice->fresh()->balanceLabel());
+
+            // Phase 6B: notify the patient once the claim is fully paid (idempotent).
+            if ($claim->status === 'paid') {
+                app(NotificationService::class)->safe(fn ($n) => $n->claimPaid($claim->fresh()));
+            }
 
             return $payment;
         });

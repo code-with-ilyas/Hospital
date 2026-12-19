@@ -33,7 +33,7 @@ class AppointmentController extends Controller
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('search'), fn ($q) => $q->whereHas('patient', fn ($p) => $p->search($request->search)))
             ->orderBy('slot_start')
-            ->paginate(15)
+            ->paginate(5)
             ->withQueryString();
 
         // Waiting entries surfaced for the selected date (a freed slot shows here).
@@ -131,6 +131,9 @@ class AppointmentController extends Controller
         }
 
         AuditLogger::log('appointments.created', $appointment, "Appointment booked: {$appointment->patient->full_name} with {$doctor->name} on {$data['date']} {$data['slot_start']}");
+
+        // Phase 6B: booking confirmation to the patient (never blocks booking).
+        app(\App\Services\NotificationService::class)->safe(fn ($n) => $n->appointmentBooked($appointment));
 
         return redirect()->route('appointments.index', ['date' => $data['date']])
             ->with('success', "Appointment booked for {$appointment->patient->full_name} with {$doctor->name} at {$appointment->slotLabel()}.");

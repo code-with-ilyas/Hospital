@@ -22,7 +22,7 @@ class UserController extends Controller
                 ->orWhere('email', 'like', '%'.$request->search.'%')))
             ->when($request->filled('role'), fn ($q) => $q->role($request->role))
             ->orderBy('name')
-            ->paginate(10)->withQueryString();
+            ->paginate(5)->withQueryString();
 
         return view('users.index', [
             'users' => $users,
@@ -60,10 +60,15 @@ class UserController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
+        $previousRoles = $user->getRoleNames()->all();
         $user->update($data);
         $user->syncRoles([$request->role]);
 
         AuditLogger::log('users.updated', $user, "User '{$user->name}' updated (role {$request->role})");
+        // Phase 7: role changes get their own searchable audit action.
+        if ($previousRoles !== [$request->role]) {
+            AuditLogger::log('users.role_changed', $user, "User '{$user->name}' role changed from ".implode(', ', $previousRoles ?: ['none'])." to {$request->role}");
+        }
 
         return back()->with('success', 'User updated successfully.');
     }

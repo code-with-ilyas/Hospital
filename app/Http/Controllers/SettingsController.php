@@ -32,11 +32,28 @@ class SettingsController extends Controller
 
         unset($data['logo'], $data['remove_logo'], $data['favicon'], $data['remove_favicon']);
 
+        // Phase 7 toggles: an unchecked checkbox submits nothing, so read
+        // them explicitly — otherwise turning a policy OFF would never save.
+        $securityKeys = ['session_timeout_minutes', 'password_min_length', 'password_require_mixed_case', 'password_require_number', 'backup_retention_count'];
+        $securityChanged = false;
+        foreach (['password_require_mixed_case', 'password_require_number'] as $toggle) {
+            $data[$toggle] = $request->boolean($toggle) ? '1' : '0';
+        }
+        foreach ($securityKeys as $key) {
+            if (array_key_exists($key, $data) && (string) $data[$key] !== (string) Setting::get($key)) {
+                $securityChanged = true;
+            }
+        }
+
         foreach ($data as $key => $value) {
-            Setting::set($key, $value);
+            Setting::set($key, $value, in_array($key, $securityKeys, true) ? 'security' : 'general');
         }
 
         AuditLogger::log('settings.updated', null, 'Hospital settings updated');
+        // Phase 7: security-setting changes get their own audit action.
+        if ($securityChanged) {
+            AuditLogger::log('security.settings_updated', null, 'Security settings updated (session timeout / password policy / backup retention)');
+        }
 
         return back()->with('success', 'Settings saved successfully.');
     }

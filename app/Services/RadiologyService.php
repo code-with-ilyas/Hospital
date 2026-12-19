@@ -236,6 +236,9 @@ class RadiologyService
             "Report verified & released: {$study->study_number} ({$study->investigation->name}) for {$study->patient->full_name}"
             .($report->is_critical ? ' [CRITICAL]' : ''));
 
+        // Phase 6B: tell the patient their report is ready (idempotent).
+        app(NotificationService::class)->safe(fn ($n) => $n->radiologyReportReady($study));
+
         $this->notifyOrderingDoctor($study,
             $report->is_critical ? 'Critical radiology report verified' : 'Radiology report ready',
             "{$study->study_number} — {$study->patient->full_name}: {$study->investigation->name} report verified. Impression: ".\Illuminate\Support\Str::limit($report->impression, 120));

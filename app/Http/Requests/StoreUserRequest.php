@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PasswordPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
@@ -24,8 +24,8 @@ class StoreUserRequest extends FormRequest
             'role' => ['required', 'exists:roles,name'],
             'is_active' => ['nullable', 'boolean'],
             'password' => $userId
-                ? ['nullable', 'confirmed', Password::defaults()]
-                : ['required', 'confirmed', Password::defaults()],
+                ? ['nullable', 'confirmed', PasswordPolicy::rule()]
+                : ['required', 'confirmed', PasswordPolicy::rule()],
         ];
     }
 }

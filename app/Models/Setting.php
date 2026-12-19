@@ -34,8 +34,18 @@ class Setting extends Model
             // Phase 6A ambulance rates (integer paisa). Zero = free ambulance.
             'ambulance_base_charge_paisa' => '250000',
             'ambulance_per_km_paisa' => '15000',
+            // Phase 6B SMS gateway (empty URL = SMS honestly skipped).
+            'sms_gateway_url' => '',
+            'sms_gateway_token' => '',
             'invoice_footer' => 'Thank you for choosing City Care Hospital. Get well soon.',
             'receipt_footer' => 'This is a computer-generated receipt.',
+            // Phase 7 security: idle session timeout (minutes; 0 disables),
+            // password policy for NEW passwords, backup retention count.
+            'session_timeout_minutes' => '120',
+            'password_min_length' => '10',
+            'password_require_mixed_case' => '1',
+            'password_require_number' => '1',
+            'backup_retention_count' => '7',
         ];
     }
 

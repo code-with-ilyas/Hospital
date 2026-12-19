@@ -17,7 +17,7 @@ class DepartmentController extends Controller
         $departments = Department::withCount(['doctors' => fn ($q) => $q->where('is_active', true)])
             ->when($request->filled('search'), fn ($q) => $q->where('name', 'like', '%'.$request->search.'%'))
             ->orderBy('sort_order')->orderBy('name')
-            ->paginate(10)->withQueryString();
+            ->paginate(5)->withQueryString();
 
         return view('departments.index', compact('departments'));
     }

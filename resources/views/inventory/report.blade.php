@@ -5,7 +5,7 @@
             <a href="{{ route('inventory.index') }}" class="hover:text-navy-900 dark:hover:text-white">Inventory</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">Stock Report</span>
         </nav>
-        <p class="eyebrow">Phase 5B · Inventory</p>
+        <p class="eyebrow">Inventory</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Store-wise Stock &amp; Valuation</h1><div class="teal-rule !mt-3"></div>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Valuation uses weighted-average cost (recomputed on every GRN). Total value: <strong>{{ \App\Support\Money::pkr($report['grand_total_paisa']) }}</strong></p>
     </x-slot>
@@ -15,7 +15,7 @@
                 <h2 class="font-bold text-slate-900 dark:text-white">{{ $row['store']->name }}</h2>
                 <span class="badge bg-navy-50 text-navy-700 ring-navy-100 dark:bg-navy-800 dark:text-slate-200">{{ $row['items'] }} items · {{ \App\Support\Money::pkr($row['value_paisa']) }}</span>
             </div><div class="teal-rule !mt-2"></div>
-            <div class="table-wrap mt-4"><div class="overflow-x-hidden"><table class="hms-table w-full">
+            <div class="table-wrap mt-4"><div class="table-scroll"><table class="hms-table w-full">
                 <thead><tr><th>Item</th><th>Qty</th><th class="hidden sm:table-cell">Avg Cost</th><th>Value</th></tr></thead>
                 <tbody>
                     @forelse($row['balances'] as $balance)

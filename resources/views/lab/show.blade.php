@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 4A · Laboratory</p>
+                <p class="eyebrow">Laboratory</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Lab Order {{ $order->order_number }}</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ \App\Models\LabOrder::SOURCES[$order->source] ?? $order->source }} · Ordered {{ $order->ordered_at->format('d-m-Y g:i A') }}@if($order->priority === 'urgent') · <span class="font-bold text-red-600">URGENT</span>@endif · {{ $order->totalLabel() }}</p>
             </div>

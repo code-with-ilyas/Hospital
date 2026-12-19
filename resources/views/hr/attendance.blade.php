@@ -5,7 +5,7 @@
             <a href="{{ route('hr.index') }}" class="hover:text-navy-900 dark:hover:text-white">HR &amp; Staff</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">Attendance</span>
         </nav>
-        <p class="eyebrow">Phase 5B · HR</p>
+        <p class="eyebrow">HR</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Daily Attendance</h1><div class="teal-rule !mt-3"></div>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Mark the whole day in one save. Days covered by approved leave stay “On Leave” automatically.</p>
     </x-slot>
@@ -19,7 +19,7 @@
     <form method="POST" action="{{ route('hr.attendance.store') }}">
         @csrf
         <input type="hidden" name="date" value="{{ $date }}">
-        <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+        <div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
             <thead><tr><th>Employee</th><th class="hidden md:table-cell">Shift</th><th>Status</th><th class="hidden sm:table-cell">In Time</th><th class="hidden lg:table-cell">Notes</th></tr></thead>
             <tbody>
                 @forelse($employees as $employee)
@@ -52,7 +52,7 @@
                 <button class="btn-ghost">View</button>
             </form>
         </div>
-        <div class="table-wrap mt-4"><div class="overflow-x-hidden"><table class="hms-table w-full">
+        <div class="table-wrap mt-4"><div class="table-scroll"><table class="hms-table w-full">
             <thead><tr><th>Employee</th><th>Present</th><th>Absent</th><th class="hidden sm:table-cell">Late</th><th class="hidden sm:table-cell">Half Day</th><th>On Leave</th></tr></thead>
             <tbody>
                 @foreach($summaries as $row)

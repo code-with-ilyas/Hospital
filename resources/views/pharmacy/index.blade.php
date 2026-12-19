@@ -6,7 +6,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 4A · Pharmacy</p>
+                <p class="eyebrow">Pharmacy</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Pharmacy — Dispensing</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">OPD and IPD prescriptions in one queue. Allergy, batch and expiry are checked by the system before every dispense — expired medicine can never be dispensed.</p>
             </div>
@@ -73,7 +73,7 @@
         </div>
 
         @if($tab === 'dispensed')
-            <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+            <div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
                 <thead><tr><th>Patient</th><th>Medicine</th><th class="hidden md:table-cell">Batch</th><th>Qty</th><th>Amount</th><th>Dispensed</th><th class="text-right">Bill</th></tr></thead>
                 <tbody>
                     @forelse($dispensed as $d)
@@ -140,7 +140,7 @@
                         @endif
                     </div>
                     <div class="mt-5 rounded-2xl bg-tealmed-50 px-4 py-3 text-sm text-tealmed-800 ring-1 ring-tealmed-100 dark:bg-tealmed-950/30 dark:text-tealmed-300">
-                        <p><strong>On dispense:</strong> batch stock decreases, IPD medicine goes to the Nursing MAR, the pharmacy bill amount is recorded for Phase 5 billing, and after printing the label you return to this page.</p>
+                        <p><strong>On dispense:</strong> batch stock decreases, IPD medicine goes to the Nursing MAR, the pharmacy bill amount is recorded in Billing, and after printing the label you return to this page.</p>
                     </div>
                 </div>
             </div>

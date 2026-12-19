@@ -23,7 +23,7 @@ class DoctorController extends Controller
                 ->orWhere('specialization', 'like', '%'.$request->search.'%')))
             ->when($request->filled('department'), fn ($q) => $q->where('department_id', $request->department))
             ->orderBy('name')
-            ->paginate(10)->withQueryString();
+            ->paginate(5)->withQueryString();
 
         return view('doctors.index', [
             'doctors' => $doctors,

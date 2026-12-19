@@ -1,5 +1,5 @@
 <div class="table-wrap">
-    <div class="overflow-x-hidden">
+    <div class="table-scroll">
         <table class="hms-table w-full">
             <thead><tr><th>Investigation</th><th>Modality</th><th class="hidden md:table-cell">Price</th><th class="hidden lg:table-cell">Room / Duration</th><th class="hidden md:table-cell">Studies</th><th>Status</th><th class="text-right">Action</th></tr></thead>
             <tbody>

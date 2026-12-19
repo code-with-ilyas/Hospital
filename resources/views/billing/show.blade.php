@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 5A · Invoice</p>
+                <p class="eyebrow">Invoice</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">{{ $invoice->invoice_number }} — {{ $invoice->patient->full_name }}</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $invoice->patient->mr_number }} · {{ $invoice->encounterLabel() }} · {{ $invoice->invoice_date->format('d-m-Y') }}@if($invoice->doctor) · {{ $invoice->doctor->name }}@endif</p>
             </div>

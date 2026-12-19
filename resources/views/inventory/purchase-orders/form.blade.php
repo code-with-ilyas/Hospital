@@ -5,7 +5,7 @@
             <a href="{{ route('inventory.purchase-orders.index') }}" class="hover:text-navy-900 dark:hover:text-white">Purchase Orders</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">{{ $order->exists ? 'Edit PO' : 'New PO' }}</span>
         </nav>
-        <p class="eyebrow">Phase 5B · Procurement</p>
+        <p class="eyebrow">Procurement</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">{{ $order->exists ? 'Edit Purchase Order' : 'New Purchase Order' }}</h1><div class="teal-rule !mt-3"></div>
     </x-slot>
     @if($errors->any())<div class="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-300">{{ $errors->first() }}</div>@endif
@@ -43,10 +43,11 @@
             <a href="{{ route('inventory.purchase-orders.index') }}" class="btn-ghost">Cancel</a>
         </div>
     </form>
+    @php($poLines = old('lines', $order->exists ? $order->items->map(fn ($i) => ['item_id' => $i->item_id, 'quantity' => $i->quantity, 'rate' => \App\Support\Money::rupees((int) $i->rate_paisa)])->values() : [['item_id' => '', 'quantity' => 1, 'rate' => 0]]))
     <script>
         function poForm() {
             return {
-                lines: @json(old('lines', $order->exists ? $order->items->map(fn ($i) => ['item_id' => $i->item_id, 'quantity' => $i->quantity, 'rate' => \App\Support\Money::rupees((int) $i->rate_paisa)])->values() : [['item_id' => '', 'quantity' => 1, 'rate' => 0]])),
+                lines: @json($poLines),
                 addLine() { this.lines.push({ item_id: '', quantity: 1, rate: 0 }); },
                 removeLine(i) { if (this.lines.length > 1) this.lines.splice(i, 1); },
                 total() { return this.lines.reduce((sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.rate) || 0), 0); }

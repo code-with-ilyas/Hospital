@@ -3,8 +3,8 @@
 namespace App\Support;
 
 /**
- * Admin sidebar menu structure. Items with 'phase' > 1 link to professional
- * placeholder pages until their module ships; menu is permission-filtered.
+ * Admin sidebar menu structure. Every item links to a real module page;
+ * the menu is permission-filtered per role.
  */
 class Menu
 {
@@ -40,31 +40,29 @@ class Menu
                 ['label' => 'Purchase Orders', 'icon' => 'clipboard-list', 'route' => 'inventory.purchase-orders.index', 'permission' => 'inventory.view'],
                 ['label' => 'Ambulance', 'icon' => 'ambulance', 'route' => 'ambulance.index', 'permission' => 'ambulance.view'],
                 ['label' => 'Insurance', 'icon' => 'shield-check', 'route' => 'insurance.index', 'permission' => 'insurance.view'],
-                ['label' => 'Reports & Analytics', 'icon' => 'bar-chart-3', 'route' => 'module.reports', 'permission' => 'reports.view', 'phase' => 7],
+                ['label' => 'Reports & Analytics', 'icon' => 'bar-chart-3', 'route' => 'reports.index', 'permission' => 'reports.view'],
             ],
             'Admin' => [
                 ['label' => 'Users', 'icon' => 'user-cog', 'route' => 'users.index', 'permission' => 'users.view'],
                 ['label' => 'Roles & Permissions', 'icon' => 'key-round', 'route' => 'roles.index', 'permission' => 'roles.view'],
                 ['label' => 'Notifications', 'icon' => 'bell', 'route' => 'notifications.index', 'permission' => 'notifications.view'],
+                ['label' => 'Notification Center', 'icon' => 'send', 'route' => 'notifications.center', 'permission' => 'notifications.view'],
+                ['label' => 'Patient Portal', 'icon' => 'smartphone', 'route' => 'portal.login', 'permission' => 'notifications.view'],
                 ['label' => 'Audit Logs', 'icon' => 'scroll-text', 'route' => 'audit.index', 'permission' => 'audit.view'],
+                ['label' => 'Backups', 'icon' => 'hard-drive-download', 'route' => 'backups.index', 'permission' => 'backups.view'],
                 ['label' => 'Settings', 'icon' => 'settings', 'route' => 'settings.index', 'permission' => 'settings.view'],
             ],
         ];
     }
 
-    /** Placeholder module metadata: key => [title, phase, description, icon] */
+    /**
+     * Placeholder module metadata. Empty since Phase 8: every module
+     * (patients, appointments, OPD, IPD, emergency, pharmacy, lab,
+     * radiology, OT, billing, HR, inventory, ambulance, insurance,
+     * portal, reports, backups) ships a real page — no placeholders.
+     */
     public static function modules(): array
     {
-        return [
-            // appointments + opd shipped in Phase 2B; ipd + wards shipped in
-            // Phase 3A — real routes, no placeholders.
-            'emergency' => ['Emergency', 3, 'Emergency registration, triage, vitals, treatment notes and emergency billing.', 'siren'],
-            // pharmacy + lab shipped in Phase 4A, radiology + OT in Phase 4B
-            // — real routes, no placeholders.
-            // billing + accounts shipped in Phase 5A; hr/payroll + inventory
-            // shipped in Phase 5B; ambulance + insurance shipped in Phase 6A
-            // — real routes, no placeholders.
-            'reports' => ['Reports & Analytics', 7, 'Department-wise reports with date filters, PDF/Excel export and print.', 'bar-chart-3'],
-        ];
+        return [];
     }
 }

@@ -1,4 +1,4 @@
-<div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+<div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
     <thead><tr><th>Supplier</th><th class="hidden md:table-cell">Contact</th><th class="hidden sm:table-cell">Phone</th><th>Status</th><th class="text-right">Action</th></tr></thead>
     <tbody>
         @forelse($suppliers as $supplier)

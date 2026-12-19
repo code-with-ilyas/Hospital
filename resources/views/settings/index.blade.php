@@ -131,7 +131,7 @@
                     <div>
                         <label class="hms-label" for="billing_discount_limit_percent">Cashier Discount Limit %</label>
                         <input id="billing_discount_limit_percent" name="billing_discount_limit_percent" type="number" step="0.01" min="0" max="100" value="{{ old('billing_discount_limit_percent', $settings['billing_discount_limit_percent'] ?? 5) }}" class="hms-input">
-                        <p class="mt-1 text-xs text-slate-500">Discounts above this need Admin approval (Phase 5A).</p>
+                        <p class="mt-1 text-xs text-slate-500">Discounts above this need Admin approval.</p>
                     </div>
                     <div>
                         <label class="hms-label" for="invoice_footer">Invoice Footer</label>
@@ -140,6 +140,52 @@
                     <div>
                         <label class="hms-label" for="receipt_footer">Receipt Footer</label>
                         <textarea id="receipt_footer" name="receipt_footer" rows="2" class="hms-input">{{ old('receipt_footer', $settings['receipt_footer']) }}</textarea>
+                    </div>
+                    <div class="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800 sm:col-span-2">
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">SMS Gateway (Notifications)</p>
+                        <p class="mt-1 text-xs text-slate-500">Leave the URL empty to keep SMS off — messages will show honestly as Skipped in the Notification Center. WhatsApp uses the wa.me link method and needs no gateway.</p>
+                        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="hms-label" for="sms_gateway_url">SMS Gateway URL</label>
+                                <input id="sms_gateway_url" name="sms_gateway_url" type="url" value="{{ old('sms_gateway_url', $settings['sms_gateway_url'] ?? '') }}" class="hms-input" placeholder="https://gateway.example.com/send">
+                            </div>
+                            <div>
+                                <label class="hms-label" for="sms_gateway_token">SMS Gateway Token</label>
+                                <input id="sms_gateway_token" name="sms_gateway_token" type="password" value="{{ old('sms_gateway_token', $settings['sms_gateway_token'] ?? '') }}" class="hms-input" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-6">
+                <h2 class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><x-icon name="shield-check" class="h-5 w-5 text-medical-600" /> Security &amp; Backups</h2>
+                <div class="mt-5 space-y-5">
+                    <div>
+                        <label class="hms-label" for="session_timeout_minutes">Idle Session Timeout (minutes)</label>
+                        <input id="session_timeout_minutes" name="session_timeout_minutes" type="number" min="0" max="1440" value="{{ old('session_timeout_minutes', $settings['session_timeout_minutes'] ?? 120) }}" class="hms-input">
+                        <p class="mt-1 text-xs text-slate-500">Staff and patient-portal sessions sign out after this much inactivity. 0 disables the timeout.</p>
+                        <x-input-error :messages="$errors->get('session_timeout_minutes')" class="mt-1.5" />
+                    </div>
+                    <div>
+                        <label class="hms-label" for="password_min_length">Password Minimum Length</label>
+                        <input id="password_min_length" name="password_min_length" type="number" min="6" max="64" value="{{ old('password_min_length', $settings['password_min_length'] ?? 10) }}" class="hms-input">
+                        <p class="mt-1 text-xs text-slate-500">Applies to new passwords only — existing passwords keep working until changed.</p>
+                        <x-input-error :messages="$errors->get('password_min_length')" class="mt-1.5" />
+                    </div>
+                    <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                        <input type="checkbox" name="password_require_mixed_case" value="1" @checked(old('password_require_mixed_case', $settings['password_require_mixed_case'] ?? '1') == '1') class="h-4 w-4 rounded border-slate-300 text-tealmed-600 focus:ring-tealmed-500">
+                        Require upper and lower case letters
+                    </label>
+                    <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                        <input type="checkbox" name="password_require_number" value="1" @checked(old('password_require_number', $settings['password_require_number'] ?? '1') == '1') class="h-4 w-4 rounded border-slate-300 text-tealmed-600 focus:ring-tealmed-500">
+                        Require a number
+                    </label>
+                    <div>
+                        <label class="hms-label" for="backup_retention_count">Backups to Keep</label>
+                        <input id="backup_retention_count" name="backup_retention_count" type="number" min="1" max="30" value="{{ old('backup_retention_count', $settings['backup_retention_count'] ?? 7) }}" class="hms-input">
+                        <p class="mt-1 text-xs text-slate-500">Older backups are deleted automatically. A backup also runs daily at 02:00 (server scheduler required).</p>
+                        <x-input-error :messages="$errors->get('backup_retention_count')" class="mt-1.5" />
                     </div>
                 </div>
             </div>

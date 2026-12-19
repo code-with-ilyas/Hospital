@@ -16,7 +16,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OpdController;
-use App\Http\Controllers\PlaceholderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
@@ -36,7 +35,11 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\AmbulanceController;
 use App\Http\Controllers\InsuranceController;
-use App\Support\Menu;
+use App\Http\Controllers\NotificationCenterController;
+use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\Portal\PortalAuthController;
+use App\Http\Controllers\Portal\PortalController;
 use Illuminate\Support\Facades\Route;
 
 // Public hospital home page
@@ -601,7 +604,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/roles', [AdminMiscController::class, 'roles'])
         ->middleware('permission:roles.view')->name('roles.index');
 
-    // Notifications
+    // Notifications (Phase 1 bell)
     Route::middleware('permission:notifications.view')->group(function () {
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])
@@ -610,9 +613,53 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:notifications.update')->name('notifications.readAll');
     });
 
+    // Notification Center (Phase 6B): honest log, retry, manual send, templates
+    Route::middleware('permission:notifications.view')->group(function () {
+        Route::get('/notification-center', [NotificationCenterController::class, 'index'])->name('notifications.center');
+        Route::post('/notification-center/send', [NotificationCenterController::class, 'send'])
+            ->middleware('permission:notifications.send')->name('notifications.send');
+        Route::post('/notification-center/{message}/retry', [NotificationCenterController::class, 'retry'])
+            ->middleware('permission:notifications.retry')->name('notifications.retry');
+        Route::post('/notification-center/{message}/whatsapp-sent', [NotificationCenterController::class, 'whatsappSent'])
+            ->middleware('permission:notifications.send')->name('notifications.whatsappSent');
+        Route::post('/notification-center/preferences/{patient}', [NotificationCenterController::class, 'updatePreference'])
+            ->middleware('permission:notifications.send')->name('notifications.preference');
+        Route::middleware('permission:notifications.templates')->group(function () {
+            Route::get('/notification-center/templates', [NotificationCenterController::class, 'templates'])->name('notifications.templates');
+            Route::post('/notification-center/templates', [NotificationCenterController::class, 'storeTemplate'])->name('notifications.templates.store');
+            Route::put('/notification-center/templates/{template}', [NotificationCenterController::class, 'updateTemplate'])->name('notifications.templates.update');
+            Route::delete('/notification-center/templates/{template}', [NotificationCenterController::class, 'destroyTemplate'])->name('notifications.templates.destroy');
+        });
+    });
+
     // Audit logs
     Route::get('/audit-logs', [AdminMiscController::class, 'audit'])
         ->middleware('permission:audit.view')->name('audit.index');
+
+    // Reports Center + Analytics (Phase 7) — per-report module checks and
+    // the financial restriction live in ReportsController/ReportService;
+    // PDF/Excel additionally need reports.export.
+    Route::middleware('permission:reports.view')->group(function () {
+        Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
+        Route::get('/reports/analytics', [ReportsController::class, 'analytics'])->name('reports.analytics');
+        Route::get('/reports/{report}', [ReportsController::class, 'show'])->name('reports.show');
+        Route::get('/reports/{report}/print', [ReportsController::class, 'print'])->name('reports.print');
+        Route::get('/reports/{report}/pdf', [ReportsController::class, 'pdf'])->name('reports.pdf');
+        Route::get('/reports/{report}/excel', [ReportsController::class, 'excel'])->name('reports.excel');
+    });
+
+    // Backups (Phase 7) — private-disk zips; restore is admin-only and
+    // always takes a pre-restore safety backup first.
+    Route::middleware('permission:backups.view')->group(function () {
+        Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('/backups', [BackupController::class, 'store'])
+            ->middleware('permission:backups.create')->name('backups.store');
+        Route::get('/backups/{backup}/download', [BackupController::class, 'download'])->name('backups.download');
+        Route::get('/backups/{backup}/restore', [BackupController::class, 'restoreForm'])
+            ->middleware('permission:backups.restore')->name('backups.restore.form');
+        Route::post('/backups/{backup}/restore', [BackupController::class, 'restore'])
+            ->middleware('permission:backups.restore')->name('backups.restore');
+    });
 
     // Settings
     Route::middleware('permission:settings.view')->group(function () {
@@ -687,13 +734,8 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:insurance.manage')->name('insurance.documents.destroy');
     });
 
-    // Future module placeholder pages (professional "Phase X" screens)
-    foreach (array_keys(Menu::modules()) as $module) {
-        Route::get("/modules/{$module}", PlaceholderController::class)
-            ->middleware("permission:{$module}.view")
-            ->defaults('module', $module)
-            ->name("module.{$module}");
-    }
+    // Phase 8: no placeholder module pages remain — every module above
+    // ships a real page, so /modules/* routes are gone for good.
 });
 
 // Private radiology study images: deliberately OUTSIDE the auth group so
@@ -702,6 +744,46 @@ Route::middleware('auth')->group(function () {
 // users — verified-only before release.
 Route::get('/radiology/studies/{study}/images/{image}', [RadiologyController::class, 'image'])
     ->name('radiology.studies.images.show');
+
+// Patient Portal (Phase 6B) — MR + phone OTP login, dedicated portal
+// session (portal.auth). Completely separate from staff auth: a staff
+// session never opens the portal and a portal session never opens staff.
+Route::prefix('patient-portal')->name('portal.')->group(function () {
+    Route::get('/login', [PortalAuthController::class, 'showLogin'])->name('login');
+    Route::post('/otp/request', [PortalAuthController::class, 'requestOtp'])
+        ->middleware('throttle:5,1')->name('otp.request');
+    Route::get('/otp', [PortalAuthController::class, 'showOtp'])->name('otp');
+    Route::post('/otp/verify', [PortalAuthController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1')->name('otp.verify');
+    Route::post('/logout', [PortalAuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('portal.auth')->group(function () {
+        Route::get('/', [PortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/profile', [PortalController::class, 'profile'])->name('profile');
+        Route::post('/profile/phone/request', [PortalController::class, 'requestPhoneOtp'])
+            ->middleware('throttle:5,1')->name('profile.phone.request');
+        Route::post('/profile/phone/verify', [PortalController::class, 'verifyPhoneOtp'])
+            ->middleware('throttle:10,1')->name('profile.phone.verify');
+        Route::get('/appointments', [PortalController::class, 'appointments'])->name('appointments');
+        Route::get('/appointments/book', [PortalController::class, 'book'])->name('appointments.book');
+        Route::get('/appointments/slots', [PortalController::class, 'slots'])->name('appointments.slots');
+        Route::post('/appointments', [PortalController::class, 'storeAppointment'])->name('appointments.store');
+        Route::post('/appointments/{appointment}/cancel', [PortalController::class, 'cancelAppointment'])->name('appointments.cancel');
+        Route::get('/visits', [PortalController::class, 'visits'])->name('visits');
+        Route::get('/prescriptions/{prescription}', [PortalController::class, 'prescription'])->name('prescription');
+        Route::get('/prescriptions/{prescription}/pdf', [PortalController::class, 'prescriptionPdf'])->name('prescription.pdf');
+        Route::get('/reports', [PortalController::class, 'reports'])->name('reports');
+        Route::get('/reports/lab/{order}/pdf', [PortalController::class, 'labReportPdf'])->name('reports.lab.pdf');
+        Route::get('/reports/radiology/{study}/pdf', [PortalController::class, 'radiologyReportPdf'])->name('reports.radiology.pdf');
+        Route::get('/discharges', [PortalController::class, 'discharges'])->name('discharges');
+        Route::get('/discharges/{admission}', [PortalController::class, 'discharge'])->name('discharge');
+        Route::get('/discharges/{admission}/pdf', [PortalController::class, 'dischargePdf'])->name('discharge.pdf');
+        Route::get('/bills', [PortalController::class, 'bills'])->name('bills');
+        Route::get('/bills/{invoice}', [PortalController::class, 'bill'])->name('bill');
+        Route::get('/receipts/{payment}', [PortalController::class, 'receipt'])->name('receipt');
+        Route::get('/notifications', [PortalController::class, 'notifications'])->name('notifications');
+    });
+});
 
 require __DIR__.'/auth.php';
 

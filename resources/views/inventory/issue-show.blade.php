@@ -10,7 +10,7 @@
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Issued by {{ $issue->issuer?->name }} · Status {{ ucwords(str_replace('_', ' ', $issue->status)) }}</p>
     </x-slot>
     @if($errors->any())<div class="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-300">{{ $errors->first() }}</div>@endif
-    <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+    <div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
         <thead><tr><th>Item</th><th>Issued</th><th class="hidden sm:table-cell">Returned</th><th>Outstanding</th><th class="text-right">Return</th></tr></thead>
         <tbody>
             @foreach($issue->items as $line)

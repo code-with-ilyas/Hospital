@@ -29,7 +29,7 @@
         <div class="space-y-6 xl:col-span-2">
             <div class="card p-6">
                 <h2 class="font-bold text-slate-900 dark:text-white">Order Lines</h2><div class="teal-rule !mt-2"></div>
-                <div class="table-wrap mt-4"><div class="overflow-x-hidden"><table class="hms-table w-full">
+                <div class="table-wrap mt-4"><div class="table-scroll"><table class="hms-table w-full">
                     <thead><tr><th>Item</th><th>Qty</th><th class="hidden sm:table-cell">Rate</th><th>Amount</th><th>Received</th></tr></thead>
                     <tbody>
                         @foreach($order->items as $line)

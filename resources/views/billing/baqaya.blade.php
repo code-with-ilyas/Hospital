@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 5A · Baqaya</p>
+                <p class="eyebrow">Baqaya</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Outstanding Baqaya Follow-up</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Every unpaid balance, oldest first. Discharge is never blocked by baqaya — the balance stays here for follow-up.</p>
             </div>

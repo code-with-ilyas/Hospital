@@ -1,4 +1,4 @@
-<div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+<div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
     <thead><tr><th>Service</th><th class="hidden sm:table-cell">Category</th><th>Price</th><th>Status</th>@can('billing.manage')<th class="text-right">Actions</th>@endcan</tr></thead>
     <tbody>
         @forelse($services as $service)

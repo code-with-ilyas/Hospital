@@ -1,5 +1,5 @@
 <div class="table-wrap">
-    <div class="overflow-x-hidden">
+    <div class="table-scroll">
         <table class="hms-table w-full">
             <thead><tr><th>Patient / Procedure</th><th>Theatre / Time</th><th class="hidden lg:table-cell">Surgeon</th><th class="hidden md:table-cell">Checklist</th><th>Status</th><th class="text-right">Action</th></tr></thead>
             <tbody>

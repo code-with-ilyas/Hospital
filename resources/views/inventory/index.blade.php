@@ -6,7 +6,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 5B · Inventory &amp; Procurement</p>
+                <p class="eyebrow">Inventory &amp; Procurement</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">General Inventory &amp; Purchasing</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">General stock separate from Pharmacy — purchasing only through approved Purchase Orders and GRN receiving. Stock never goes negative.</p>
             </div>

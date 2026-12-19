@@ -124,7 +124,7 @@ class AdmissionService
     {
         abort_unless($admission->isActive(), 422, 'This admission is already closed.');
 
-        return DB::transaction(function () use ($admission, $data) {
+        $discharged = DB::transaction(function () use ($admission, $data) {
             $bed = $admission->bed_id ? Bed::lockForUpdate()->find($admission->bed_id) : null;
 
             $admission->update([
@@ -140,6 +140,11 @@ class AdmissionService
 
             return $admission->fresh(['patient', 'doctor', 'ward', 'bed']);
         });
+
+        // Phase 6B: discharge summary ready notification (idempotent).
+        app(NotificationService::class)->safe(fn ($n) => $n->dischargeReady($discharged));
+
+        return $discharged;
     }
 
     /** Cancel a mistaken admission: frees the bed to Cleaning, keeps the record. */

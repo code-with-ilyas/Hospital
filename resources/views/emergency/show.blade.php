@@ -169,7 +169,7 @@
 
                     <form x-show="tab === 'opd'" x-cloak method="POST" action="{{ route('emergency.sendToOpd', $visit) }}" class="mt-4 space-y-3">
                         @csrf
-                        <p class="text-sm text-slate-500">Creates today's OPD token in the Phase 2B queue. Triage vitals carry over.</p>
+                        <p class="text-sm text-slate-500">Creates today's OPD token in the OPD queue. Triage vitals carry over.</p>
                         <div><label class="hms-label">OPD Doctor *</label>
                             <select name="doctor_id" required class="hms-input"><option value="">Select doctor…</option>@foreach($doctors as $d)<option value="{{ $d->id }}" @selected($visit->er_doctor_id == $d->id)>{{ $d->name }}@if($d->department) — {{ $d->department->name }}@endif</option>@endforeach</select>
                         </div>
