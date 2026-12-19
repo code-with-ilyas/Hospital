@@ -146,7 +146,7 @@ return new class extends Migration
             $table->dateTime('applied_at');
             $table->timestamps();
 
-            $table->unique(['billing_advance_id', 'billing_invoice_id']);
+            $table->unique(['billing_advance_id', 'billing_invoice_id'], 'baa_advance_invoice_unique');
         });
 
         Schema::create('billing_refunds', function (Blueprint $table) {
