@@ -279,3 +279,12 @@ it('renders split no-scroll login and stronger home card borders', function () {
         ->assertSee('home-card', false)
         ->assertSee('border-navy-200', false);
 });
+
+it('renders departments as bordered cards without a broken zero-doctor label', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('id="departments"', false)
+        ->assertSee('home-card group relative flex h-full flex-col', false)
+        ->assertSee('Appointments Open')
+        ->assertDontSee('0 doctors')
+        ->assertDontSee('0 Doctors');
+});
