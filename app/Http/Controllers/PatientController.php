@@ -1,0 +1,189 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StorePatientRequest;
+use App\Models\Patient;
+use App\Models\Setting;
+use App\Support\AuditLogger;
+use App\Support\QrCodeGenerator;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\View\View;
+
+class PatientController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $this->authorize('viewAny', Patient::class);
+
+        $patients = Patient::query()
+            ->search($request->input('search'))
+            ->when($request->filled('gender'), fn ($q) => $q->where('gender', $request->gender))
+            ->when($request->filled('blood_group'), fn ($q) => $q->where('blood_group', $request->blood_group))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('patients.index', [
+            'patients' => $patients,
+            'totalPatients' => Patient::count(),
+        ]);
+    }
+
+    /** AJAX live search (debounced in the UI): MR / name / phone / CNIC. */
+    public function search(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', Patient::class);
+
+        $term = trim((string) $request->input('q', ''));
+        if (mb_strlen($term) < 2) {
+            return response()->json(['results' => []]);
+        }
+
+        $results = Patient::search($term)
+            ->orderBy('full_name')
+            ->limit(10)
+            ->get()
+            ->map(fn (Patient $p) => [
+                'id' => $p->id,
+                'mr_number' => $p->mr_number,
+                'full_name' => $p->full_name,
+                'phone' => $p->phone,
+                'cnic' => $p->cnic,
+                'age_label' => $p->age_label,
+                'blood_group' => $p->blood_group,
+                'url' => route('patients.show', $p),
+            ]);
+
+        return response()->json(['results' => $results]);
+    }
+
+    public function create(): View
+    {
+        $this->authorize('create', Patient::class);
+
+        return view('patients.create', ['patient' => new Patient]);
+    }
+
+    public function store(StorePatientRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        unset($data['photo']);
+        if ($request->hasFile('photo')) {
+            $data['photo'] = $request->file('photo')->store('patients', 'public');
+        }
+        $data['status'] = $data['status'] ?? 'active';
+
+        $patient = Patient::create($data);
+        AuditLogger::log('patients.created', $patient, "Patient {$patient->mr_number} ({$patient->full_name}) registered");
+
+        return redirect()->route('patients.show', $patient)
+            ->with('success', "Patient registered successfully. MR Number: {$patient->mr_number}");
+    }
+
+    public function show(Patient $patient): View
+    {
+        $this->authorize('view', $patient);
+        // Viewing a patient record is sensitive — always audit it.
+        AuditLogger::log('patients.viewed', $patient, "Patient {$patient->mr_number} profile viewed");
+
+        $patient->load(['documents.uploader', 'creator']);
+
+        // Visit history / appointments arrive with OPD in Phase 2B; query them
+        // only when those tables exist so this page is relation-ready.
+        $visits = collect();
+        $appointments = collect();
+        if (Schema::hasTable('appointments')) {
+            $appointments = \DB::table('appointments')
+                ->where('patient_id', $patient->id)
+                ->orderByDesc('id')->limit(10)->get();
+        }
+
+        return view('patients.show', [
+            'patient' => $patient,
+            'visits' => $visits,
+            'appointments' => $appointments,
+            'hasAppointmentsTable' => Schema::hasTable('appointments'),
+        ]);
+    }
+
+    public function edit(Patient $patient): View
+    {
+        $this->authorize('update', $patient);
+
+        return view('patients.edit', ['patient' => $patient]);
+    }
+
+    public function update(StorePatientRequest $request, Patient $patient): RedirectResponse
+    {
+        $data = $request->validated();
+        unset($data['photo']);
+        if ($request->hasFile('photo')) {
+            $data['photo'] = $request->file('photo')->store('patients', 'public');
+        }
+
+        $patient->update($data);
+        AuditLogger::log('patients.updated', $patient, "Patient {$patient->mr_number} updated");
+
+        return redirect()->route('patients.show', $patient)
+            ->with('success', 'Patient updated successfully.');
+    }
+
+    public function destroy(Patient $patient): RedirectResponse
+    {
+        $this->authorize('delete', $patient);
+
+        $label = "{$patient->mr_number} ({$patient->full_name})";
+        $patient->delete(); // soft delete — record is retained
+        AuditLogger::log('patients.deleted', $patient, "Patient {$label} deleted (soft)");
+
+        return redirect()->route('patients.index')
+            ->with('success', 'Patient record deleted.');
+    }
+
+    /** Printable registration card (browser print view). */
+    public function card(Patient $patient): View
+    {
+        $this->authorize('view', $patient);
+        AuditLogger::log('patients.card_printed', $patient, "Registration card printed for {$patient->mr_number}");
+
+        return view('patients.card', [
+            'patient' => $patient,
+            'qr' => QrCodeGenerator::dataUri($patient->mr_number),
+            'hospitalName' => Setting::get('hospital_name'),
+            'hospitalPhone' => Setting::get('phone'),
+        ]);
+    }
+
+    /** Registration card as a downloadable PDF (DomPDF). */
+    public function cardPdf(Patient $patient)
+    {
+        $this->authorize('view', $patient);
+        AuditLogger::log('patients.card_pdf', $patient, "Registration card PDF generated for {$patient->mr_number}");
+
+        $photoData = null;
+        if ($patient->photo) {
+            $path = storage_path('app/public/'.$patient->photo);
+            if (is_file($path)) {
+                $mime = mime_content_type($path) ?: 'image/jpeg';
+                $photoData = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($path));
+            }
+        }
+
+        $pdf = Pdf::loadView('patients.card-pdf', [
+            'patient' => $patient,
+            'qr' => QrCodeGenerator::dataUri($patient->mr_number, 200),
+            'photoData' => $photoData,
+            'hospitalName' => Setting::get('hospital_name'),
+            'hospitalPhone' => Setting::get('phone'),
+            'hospitalAddress' => Setting::get('address'),
+        ])->setPaper([0, 0, 242.65, 153.07], 'landscape'); // CR80 card size
+
+        return $pdf->download("patient-card-{$patient->mr_number}.pdf");
+    }
+}

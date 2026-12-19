@@ -13,9 +13,10 @@ class Menu
         return [
             'Main' => [
                 ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'dashboard'],
-                ['label' => 'Patients', 'icon' => 'users', 'route' => 'module.patients', 'permission' => 'patients.view', 'phase' => 2],
+                ['label' => 'Patients', 'icon' => 'users', 'route' => 'patients.index', 'permission' => 'patients.view'],
                 ['label' => 'Appointments', 'icon' => 'calendar-days', 'route' => 'module.appointments', 'permission' => 'appointments.view', 'phase' => 2],
                 ['label' => 'Doctors', 'icon' => 'stethoscope', 'route' => 'doctors.index', 'permission' => 'doctors.view'],
+                ['label' => 'My Schedule', 'icon' => 'calendar-clock', 'route' => 'my-schedule', 'doctor_only' => true],
                 ['label' => 'Departments', 'icon' => 'building-2', 'route' => 'departments.index', 'permission' => 'departments.view'],
             ],
             'Clinical' => [
@@ -50,7 +51,6 @@ class Menu
     public static function modules(): array
     {
         return [
-            'patients' => ['Patients', 2, 'Patient registration with MR numbers, profiles, medical history, documents and printable registration cards.', 'users'],
             'appointments' => ['Appointments', 2, 'Doctor appointments with time slots, availability, waiting list and double-booking protection.', 'calendar-days'],
             'opd' => ['OPD', 2, 'Outpatient workflow: tokens, doctor queue, consultation, diagnosis, prescriptions and OPD billing.', 'clipboard-list'],
             'ipd' => ['IPD / Admissions', 3, 'Admissions, progress notes, treatment plans, transfers and discharge summaries with final billing.', 'bed-double'],

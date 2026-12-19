@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // Patient documents etc. — outside the public web root, never served by URL.
+        // Files on this disk are only delivered through authorized download routes.
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

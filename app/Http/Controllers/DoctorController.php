@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreDoctorRequest;
 use App\Models\Department;
 use App\Models\Doctor;
+use App\Models\User;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DoctorController extends Controller
@@ -25,6 +27,39 @@ class DoctorController extends Controller
         return view('doctors.index', [
             'doctors' => $doctors,
             'departments' => Department::active()->get(),
+            // Doctor/Consultant user accounts that can be linked to a doctor profile.
+            'doctorUsers' => User::role(['Doctor', 'Consultant'])->where('is_active', true)->orderBy('name')->get(),
+            'availableToday' => Doctor::availableTodayCount(),
+        ]);
+    }
+
+    public function show(Doctor $doctor): View
+    {
+        $doctor->load([
+            'department', 'user',
+            'schedules' => fn ($q) => $q->orderBy('day_of_week')->orderBy('start_time'),
+            'leaves.approver',
+            'attendances' => fn ($q) => $q->limit(14),
+        ]);
+
+        // Appointments arrive in Phase 2B — read them only when the table exists.
+        $upcomingAppointments = collect();
+        $totalAppointments = 0;
+        if (Schema::hasTable('appointments')) {
+            $upcomingAppointments = \DB::table('appointments')
+                ->where('doctor_id', $doctor->id)
+                ->orderByDesc('id')->limit(10)->get();
+            $totalAppointments = \DB::table('appointments')->where('doctor_id', $doctor->id)->count();
+        }
+
+        return view('doctors.show', [
+            'doctor' => $doctor,
+            'upcomingAppointments' => $upcomingAppointments,
+            'totalAppointments' => $totalAppointments,
+            'hasAppointmentsTable' => Schema::hasTable('appointments'),
+            'availableToday' => $doctor->isAvailableOn(),
+            'canApproveLeave' => auth()->user()->hasAnyRole(['Super Admin', 'Hospital Administrator', 'Medical Director'])
+                || auth()->user()->can('doctors.update'),
         ]);
     }
 
