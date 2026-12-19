@@ -133,8 +133,8 @@
                             </div>
                         </template>
                         <button type="button" @click="requests.push({ type: 'lab', test_name: '', notes: '' })" class="btn-ghost w-full"><x-icon name="plus" class="h-4 w-4" /> Add Test Request</button>
-                        <datalist id="lab-test-names">@foreach($labTestNames ?? [] as $name)<option value="{{ $name }}">@endforeach</datalist>
-                        <p class="text-xs text-slate-400">Lab tests matching the catalog become lab orders immediately. Results appear here after Pathologist verification.</p>
+                        <datalist id="lab-test-names">@foreach($labTestNames ?? [] as $name)<option value="{{ $name }}">@endforeach @foreach($radInvestigationNames ?? [] as $name)<option value="{{ $name }}">@endforeach</datalist>
+                        <p class="text-xs text-slate-400">Lab tests and radiology investigations matching the catalog become orders/studies immediately. Results appear here after Pathologist / Radiologist verification.</p>
                     </div>
 
                     <div class="mt-6 max-w-xs">
@@ -191,6 +191,7 @@
                                 <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">{{ $req->test_name }}</p><p class="text-xs text-slate-500">{{ \App\Models\OpdRequest::TYPES[$req->type] ?? $req->type }}@if($req->notes) · {{ $req->notes }}@endif</p></div>
                                 <span class="badge bg-amber-50 text-amber-700 ring-1 ring-amber-100">{{ ucfirst($req->status) }}</span>
                                 @if($req->lab_order_id)<a href="{{ route('lab.orders.show', $req->lab_order_id) }}" class="btn-ghost !px-3 !py-1.5 text-xs">Lab Order</a>@endif
+                                @if($req->radiology_study_id)<a href="{{ route('radiology.studies.show', $req->radiology_study_id) }}" class="btn-ghost !px-3 !py-1.5 text-xs">Study</a>@endif
                             </div>
                         @endforeach
                     </div>
@@ -216,6 +217,28 @@
                                         <span class="rounded-full px-2.5 py-1 text-xs font-semibold ring-1 {{ $result->flagBadgeClasses() }}">{{ $result->parameter_name }}: {{ $result->value }}{{ $result->unit ? ' '.$result->unit : '' }}@if($result->isAbnormal()) {{ $result->flagLabel() }}@endif</span>
                                     @endforeach
                                 </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            {{-- Phase 4B: verified radiology reports (unverified never shown to doctors) --}}
+            @if(($verifiedRadStudies ?? collect())->isNotEmpty())
+                <div class="card p-6">
+                    <h2 class="font-bold text-slate-900 dark:text-white">Verified Radiology Reports</h2><div class="teal-rule !mt-2"></div>
+                    <p class="mt-2 text-xs text-slate-500">Only Radiologist-verified reports and images appear here.</p>
+                    <div class="mt-4 space-y-3">
+                        @foreach($verifiedRadStudies as $radStudy)
+                            <div class="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white">{{ $radStudy->investigation->name }}</p>
+                                    <span class="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">Verified {{ $radStudy->report->verified_at->format('d-m-Y g:i A') }}</span>
+                                    @if($radStudy->report->is_critical)<span class="badge bg-red-600 text-white ring-red-600">CRITICAL</span>@endif
+                                    <a href="{{ route('radiology.studies.report', $radStudy) }}" target="_blank" class="ml-auto btn-ghost !px-3 !py-1.5 text-xs"><x-icon name="printer" class="h-3.5 w-3.5" /> Report</a>
+                                    <a href="{{ route('radiology.studies.show', $radStudy) }}" class="btn-ghost !px-3 !py-1.5 text-xs">Images</a>
+                                </div>
+                                <p class="mt-2 text-sm"><span class="font-semibold">Impression:</span> {{ $radStudy->report->impression }}</p>
                             </div>
                         @endforeach
                     </div>

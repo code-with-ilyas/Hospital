@@ -9,7 +9,7 @@ class OpdRequest extends Model
 {
     public const TYPES = ['lab' => 'Laboratory', 'radiology' => 'Radiology'];
 
-    protected $fillable = ['opd_visit_id', 'type', 'test_name', 'notes', 'status', 'created_by', 'lab_order_id'];
+    protected $fillable = ['opd_visit_id', 'type', 'test_name', 'notes', 'status', 'created_by', 'lab_order_id', 'radiology_study_id'];
 
     public function visit(): BelongsTo
     {
@@ -20,5 +20,11 @@ class OpdRequest extends Model
     public function labOrder(): BelongsTo
     {
         return $this->belongsTo(LabOrder::class);
+    }
+
+    /** Phase 4B: the radiology study created from this request, if any. */
+    public function radiologyStudy(): BelongsTo
+    {
+        return $this->belongsTo(RadiologyStudy::class);
     }
 }

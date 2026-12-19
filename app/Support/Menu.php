@@ -27,8 +27,8 @@ class Menu
                 ['label' => 'Nursing', 'icon' => 'heart-pulse', 'route' => 'nursing.ward', 'permission' => 'nursing.view'],
                 ['label' => 'Pharmacy', 'icon' => 'pill', 'route' => 'pharmacy.index', 'permission' => 'pharmacy.view'],
                 ['label' => 'Laboratory', 'icon' => 'flask-conical', 'route' => 'lab.index', 'permission' => 'lab.view'],
-                ['label' => 'Radiology', 'icon' => 'scan', 'route' => 'module.radiology', 'permission' => 'radiology.view', 'phase' => 4],
-                ['label' => 'Operation Theatre', 'icon' => 'scissors', 'route' => 'module.ot', 'permission' => 'ot.view', 'phase' => 4],
+                ['label' => 'Radiology', 'icon' => 'scan', 'route' => 'radiology.index', 'permission' => 'radiology.view'],
+                ['label' => 'Operation Theatre', 'icon' => 'scissors', 'route' => 'ot.index', 'permission' => 'ot.view'],
             ],
             'Operations' => [
                 ['label' => 'Billing & Accounts', 'icon' => 'receipt', 'route' => 'module.billing', 'permission' => 'billing.view', 'phase' => 5],
@@ -55,9 +55,8 @@ class Menu
             // appointments + opd shipped in Phase 2B; ipd + wards shipped in
             // Phase 3A — real routes, no placeholders.
             'emergency' => ['Emergency', 3, 'Emergency registration, triage, vitals, treatment notes and emergency billing.', 'siren'],
-            // pharmacy + lab shipped in Phase 4A — real routes, no placeholders.
-            'radiology' => ['Radiology', 4, 'X-Ray, Ultrasound, CT and MRI requests, radiologist reporting and PDF reports.', 'scan'],
-            'ot' => ['Operation Theatre', 4, 'Theatre scheduling, surgical teams, pre/post-operative notes and OT billing.', 'scissors'],
+            // pharmacy + lab shipped in Phase 4A, radiology + OT in Phase 4B
+            // — real routes, no placeholders.
             'billing' => ['Billing & Accounts', 5, 'OPD/IPD/pharmacy/lab billing, advances, partial payments, refunds, receipts and financial reports.', 'receipt'],
             'hr' => ['HR & Staff', 5, 'Employee records, attendance, shifts, leave, payroll and salary slips.', 'briefcase'],
             'inventory' => ['Inventory & Procurement', 5, 'Medical equipment, supplies, purchase orders, goods receiving and stock valuation.', 'package'],

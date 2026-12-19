@@ -231,6 +231,18 @@ class Admission extends Model
         return $this->hasMany(LabOrder::class)->latest('ordered_at')->latest('id');
     }
 
+    /** Phase 4B: radiology studies requested during this admission. */
+    public function radiologyStudies(): HasMany
+    {
+        return $this->hasMany(RadiologyStudy::class)->latest('id');
+    }
+
+    /** Phase 4B: surgeries booked for / completed into this admission. */
+    public function surgeries(): HasMany
+    {
+        return $this->hasMany(Surgery::class)->latest('scheduled_at')->latest('id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

@@ -25,6 +25,8 @@ use App\Http\Controllers\EmergencyController;
 use App\Http\Controllers\NursingController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\LabController;
+use App\Http\Controllers\OtController;
+use App\Http\Controllers\RadiologyController;
 use App\Support\Menu;
 use Illuminate\Support\Facades\Route;
 
@@ -357,6 +359,79 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:lab.update')->name('lab.tests.ranges.destroy');
     });
 
+    // Phase 4B — Radiology: verified-only reports/images. radiology.verify
+    // is Radiologist-only; the technician performs + uploads; reception
+    // schedules room slots. Study images live on the PRIVATE disk and are
+    // served only by the authorized image route below.
+    Route::middleware('permission:radiology.view')->group(function () {
+        Route::get('/radiology', [RadiologyController::class, 'index'])->name('radiology.index');
+        Route::get('/radiology/studies/create', [RadiologyController::class, 'create'])
+            ->middleware('permission:radiology.create')->name('radiology.studies.create');
+        Route::post('/radiology/studies', [RadiologyController::class, 'store'])
+            ->middleware('permission:radiology.create')->name('radiology.studies.store');
+        Route::post('/radiology/requests/{opdRequest}/convert', [RadiologyController::class, 'convertOpdRequest'])
+            ->middleware('permission:radiology.create|radiology.schedule')->name('radiology.requests.convert');
+        Route::get('/radiology/studies/{study}', [RadiologyController::class, 'show'])->name('radiology.studies.show');
+        Route::post('/radiology/studies/{study}/schedule', [RadiologyController::class, 'schedule'])
+            ->middleware('permission:radiology.schedule')->name('radiology.studies.schedule');
+        Route::post('/radiology/studies/{study}/perform', [RadiologyController::class, 'perform'])
+            ->middleware('permission:radiology.perform')->name('radiology.studies.perform');
+        Route::post('/radiology/studies/{study}/images', [RadiologyController::class, 'uploadImage'])
+            ->middleware('permission:radiology.perform')->name('radiology.studies.images.store');
+        Route::delete('/radiology/studies/{study}/images/{image}', [RadiologyController::class, 'deleteImage'])
+            ->middleware('permission:radiology.perform')->name('radiology.studies.images.destroy');
+        Route::post('/radiology/studies/{study}/report', [RadiologyController::class, 'saveReport'])
+            ->middleware('permission:radiology.report')->name('radiology.studies.report.save');
+        Route::post('/radiology/studies/{study}/verify', [RadiologyController::class, 'verify'])
+            ->middleware('permission:radiology.verify')->name('radiology.studies.verify');
+        Route::post('/radiology/studies/{study}/send-back', [RadiologyController::class, 'sendBack'])
+            ->middleware('permission:radiology.verify')->name('radiology.studies.sendBack');
+        Route::post('/radiology/studies/{study}/cancel', [RadiologyController::class, 'cancel'])
+            ->middleware('permission:radiology.schedule')->name('radiology.studies.cancel');
+        Route::get('/radiology/studies/{study}/report', [RadiologyController::class, 'report'])->name('radiology.studies.report');
+        Route::get('/radiology/studies/{study}/report/pdf', [RadiologyController::class, 'reportPdf'])->name('radiology.studies.report.pdf');
+
+        // Investigation catalog
+        Route::get('/radiology/investigations', [RadiologyController::class, 'investigations'])->name('radiology.investigations');
+        Route::post('/radiology/investigations', [RadiologyController::class, 'storeInvestigation'])
+            ->middleware('permission:radiology.create')->name('radiology.investigations.store');
+        Route::get('/radiology/investigations/{investigation}/edit', [RadiologyController::class, 'editInvestigation'])
+            ->middleware('permission:radiology.update')->name('radiology.investigations.edit');
+        Route::put('/radiology/investigations/{investigation}', [RadiologyController::class, 'updateInvestigation'])
+            ->middleware('permission:radiology.update')->name('radiology.investigations.update');
+        Route::delete('/radiology/investigations/{investigation}', [RadiologyController::class, 'destroyInvestigation'])
+            ->middleware('permission:radiology.delete')->name('radiology.investigations.destroy');
+    });
+
+    // Phase 4B — Operation Theatre: ot.schedule (OT Manager) books with a
+    // DB-level overlap guard; nurses tick the checklist; the surgeon
+    // records findings on completion (ot.record).
+    Route::middleware('permission:ot.view')->group(function () {
+        Route::get('/ot', [OtController::class, 'index'])->name('ot.index');
+        Route::get('/ot/surgeries/create', [OtController::class, 'create'])
+            ->middleware('permission:ot.schedule')->name('ot.surgeries.create');
+        Route::post('/ot/surgeries', [OtController::class, 'store'])
+            ->middleware('permission:ot.schedule')->name('ot.surgeries.store');
+        Route::get('/ot/surgeries/{surgery}', [OtController::class, 'show'])->name('ot.surgeries.show');
+        Route::post('/ot/surgeries/{surgery}/checklist', [OtController::class, 'checklist'])
+            ->middleware('permission:ot.checklist|ot.schedule')->name('ot.surgeries.checklist');
+        Route::post('/ot/surgeries/{surgery}/start', [OtController::class, 'start'])
+            ->middleware('permission:ot.record|ot.schedule')->name('ot.surgeries.start');
+        Route::post('/ot/surgeries/{surgery}/complete', [OtController::class, 'complete'])
+            ->middleware('permission:ot.record')->name('ot.surgeries.complete');
+        Route::post('/ot/surgeries/{surgery}/cancel', [OtController::class, 'cancel'])
+            ->middleware('permission:ot.schedule')->name('ot.surgeries.cancel');
+        Route::post('/ot/surgeries/{surgery}/reschedule', [OtController::class, 'reschedule'])
+            ->middleware('permission:ot.schedule')->name('ot.surgeries.reschedule');
+
+        Route::post('/ot/theatres', [OtController::class, 'storeTheatre'])
+            ->middleware('permission:ot.create')->name('ot.theatres.store');
+        Route::put('/ot/theatres/{theatre}', [OtController::class, 'updateTheatre'])
+            ->middleware('permission:ot.update')->name('ot.theatres.update');
+        Route::delete('/ot/theatres/{theatre}', [OtController::class, 'destroyTheatre'])
+            ->middleware('permission:ot.delete')->name('ot.theatres.destroy');
+    });
+
     // Users & roles
     Route::middleware('permission:users.view')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
@@ -398,6 +473,13 @@ Route::middleware('auth')->group(function () {
             ->name("module.{$module}");
     }
 });
+
+// Private radiology study images: deliberately OUTSIDE the auth group so
+// the controller answers a hard 403 for guests/unauthorized roles (no
+// login redirect, no file leak) and streams the file only for permitted
+// users — verified-only before release.
+Route::get('/radiology/studies/{study}/images/{image}', [RadiologyController::class, 'image'])
+    ->name('radiology.studies.images.show');
 
 require __DIR__.'/auth.php';
 

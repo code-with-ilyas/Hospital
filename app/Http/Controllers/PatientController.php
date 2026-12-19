@@ -127,6 +127,18 @@ class PatientController extends Controller
             $dispensations = $patient->dispensations()->with(['medicine', 'batch', 'dispenser', 'bill'])->limit(20)->get();
         }
 
+        // Phase 4B: radiology history (verified reports only) + surgeries.
+        $radHistory = collect();
+        $pendingRadCount = 0;
+        $surgeries = collect();
+        if (Schema::hasTable('radiology_studies')) {
+            $radHistory = app(\App\Services\RadiologyService::class)->verifiedStudiesForPatient($patient, 15);
+            $pendingRadCount = $patient->radiologyStudies()->whereNotIn('status', ['verified', 'cancelled'])->count();
+        }
+        if (Schema::hasTable('surgeries')) {
+            $surgeries = $patient->surgeries()->with(['theatre', 'surgeon'])->limit(10)->get();
+        }
+
         return view('patients.show', [
             'patient' => $patient,
             'visits' => $visits,
@@ -137,6 +149,9 @@ class PatientController extends Controller
             'labHistory' => $labHistory,
             'pendingLabCount' => $pendingLabCount,
             'dispensations' => $dispensations,
+            'radHistory' => $radHistory,
+            'pendingRadCount' => $pendingRadCount,
+            'surgeries' => $surgeries,
         ]);
     }
 

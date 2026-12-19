@@ -96,6 +96,105 @@
 
             @include('admissions._nursing')
 
+            {{-- Phase 4B: Radiology — verified reports + request a study --}}
+            <div class="card p-6" id="radiology">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-bold text-slate-900 dark:text-white">Radiology</h2>
+                    @can('radiology.view')<a href="{{ route('radiology.index') }}" class="btn-ghost !px-3 !py-1.5 text-xs">Radiology Board</a>@endcan
+                </div>
+                <div class="teal-rule !mt-2"></div>
+                <p class="mt-2 text-xs text-slate-500">Reports and images appear here only after Radiologist verification. Pending studies show status only.</p>
+
+                @if(($verifiedRadStudies ?? collect())->isNotEmpty())
+                    <div class="mt-4 space-y-3">
+                        @foreach($verifiedRadStudies as $radStudy)
+                            <div class="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white">{{ $radStudy->investigation->name }}</p>
+                                    <span class="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">Verified {{ $radStudy->report->verified_at->format('d-m-Y g:i A') }}</span>
+                                    @if($radStudy->report->is_critical)<span class="badge bg-red-600 text-white ring-red-600">CRITICAL</span>@endif
+                                    <a href="{{ route('radiology.studies.report', $radStudy) }}" target="_blank" class="ml-auto btn-ghost !px-3 !py-1.5 text-xs"><x-icon name="printer" class="h-3.5 w-3.5" /> Report</a>
+                                    <a href="{{ route('radiology.studies.show', $radStudy) }}" class="btn-ghost !px-3 !py-1.5 text-xs">Images</a>
+                                </div>
+                                <p class="mt-2 text-sm"><span class="font-semibold">Impression:</span> {{ $radStudy->report->impression }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if(($radStudies ?? collect())->isNotEmpty())
+                    <div class="mt-4 space-y-2">
+                        @foreach($radStudies as $radStudy)
+                            <div class="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-4 py-2.5 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
+                                <span class="text-sm font-semibold">{{ $radStudy->study_number }}</span>
+                                <span class="text-xs text-slate-500">{{ $radStudy->investigation->name }}</span>
+                                <span class="badge ring-1 {{ $radStudy->statusBadgeClasses() }}">{{ $radStudy->statusLabel() }}</span>
+                                @can('radiology.view')<a href="{{ route('radiology.studies.show', $radStudy) }}" class="ml-auto text-xs font-semibold text-tealmed-700 hover:underline">Open</a>@endcan
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="mt-3 text-sm text-slate-500">No radiology studies for this admission yet.</p>
+                @endif
+
+                @if($admission->isActive())
+                    @can('radiology.create')
+                        <form method="POST" action="{{ route('radiology.studies.store') }}" class="mt-5 border-t border-slate-100 pt-5 dark:border-navy-800">
+                            @csrf
+                            <input type="hidden" name="patient_id" value="{{ $admission->patient_id }}">
+                            <input type="hidden" name="admission_id" value="{{ $admission->id }}">
+                            <input type="hidden" name="doctor_id" value="{{ $admission->doctor_id }}">
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Request Radiology Study</h3>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-3">
+                                <div class="sm:col-span-2"><label class="hms-label">Investigation *</label>
+                                    <select name="radiology_investigation_id" required class="hms-input">
+                                        <option value="">Select investigation…</option>
+                                        @foreach($radInvestigations ?? [] as $inv)<option value="{{ $inv->id }}">{{ $inv->name }} — {{ $inv->priceLabel() }}</option>@endforeach
+                                    </select>
+                                </div>
+                                <div><label class="hms-label">Priority</label>
+                                    <select name="priority" class="hms-input"><option value="routine">Routine</option><option value="urgent">Urgent</option></select>
+                                </div>
+                                <div class="sm:col-span-3"><label class="hms-label">Clinical Indication</label>
+                                    <input name="clinical_indication" class="hms-input" placeholder="Why is this study needed?">
+                                </div>
+                            </div>
+                            <button class="btn-teal mt-3">Request Study</button>
+                        </form>
+                    @endcan
+                @endif
+            </div>
+
+            {{-- Phase 4B: Surgeries for this admission --}}
+            <div class="card p-6" id="surgeries">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-bold text-slate-900 dark:text-white">Surgeries (OT)</h2>
+                    @can('ot.view')<a href="{{ route('ot.index') }}" class="btn-ghost !px-3 !py-1.5 text-xs">OT Board</a>@endcan
+                </div>
+                <div class="teal-rule !mt-2"></div>
+                @if(($surgeries ?? collect())->isNotEmpty())
+                    <div class="mt-4 space-y-2">
+                        @foreach($surgeries as $surgery)
+                            <a href="{{ route('ot.surgeries.show', $surgery) }}" class="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-4 py-2.5 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
+                                <span class="text-sm font-semibold">{{ $surgery->procedure_name }}</span>
+                                <span class="text-xs text-slate-500">{{ $surgery->theatre->name }} · {{ $surgery->scheduled_at->format('d-m-Y g:i A') }} · {{ $surgery->surgeon->name }}</span>
+                                <span class="ml-auto badge ring-1 {{ $surgery->statusBadgeClasses() }}">{{ $surgery->statusLabel() }}</span>
+                            </a>
+                            @if($surgery->status === 'completed' && $surgery->post_op_instructions)
+                                <p class="rounded-2xl bg-tealmed-50 px-4 py-2.5 text-xs text-tealmed-800 ring-1 ring-tealmed-100 dark:bg-tealmed-950/30 dark:text-tealmed-300"><span class="font-bold">Post-op:</span> {{ $surgery->post_op_instructions }}</p>
+                            @endif
+                        @endforeach
+                    </div>
+                @else
+                    <p class="mt-3 text-sm text-slate-500">No surgeries booked for this admission yet.</p>
+                @endif
+                @if($admission->isActive())
+                    @can('ot.schedule')
+                        <a href="{{ route('ot.surgeries.create', ['admission_id' => $admission->id]) }}" class="btn-teal mt-4"><x-icon name="scissors" class="h-4 w-4" /> Schedule Surgery for this Patient</a>
+                    @endcan
+                @endif
+            </div>
+
             {{-- Phase 4A: Laboratory — verified results + order a test --}}
             <div class="card p-6" id="lab">
                 <div class="flex flex-wrap items-center justify-between gap-2">
