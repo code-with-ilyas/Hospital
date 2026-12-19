@@ -29,6 +29,7 @@ class UpdateSettingsRequest extends FormRequest
             'timezone' => ['required', 'string', 'max:60'],
             'date_format' => ['required', 'string', 'max:20'],
             'tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'billing_discount_limit_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'opd_timings' => ['nullable', 'string', 'max:120'],
             'about_text' => ['nullable', 'string', 'max:1000'],
             'invoice_footer' => ['nullable', 'string', 'max:255'],

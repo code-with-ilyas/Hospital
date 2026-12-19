@@ -49,6 +49,7 @@ class SurgeryService
                 'admission_id' => $data['admission_id'] ?? null,
                 'operation_theatre_id' => $theatre->id,
                 'procedure_name' => $data['procedure_name'],
+                'price_paisa' => (int) ($data['price_paisa'] ?? 0),
                 'surgeon_id' => $data['surgeon_id'],
                 'anaesthetist_id' => $data['anaesthetist_id'] ?? null,
                 'assistant_id' => $data['assistant_id'] ?? null,

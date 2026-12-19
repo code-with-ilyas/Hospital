@@ -264,6 +264,10 @@ class AdmissionController extends Controller
 
         return view('admissions.discharge', [
             'admission' => $admission->load(['patient', 'doctor', 'ward', 'bed']),
+            'billingDuePaisa' => \Illuminate\Support\Facades\Schema::hasTable('billing_invoices')
+                ? app(\App\Services\BillingService::class)->admissionDuePaisa($admission) : 0,
+            'billingInvoice' => \Illuminate\Support\Facades\Schema::hasTable('billing_invoices')
+                ? \App\Models\BillingInvoice::where('admission_id', $admission->id)->where('status', '!=', 'void')->latest('id')->first() : null,
         ]);
     }
 
@@ -354,8 +358,18 @@ class AdmissionController extends Controller
             'bedTransfers.fromBed', 'bedTransfers.toBed', 'bedTransfers.fromWard', 'bedTransfers.toWard',
             'bedTransfers.transferredBy', 'dischargedBy']);
 
+        $billingDuePaisa = 0;
+        $billingInvoices = collect();
+        if (\Illuminate\Support\Facades\Schema::hasTable('billing_invoices')) {
+            $billingDuePaisa = app(\App\Services\BillingService::class)->admissionDuePaisa($admission);
+            $billingInvoices = \App\Models\BillingInvoice::where('admission_id', $admission->id)
+                ->where('status', '!=', 'void')->orderBy('id')->get();
+        }
+
         return [
             'admission' => $admission,
+            'billingDuePaisa' => $billingDuePaisa,
+            'billingInvoices' => $billingInvoices,
             'hospitalName' => Setting::get('hospital_name'),
             'hospitalAddress' => Setting::get('address'),
             'hospitalPhone' => Setting::get('phone'),

@@ -139,6 +139,16 @@ class PatientController extends Controller
             $surgeries = $patient->surgeries()->with(['theatre', 'surgeon'])->limit(10)->get();
         }
 
+        // Phase 5A: billing tab (doctor-scoped like the billing screens).
+        $billingInvoices = collect();
+        $billingDuePaisa = 0;
+        if (Schema::hasTable('billing_invoices') && auth()->user()->can('billing.view')) {
+            $billingInvoices = \App\Models\BillingInvoice::visibleTo(auth()->user())
+                ->where('patient_id', $patient->id)->with(['admission', 'opdVisit'])
+                ->latest('invoice_date')->latest('id')->limit(5)->get();
+            $billingDuePaisa = app(\App\Services\BillingService::class)->patientDuePaisa($patient);
+        }
+
         return view('patients.show', [
             'patient' => $patient,
             'visits' => $visits,
@@ -152,6 +162,8 @@ class PatientController extends Controller
             'radHistory' => $radHistory,
             'pendingRadCount' => $pendingRadCount,
             'surgeries' => $surgeries,
+            'billingInvoices' => $billingInvoices,
+            'billingDuePaisa' => $billingDuePaisa,
         ]);
     }
 

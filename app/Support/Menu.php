@@ -31,7 +31,8 @@ class Menu
                 ['label' => 'Operation Theatre', 'icon' => 'scissors', 'route' => 'ot.index', 'permission' => 'ot.view'],
             ],
             'Operations' => [
-                ['label' => 'Billing & Accounts', 'icon' => 'receipt', 'route' => 'module.billing', 'permission' => 'billing.view', 'phase' => 5],
+                ['label' => 'Billing', 'icon' => 'receipt', 'route' => 'billing.index', 'permission' => 'billing.view'],
+                ['label' => 'Accounts', 'icon' => 'banknote', 'route' => 'accounts.index', 'permission_any' => ['billing.collect', 'billing.manage']],
                 ['label' => 'HR & Staff', 'icon' => 'briefcase', 'route' => 'module.hr', 'permission' => 'hr.view', 'phase' => 5],
                 ['label' => 'Inventory', 'icon' => 'package', 'route' => 'module.inventory', 'permission' => 'inventory.view', 'phase' => 5],
                 ['label' => 'Ambulance', 'icon' => 'ambulance', 'route' => 'module.ambulance', 'permission' => 'ambulance.view', 'phase' => 6],
@@ -57,7 +58,7 @@ class Menu
             'emergency' => ['Emergency', 3, 'Emergency registration, triage, vitals, treatment notes and emergency billing.', 'siren'],
             // pharmacy + lab shipped in Phase 4A, radiology + OT in Phase 4B
             // — real routes, no placeholders.
-            'billing' => ['Billing & Accounts', 5, 'OPD/IPD/pharmacy/lab billing, advances, partial payments, refunds, receipts and financial reports.', 'receipt'],
+            // billing + accounts shipped in Phase 5A — real routes, no placeholder.
             'hr' => ['HR & Staff', 5, 'Employee records, attendance, shifts, leave, payroll and salary slips.', 'briefcase'],
             'inventory' => ['Inventory & Procurement', 5, 'Medical equipment, supplies, purchase orders, goods receiving and stock valuation.', 'package'],
             'ambulance' => ['Ambulance', 6, 'Ambulance fleet, drivers, dispatch records, trip history and charges.', 'ambulance'],

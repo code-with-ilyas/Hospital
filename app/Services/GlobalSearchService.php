@@ -27,6 +27,13 @@ class GlobalSearchService
             }
         }
 
+        if ($user->can('billing.view') && Schema::hasTable('billing_invoices')) {
+            $invoices = \App\Models\BillingInvoice::visibleTo($user)->search($query)->with('patient')->limit(5)->get();
+            foreach ($invoices as $invoice) {
+                $results[] = ['group' => 'Billing', 'title' => $invoice->invoice_number.' — '.$invoice->patient->full_name, 'subtitle' => $invoice->statusLabel().' · Balance '.$invoice->balanceLabel(), 'url' => route('billing.show', $invoice), 'icon' => 'receipt'];
+            }
+        }
+
         if ($user->can('doctors.view')) {
             $doctors = Doctor::active()
                 ->where(fn ($q) => $q->where('name', 'like', "%{$query}%")

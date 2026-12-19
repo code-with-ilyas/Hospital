@@ -32,7 +32,10 @@ class AccessControl
             // nurses tick the pre-op checklist (ot.checklist).
             'radiology' => ['view', 'create', 'update', 'delete', 'schedule', 'perform', 'report', 'verify'],
             'ot' => ['view', 'create', 'update', 'delete', 'schedule', 'checklist', 'record'],
-            'billing' => ['view', 'create', 'update', 'delete'],
+            // Phase 5A: billing.collect takes payments, billing.manage runs
+            // invoices/expenses/closings (accountant), billing.discount_approve
+            // + billing.void are admin-only, billing.refund is accountant/admin.
+            'billing' => ['view', 'create', 'update', 'delete', 'collect', 'manage', 'discount_approve', 'void', 'refund'],
             'hr' => ['view', 'create', 'update', 'delete'],
             'inventory' => ['view', 'create', 'update', 'delete'],
             'ambulance' => ['view', 'create', 'update', 'delete'],
@@ -95,8 +98,8 @@ class AccessControl
         // lab tests; lab results reach them only after Pathologist verify.
         // Phase 4B: doctors order radiology (verified reports only reach
         // them) and record surgery findings as the operating surgeon.
-        $clinical = ['patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'emergency.disposition', 'nursing.view', 'orders.view', 'orders.create', 'orders.update', 'pharmacy.view', 'lab.view', 'lab.create', 'radiology.view', 'radiology.create', 'ot.view', 'ot.record', 'reports.view', 'notifications.*'];
-        $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'nursing.*', 'orders.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.view', 'hr.view', 'inventory.view', 'ambulance.view', 'insurance.view', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
+        $clinical = ['billing.view', 'patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'emergency.disposition', 'nursing.view', 'orders.view', 'orders.create', 'orders.update', 'pharmacy.view', 'lab.view', 'lab.create', 'radiology.view', 'radiology.create', 'ot.view', 'ot.record', 'reports.view', 'notifications.*'];
+        $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'nursing.*', 'orders.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.*', 'hr.view', 'inventory.view', 'ambulance.view', 'insurance.view', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
 
         return [
             'Super Admin' => ['*'],
@@ -110,7 +113,7 @@ class AccessControl
             'Nurse' => ['patients.view', 'patients.update', 'appointments.view', 'opd.view', 'opd.update', 'ipd.view', 'ipd.update', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'nursing.view', 'nursing.record', 'orders.view', 'ot.view', 'ot.checklist', 'notifications.*'],
             // billing.update lets reception collect OPD payments at the desk (Phase 2B).
             // Phase 4B: reception books radiology slots (radiology.schedule).
-            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'billing.view', 'billing.update', 'radiology.view', 'radiology.schedule', 'notifications.*'],
+            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'billing.view', 'billing.create', 'billing.update', 'billing.collect', 'radiology.view', 'radiology.schedule', 'notifications.*'],
             'Patient' => ['portal.view'],
             'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'ipd.view', 'orders.view', 'billing.view', 'reports.view', 'notifications.*'],
             // Technician collects + enters results but can NEVER verify —
@@ -121,9 +124,9 @@ class AccessControl
             // Technician performs studies + uploads images but can NEVER
             // report or verify — radiology.report/verify are Radiologist-only.
             'Radiology Technician' => ['radiology.view', 'radiology.perform', 'patients.view', 'reports.view', 'notifications.*'],
-            'Accountant' => ['billing.*', 'insurance.view', 'reports.*', 'patients.view', 'notifications.*'],
+            'Accountant' => ['billing.view', 'billing.create', 'billing.update', 'billing.collect', 'billing.manage', 'billing.refund', 'insurance.view', 'reports.*', 'patients.view', 'notifications.*'],
             // Phase 2B: Cashier sees the OPD queue to collect OPD payments.
-            'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'opd.view', 'appointments.view', 'patients.view', 'notifications.*'],
+            'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'billing.collect', 'opd.view', 'appointments.view', 'patients.view', 'notifications.*'],
             'HR Manager' => ['hr.*', 'users.view', 'reports.view', 'notifications.*'],
             'Inventory Manager' => ['inventory.*', 'pharmacy.view', 'reports.view', 'notifications.*'],
             // Phase 3A: ward managers run wards/beds and admit + transfer;
