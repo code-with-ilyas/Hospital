@@ -93,6 +93,17 @@ class Patient extends Model
         return $this->hasMany(OpdVisit::class)->latest('visit_date')->latest('id');
     }
 
+    public function admissions(): HasMany
+    {
+        return $this->hasMany(Admission::class)->latest('admitted_at')->latest('id');
+    }
+
+    /** The patient's current IPD admission, if they are admitted right now. */
+    public function activeAdmission()
+    {
+        return $this->hasOne(Admission::class)->whereNotNull('active_patient_key');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

@@ -89,11 +89,12 @@ test('patient role is redirected to the portal', function () {
 });
 
 test('all 19 roles and the permission matrix are seeded', function () {
+    // 82 permissions since Phase 3A added ipd.transfer + ipd.discharge.
     expect(Role::count())->toBe(19)
-        ->and(Permission::count())->toBe(80);
+        ->and(Permission::count())->toBe(82);
 
     $superAdmin = Role::findByName('Super Admin');
-    expect($superAdmin->permissions)->toHaveCount(80);
+    expect($superAdmin->permissions)->toHaveCount(82);
 
     $receptionist = Role::findByName('Receptionist');
     expect($receptionist->hasPermissionTo('patients.create'))->toBeTrue()

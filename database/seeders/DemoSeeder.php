@@ -281,6 +281,101 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // ---- Phase 3A demo: wards, beds + sample IPD admissions ----
+        if (\Illuminate\Support\Facades\Schema::hasTable('wards')) {
+            $wardDefs = [
+                ['Medical Ward A', 'general', '1st Floor', 3500, 12],
+                ['Surgical Ward B', 'general', '2nd Floor', 4000, 10],
+                ['ICU', 'icu', 'Ground Floor', 12000, 6],
+                ['Paeds Ward', 'paeds', '1st Floor', 3000, 8],
+                ['Private Rooms', 'private', '3rd Floor', 8000, 6],
+            ];
+            $wards = [];
+            foreach ($wardDefs as [$name, $type, $floor, $charge, $bedCount]) {
+                $ward = \App\Models\Ward::firstOrCreate(['name' => $name], [
+                    'type' => $type, 'floor' => $floor, 'daily_charge' => $charge, 'is_active' => true,
+                    'description' => "Demo ward — {$name}",
+                ]);
+                $wards[$name] = $ward;
+                for ($i = 1; $i <= $bedCount; $i++) {
+                    \App\Models\Bed::firstOrCreate(
+                        ['ward_id' => $ward->id, 'bed_number' => str_pad((string) $i, 2, '0', STR_PAD_LEFT)],
+                        ['bed_type' => $type === 'icu' ? 'icu' : ($type === 'private' ? 'private' : 'general'), 'status' => 'available', 'is_active' => true]
+                    );
+                }
+            }
+
+            $demoPatients = Patient::orderBy('id')->get();
+            $demoDoctors = Doctor::orderBy('id')->get();
+            $reception = User::where('email', 'receptionist@hospital.local')->first();
+            $service = app(\App\Services\AdmissionService::class);
+
+            $admitDemo = function (int $patientIdx, int $doctorIdx, string $wardName, string $bedNo, int $daysAgo, string $status, string $diagnosis, string $source = 'direct') use ($demoPatients, $demoDoctors, $wards, $reception, $service) {
+                $patient = $demoPatients[$patientIdx] ?? null;
+                $doctor = $demoDoctors[$doctorIdx % max(1, $demoDoctors->count())] ?? null;
+                $bed = \App\Models\Bed::where('ward_id', $wards[$wardName]->id)->where('bed_number', $bedNo)->first();
+                if (! $patient || ! $doctor || ! $bed) {
+                    return null;
+                }
+                $existing = \App\Models\Admission::where('patient_id', $patient->id)->latest('id')->first();
+                if ($existing) {
+                    return $existing;
+                }
+                if ($bed->status !== 'available') {
+                    return null;
+                }
+                $admission = $service->admit([
+                    'patient_id' => $patient->id,
+                    'doctor_id' => $doctor->id,
+                    'department_id' => $doctor->department_id,
+                    'bed_id' => $bed->id,
+                    'admitted_at' => now()->subDays($daysAgo)->setTime(10, 30),
+                    'admission_type' => $source === 'emergency' ? 'emergency' : 'elective',
+                    'source' => $source,
+                    'diagnosis' => $diagnosis,
+                    'reason' => $diagnosis,
+                    'attendant_name' => 'Family Member',
+                    'attendant_phone' => '0300-1112233',
+                    'attendant_relation' => 'Brother',
+                    'expected_discharge_at' => now()->addDays(2)->toDateString(),
+                    'deposit_amount' => 20000,
+                    'deposit_method' => 'cash',
+                    'status' => $status,
+                ]);
+                $admission->forceFill(['created_by' => $reception?->id])->saveQuietly();
+
+                return $admission;
+            };
+
+            $admitDemo(0, 0, 'Medical Ward A', '12', 2, 'admitted', 'Pneumonia', 'emergency');
+            $admitDemo(1, 0, 'Medical Ward A', '03', 3, 'under_observation', 'Diabetes — sugar control');
+            $admitDemo(2, 2, 'Surgical Ward B', '07', 1, 'admitted', 'Post-appendectomy care', 'opd');
+            $admitDemo(3, 1, 'ICU', '02', 0, 'under_treatment', 'Severe asthma attack', 'emergency');
+            $admitDemo(5, 3, 'Paeds Ward', '05', 4, 'discharge_planned', 'Dengue — recovering');
+            $admitDemo(4, 4, 'Medical Ward A', '08', 6, 'admitted', 'Hypertension — observation');
+            $admitDemo(6, 2, 'Surgical Ward B', '04', 2, 'under_observation', 'Fracture — post-op review');
+            $admitDemo(8, 0, 'Private Rooms', '01', 5, 'admitted', 'Cardiac monitoring');
+
+            // One transfer (history demo) + one discharge today (bed → Cleaning demo).
+            $transferDemo = \App\Models\Admission::active()->whereHas('patient', fn ($q) => $q->where('full_name', 'Muhammad Ahmad'))->first();
+            if ($transferDemo && $transferDemo->bedTransfers()->count() === 1) {
+                $target = \App\Models\Bed::where('ward_id', $wards['Medical Ward A']->id)->where('bed_number', '09')->first();
+                if ($target && $target->status === 'available') {
+                    $service->transfer($transferDemo, $target->id, 'Moved nearer to nursing station (demo)');
+                }
+            }
+            $dischargeDemo = $admitDemo(9, 4, 'Medical Ward A', '06', 3, 'admitted', 'Fever — recovered');
+            if ($dischargeDemo && $dischargeDemo->isActive()) {
+                $service->discharge($dischargeDemo, [
+                    'outcome' => 'discharged',
+                    'discharge_summary' => 'Treated for fever, now afebrile for 24 hours. Advised rest, fluids and paracetamol as needed. Return if fever recurs.',
+                    'discharge_condition' => 'stable',
+                    'follow_up_date' => now()->addDays(7)->toDateString(),
+                    'discharged_at' => now()->setTime(11, 20),
+                ]);
+            }
+        }
+
         $notifications = [
             ['info', 'Welcome to the Hospital Management System', 'Phase 1 foundation is live: roles, settings, home page, login and dashboard.'],
             ['warning', 'Low stock alert (demo)', 'Paracetamol 500mg stock is below the minimum level. Pharmacy module arrives in Phase 4.'],

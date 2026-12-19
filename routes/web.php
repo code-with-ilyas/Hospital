@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdmissionController;
 use App\Http\Controllers\AdminMiscController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\PlaceholderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WardController;
 use App\Support\Menu;
 use Illuminate\Support\Facades\Route;
 
@@ -164,6 +166,59 @@ Route::middleware('auth')->group(function () {
         Route::get('/opd/{visit}/receipt', [OpdController::class, 'receipt'])->name('opd.receipt');
         Route::post('/opd/{visit}/payment', [OpdController::class, 'collectPayment'])
             ->middleware('permission:opd.update|billing.update')->name('opd.payment');
+    });
+
+    // Wards & Beds (Phase 3A) — bed board, ward/bed management
+    Route::middleware('permission:wards.view')->group(function () {
+        Route::get('/wards', [WardController::class, 'index'])->name('wards.index');
+        Route::get('/wards/manage', [WardController::class, 'manage'])->name('wards.manage');
+        Route::get('/wards/create', [WardController::class, 'create'])
+            ->middleware('permission:wards.create')->name('wards.create');
+        Route::post('/wards', [WardController::class, 'store'])
+            ->middleware('permission:wards.create')->name('wards.store');
+        Route::get('/wards/{ward}/edit', [WardController::class, 'edit'])
+            ->middleware('permission:wards.update')->name('wards.edit');
+        Route::put('/wards/{ward}', [WardController::class, 'update'])
+            ->middleware('permission:wards.update')->name('wards.update');
+        Route::delete('/wards/{ward}', [WardController::class, 'destroy'])
+            ->middleware('permission:wards.delete')->name('wards.destroy');
+        // Beds
+        Route::post('/wards/{ward}/beds', [WardController::class, 'storeBed'])
+            ->middleware('permission:wards.create')->name('beds.store');
+        Route::get('/beds/{bed}/edit', [WardController::class, 'editBed'])
+            ->middleware('permission:wards.update')->name('beds.edit');
+        Route::put('/beds/{bed}', [WardController::class, 'updateBed'])
+            ->middleware('permission:wards.update')->name('beds.update');
+        Route::delete('/beds/{bed}', [WardController::class, 'destroyBed'])
+            ->middleware('permission:wards.delete')->name('beds.destroy');
+        // Cleaning → Available one-click: ward staff + nurses (ipd.update)
+        Route::post('/beds/{bed}/mark-available', [WardController::class, 'markAvailable'])
+            ->middleware('permission:wards.update|ipd.update')->name('beds.markAvailable');
+    });
+
+    // Admissions / IPD (Phase 3A) — admit, transfer, discharge
+    Route::middleware('permission:ipd.view')->group(function () {
+        Route::get('/admissions', [AdmissionController::class, 'index'])->name('admissions.index');
+        Route::get('/admissions/available-beds', [AdmissionController::class, 'availableBeds'])->name('admissions.availableBeds');
+        Route::get('/admissions/create', [AdmissionController::class, 'create'])
+            ->middleware('permission:ipd.create')->name('admissions.create');
+        Route::post('/admissions', [AdmissionController::class, 'store'])
+            ->middleware('permission:ipd.create')->name('admissions.store');
+        Route::get('/admissions/{admission}', [AdmissionController::class, 'show'])->name('admissions.show');
+        Route::post('/admissions/{admission}/status', [AdmissionController::class, 'updateStatus'])
+            ->middleware('permission:ipd.update')->name('admissions.status');
+        Route::get('/admissions/{admission}/transfer', [AdmissionController::class, 'transferForm'])
+            ->middleware('permission:ipd.transfer')->name('admissions.transfer.form');
+        Route::post('/admissions/{admission}/transfer', [AdmissionController::class, 'transfer'])
+            ->middleware('permission:ipd.transfer')->name('admissions.transfer');
+        Route::get('/admissions/{admission}/discharge', [AdmissionController::class, 'dischargeForm'])
+            ->middleware('permission:ipd.discharge')->name('admissions.discharge.form');
+        Route::post('/admissions/{admission}/discharge', [AdmissionController::class, 'discharge'])
+            ->middleware('permission:ipd.discharge')->name('admissions.discharge');
+        Route::post('/admissions/{admission}/cancel', [AdmissionController::class, 'cancel'])
+            ->middleware('permission:ipd.update')->name('admissions.cancel');
+        Route::get('/admissions/{admission}/summary', [AdmissionController::class, 'summary'])->name('admissions.summary');
+        Route::get('/admissions/{admission}/summary/pdf', [AdmissionController::class, 'summaryPdf'])->name('admissions.summary.pdf');
     });
 
     // Users & roles

@@ -121,6 +121,12 @@ class OpdVisit extends Model
         return $this->hasOne(OpdBill::class);
     }
 
+    /** IPD admission created from this OPD visit (Phase 3A), if any. */
+    public function admission(): HasOne
+    {
+        return $this->hasOne(Admission::class, 'opd_visit_id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

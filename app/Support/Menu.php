@@ -21,8 +21,8 @@ class Menu
             ],
             'Clinical' => [
                 ['label' => 'OPD', 'icon' => 'clipboard-list', 'route' => 'opd.index', 'permission' => 'opd.view'],
-                ['label' => 'IPD / Admissions', 'icon' => 'bed-double', 'route' => 'module.ipd', 'permission' => 'ipd.view', 'phase' => 3],
-                ['label' => 'Wards & Beds', 'icon' => 'bed', 'route' => 'module.wards', 'permission' => 'wards.view', 'phase' => 3],
+                ['label' => 'Admissions (IPD)', 'icon' => 'bed-double', 'route' => 'admissions.index', 'permission' => 'ipd.view'],
+                ['label' => 'Wards & Beds', 'icon' => 'bed', 'route' => 'wards.index', 'permission' => 'wards.view'],
                 ['label' => 'Emergency', 'icon' => 'siren', 'route' => 'module.emergency', 'permission' => 'emergency.view', 'phase' => 3],
                 ['label' => 'Pharmacy', 'icon' => 'pill', 'route' => 'module.pharmacy', 'permission' => 'pharmacy.view', 'phase' => 4],
                 ['label' => 'Laboratory', 'icon' => 'flask-conical', 'route' => 'module.lab', 'permission' => 'lab.view', 'phase' => 4],
@@ -51,9 +51,8 @@ class Menu
     public static function modules(): array
     {
         return [
-            // appointments + opd shipped in Phase 2B — real routes, no placeholders.
-            'ipd' => ['IPD / Admissions', 3, 'Admissions, progress notes, treatment plans, transfers and discharge summaries with final billing.', 'bed-double'],
-            'wards' => ['Wards & Beds', 3, 'Ward, room and bed management with live availability, occupancy and cleaning status.', 'bed'],
+            // appointments + opd shipped in Phase 2B; ipd + wards shipped in
+            // Phase 3A — real routes, no placeholders.
             'emergency' => ['Emergency', 3, 'Emergency registration, triage, vitals, treatment notes and emergency billing.', 'siren'],
             'pharmacy' => ['Pharmacy', 4, 'Medicine inventory by batch and expiry, prescription dispensing, sales, returns and low-stock alerts.', 'pill'],
             'lab' => ['Laboratory', 4, 'Test orders, sample tracking, result entry and verification, and PDF lab reports.', 'flask-conical'],

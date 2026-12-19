@@ -16,7 +16,7 @@ class AccessControl
             'doctors' => ['view', 'create', 'update', 'delete'],
             'departments' => ['view', 'create', 'update', 'delete'],
             'opd' => ['view', 'create', 'update'],
-            'ipd' => ['view', 'create', 'update', 'delete'],
+            'ipd' => ['view', 'create', 'update', 'delete', 'transfer', 'discharge'],
             'wards' => ['view', 'create', 'update', 'delete'],
             'emergency' => ['view', 'create', 'update'],
             'pharmacy' => ['view', 'create', 'update', 'delete'],
@@ -78,7 +78,9 @@ class AccessControl
     /** role => list of permission patterns ('module.*' or 'module.action') */
     public static function matrix(): array
     {
-        $clinical = ['patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'emergency.view', 'lab.view', 'radiology.view', 'reports.view', 'notifications.*'];
+        // Phase 3A: doctors transfer + discharge (own patients — enforced in
+        // the controller) and see the bed board.
+        $clinical = ['patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'lab.view', 'radiology.view', 'reports.view', 'notifications.*'];
         $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.view', 'hr.view', 'inventory.view', 'ambulance.view', 'insurance.view', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
 
         return [
@@ -91,7 +93,7 @@ class AccessControl
             // appointments + OPD registration/check-in (opd.view + opd.create).
             'Nurse' => ['patients.view', 'patients.update', 'appointments.view', 'opd.view', 'opd.update', 'ipd.view', 'ipd.update', 'wards.view', 'emergency.view', 'emergency.update', 'notifications.*'],
             // billing.update lets reception collect OPD payments at the desk (Phase 2B).
-            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'emergency.view', 'emergency.create', 'billing.view', 'billing.update', 'notifications.*'],
+            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'billing.view', 'billing.update', 'notifications.*'],
             'Patient' => ['portal.view'],
             'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'billing.view', 'reports.view', 'notifications.*'],
             'Laboratory Technician' => ['lab.*', 'patients.view', 'reports.view', 'notifications.*'],
@@ -101,7 +103,9 @@ class AccessControl
             'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'opd.view', 'appointments.view', 'patients.view', 'notifications.*'],
             'HR Manager' => ['hr.*', 'users.view', 'reports.view', 'notifications.*'],
             'Inventory Manager' => ['inventory.*', 'pharmacy.view', 'reports.view', 'notifications.*'],
-            'Ward Manager' => ['wards.*', 'ipd.view', 'ipd.update', 'patients.view', 'notifications.*'],
+            // Phase 3A: ward managers run wards/beds and admit + transfer;
+            // ward delete stays admin-only, discharge stays doctor/admin.
+            'Ward Manager' => ['wards.view', 'wards.create', 'wards.update', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'patients.view', 'notifications.*'],
             'Operation Theatre Manager' => ['ot.*', 'ipd.view', 'patients.view', 'notifications.*'],
             'Ambulance Staff' => ['ambulance.*', 'emergency.view', 'patients.view', 'notifications.*'],
             'Security Staff' => ['patients.view', 'appointments.view', 'notifications.view'],
