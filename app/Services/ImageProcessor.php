@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Support\PublicImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Small GD-based image helper for branding uploads (logo, favicon, avatars).
@@ -23,11 +24,21 @@ class ImageProcessor
      */
     public function storeAvatar(UploadedFile $file, string $directory = 'avatars'): string
     {
+        // On Windows/Laragon, getRealPath() can return false for the upload
+        // temp file. Passing that (coerced to '') into GD throws PHP 8's
+        // "Path must not be empty" ValueError — resolve a safe path first.
+        $path = $this->resolvePath($file);
+        if ($path === null) {
+            throw ValidationException::withMessages([
+                'photo' => 'The uploaded photo could not be read. Please try again.',
+            ]);
+        }
+
         if (! $this->gdAvailable()) {
             return PublicImage::store($file, $directory, 'avatar');
         }
 
-        $image = $this->loadImage($file->getRealPath(), $file->getMimeType());
+        $image = $this->loadImage($path, $this->safeMime($file, $path));
         if ($image === null) {
             return PublicImage::store($file, $directory, 'avatar');
         }
@@ -71,7 +82,9 @@ class ImageProcessor
             return $result;
         }
 
-        $image = $this->loadImage($full, $file->getMimeType());
+        // Read the mime from the STORED file: after move() the upload temp
+        // path no longer exists, so $file->getMimeType() can fail or lie.
+        $image = $this->loadImage($full, mime_content_type($full) ?: null);
         if ($image === null) {
             return $result;
         }
@@ -96,15 +109,45 @@ class ImageProcessor
         return extension_loaded('gd');
     }
 
+    /**
+     * Safe filesystem path for an uploaded file, or null when the temp
+     * file cannot be located. getRealPath() returns false when realpath()
+     * fails (seen on Windows/Laragon); getPathname() is the fallback.
+     */
+    private function resolvePath(UploadedFile $file): ?string
+    {
+        $path = $file->getRealPath() ?: $file->getPathname();
+
+        return ($path !== '' && is_file($path)) ? $path : null;
+    }
+
+    /** Mime type without ever throwing on a vanished temp file. */
+    private function safeMime(UploadedFile $file, string $path): ?string
+    {
+        try {
+            return $file->getMimeType() ?: (mime_content_type($path) ?: null);
+        } catch (\Throwable) {
+            return mime_content_type($path) ?: null;
+        }
+    }
+
     private function loadImage(string $path, ?string $mime): mixed
     {
-        $image = match ($mime) {
-            'image/png' => @imagecreatefrompng($path),
-            'image/jpeg' => @imagecreatefromjpeg($path),
-            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
-            'image/gif' => @imagecreatefromgif($path),
-            default => @imagecreatefromstring((string) file_get_contents($path)),
-        };
+        if ($path === '' || ! is_file($path)) {
+            return null;
+        }
+
+        try {
+            $image = match ($mime) {
+                'image/png' => @imagecreatefrompng($path),
+                'image/jpeg' => @imagecreatefromjpeg($path),
+                'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+                'image/gif' => @imagecreatefromgif($path),
+                default => @imagecreatefromstring((string) file_get_contents($path)),
+            };
+        } catch (\Throwable) {
+            return null;
+        }
 
         if ($image === false || $image === null) {
             return null;
@@ -115,7 +158,7 @@ class ImageProcessor
 
     private function fixOrientation(mixed $image, string $path, ?string $mime): mixed
     {
-        if ($mime !== 'image/jpeg' || ! function_exists('exif_read_data')) {
+        if ($mime !== 'image/jpeg' || ! function_exists('exif_read_data') || $path === '' || ! is_file($path)) {
             return $image;
         }
 

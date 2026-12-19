@@ -19,7 +19,7 @@
                 </span>
                 <div class="min-w-0 flex-1">
                     <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" data-preview="photo-preview" data-preview-default="photo-default-mark" class="hms-input file:mr-3 file:rounded-lg file:border-0 file:bg-medical-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-medical-700">
-                    <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">JPG, PNG or WebP, max 2 MB. The photo is center-cropped to a square automatically.</p>
+                    <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">JPG, PNG or WebP, max 5 MB. The photo is center-cropped to a square automatically.</p>
                     <x-input-error :messages="$errors->get('photo')" class="mt-1.5" />
                     @if($user->photoUrl())
                         <label class="mt-2 flex items-center gap-2 text-sm text-red-600">

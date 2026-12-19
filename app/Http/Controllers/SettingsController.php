@@ -48,8 +48,9 @@ class SettingsController extends Controller
     private function handleLogo(UpdateSettingsRequest $request, array &$data): void
     {
         if ($request->hasFile('logo')) {
-            $this->deletePublicFile(Setting::get('logo_path'));
-            $data['logo_path'] = PublicImage::store($request->file('logo'), 'hospital', 'logo');
+            $oldLogo = Setting::get('logo_path');
+            $data['logo_path'] = PublicImage::store($request->file('logo'), 'hospital', 'logo', 'logo');
+            $this->deletePublicFile($oldLogo);
         } elseif ($request->boolean('remove_logo')) {
             $this->deletePublicFile(Setting::get('logo_path'));
             $data['logo_path'] = null;
@@ -59,11 +60,18 @@ class SettingsController extends Controller
     private function handleFavicon(UpdateSettingsRequest $request, ImageProcessor $images, array &$data): void
     {
         if ($request->hasFile('favicon')) {
-            $this->deleteFaviconFiles();
+            $oldFaviconPaths = [
+                Setting::get('favicon_path'),
+                Setting::get('favicon_32_path'),
+                Setting::get('apple_touch_icon_path'),
+            ];
             $stored = $images->storeFavicon($request->file('favicon'));
             $data['favicon_path'] = $stored['favicon_path'];
             $data['favicon_32_path'] = $stored['favicon_32_path'];
             $data['apple_touch_icon_path'] = $stored['apple_touch_icon_path'];
+            foreach ($oldFaviconPaths as $oldPath) {
+                $this->deletePublicFile($oldPath);
+            }
         } elseif ($request->boolean('remove_favicon')) {
             $this->deleteFaviconFiles();
             $data['favicon_path'] = null;

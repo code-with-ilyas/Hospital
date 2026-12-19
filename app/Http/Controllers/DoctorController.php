@@ -84,8 +84,9 @@ class DoctorController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('photo')) {
-            PublicImage::delete($doctor->photo);
+            $oldPhoto = $doctor->photo;
             $data['photo'] = PublicImage::store($request->file('photo'), 'doctors', 'doctor');
+            PublicImage::delete($oldPhoto);
         }
 
         $doctor->update($data);
