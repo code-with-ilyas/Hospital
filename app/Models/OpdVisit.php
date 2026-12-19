@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class OpdVisit extends Model
 {
-    public const SOURCES = ['appointment' => 'Appointment', 'walk_in' => 'Walk-in'];
+    public const SOURCES = ['appointment' => 'Appointment', 'walk_in' => 'Walk-in', 'emergency' => 'Emergency'];
 
     public const STATUSES = [
         'waiting' => 'Waiting',

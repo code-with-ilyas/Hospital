@@ -21,6 +21,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WardController;
+use App\Http\Controllers\EmergencyController;
+use App\Http\Controllers\NursingController;
 use App\Support\Menu;
 use Illuminate\Support\Facades\Route;
 
@@ -221,6 +223,58 @@ Route::middleware('auth')->group(function () {
         Route::get('/admissions/{admission}/summary/pdf', [AdmissionController::class, 'summaryPdf'])->name('admissions.summary.pdf');
     });
 
+
+    // Emergency & Triage (Phase 3B) — quick registration, queue, dispositions
+    Route::middleware('permission:emergency.view')->group(function () {
+        Route::get('/emergency', [EmergencyController::class, 'index'])->name('emergency.index');
+        Route::get('/emergency/lookup-phone', [EmergencyController::class, 'lookupPhone'])
+            ->middleware('permission:emergency.create')->name('emergency.lookupPhone');
+        Route::post('/emergency', [EmergencyController::class, 'store'])
+            ->middleware('permission:emergency.create')->name('emergency.store');
+        Route::get('/emergency/{visit}', [EmergencyController::class, 'show'])->name('emergency.show');
+        Route::post('/emergency/{visit}/start-treatment', [EmergencyController::class, 'startTreatment'])
+            ->middleware('permission:emergency.update')->name('emergency.startTreatment');
+        Route::post('/emergency/{visit}/assign-doctor', [EmergencyController::class, 'assignDoctor'])
+            ->middleware('permission:emergency.update')->name('emergency.assignDoctor');
+        Route::post('/emergency/{visit}/notes', [EmergencyController::class, 'addNote'])
+            ->middleware('permission:emergency.update')->name('emergency.notes.store');
+        Route::post('/emergency/{visit}/admit', [EmergencyController::class, 'admit'])
+            ->middleware('permission:emergency.disposition|ipd.create')->name('emergency.admit');
+        Route::post('/emergency/{visit}/send-to-opd', [EmergencyController::class, 'sendToOpd'])
+            ->middleware('permission:emergency.disposition')->name('emergency.sendToOpd');
+        Route::post('/emergency/{visit}/close', [EmergencyController::class, 'close'])
+            ->middleware('permission:emergency.disposition')->name('emergency.close');
+        Route::get('/emergency/{visit}/convert', [EmergencyController::class, 'convertForm'])
+            ->middleware('permission:emergency.update')->name('emergency.convert.form');
+        Route::post('/emergency/{visit}/convert', [EmergencyController::class, 'convert'])
+            ->middleware('permission:emergency.update')->name('emergency.convert');
+    });
+
+    // Nursing + doctor IPD care (Phase 3B) — vitals are immutable (no update/delete routes)
+    Route::middleware('permission:nursing.view')->group(function () {
+        Route::get('/nursing', [NursingController::class, 'ward'])->name('nursing.ward');
+        Route::get('/nursing/my-patients', [NursingController::class, 'doctorPatients'])
+            ->middleware('permission:orders.view')->name('nursing.doctor');
+        Route::post('/nursing/handover', [NursingController::class, 'storeWardHandover'])
+            ->middleware('permission:nursing.record')->name('nursing.handover.store');
+        Route::post('/admissions/{admission}/vitals', [NursingController::class, 'storeVital'])
+            ->middleware('permission:nursing.record')->name('nursing.vitals.store');
+        Route::post('/admissions/{admission}/nursing-notes', [NursingController::class, 'storeNote'])
+            ->middleware('permission:nursing.record')->name('nursing.notes.store');
+        Route::post('/admissions/{admission}/intake-output', [NursingController::class, 'storeIntakeOutput'])
+            ->middleware('permission:nursing.record')->name('nursing.intakeOutput.store');
+        Route::post('/admissions/{admission}/handover', [NursingController::class, 'storeHandover'])
+            ->middleware('permission:nursing.record')->name('nursing.admissionHandover.store');
+        Route::post('/mar/{dose}/mark', [NursingController::class, 'markDose'])
+            ->middleware('permission:nursing.record')->name('nursing.mar.mark');
+        Route::post('/admissions/{admission}/orders', [NursingController::class, 'storeOrder'])
+            ->middleware('permission:orders.create')->name('orders.store');
+        Route::post('/orders/{order}/stop', [NursingController::class, 'stopOrder'])
+            ->middleware('permission:orders.update')->name('orders.stop');
+        Route::post('/admissions/{admission}/progress-notes', [NursingController::class, 'storeProgressNote'])
+            ->middleware('permission:orders.create')->name('orders.progressNotes.store');
+    });
+
     // Users & roles
     Route::middleware('permission:users.view')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
@@ -264,3 +318,4 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+

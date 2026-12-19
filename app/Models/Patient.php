@@ -26,12 +26,12 @@ class Patient extends Model
         'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relation',
         'guardian_name', 'guardian_phone', 'guardian_relation',
         'medical_history', 'allergies', 'existing_diseases', 'previous_operations',
-        'status', 'created_by',
+        'status', 'is_unknown', 'created_by',
     ];
 
     protected function casts(): array
     {
-        return ['date_of_birth' => 'date'];
+        return ['date_of_birth' => 'date', 'is_unknown' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -102,6 +102,39 @@ class Patient extends Model
     public function activeAdmission()
     {
         return $this->hasOne(Admission::class)->whereNotNull('active_patient_key');
+    }
+
+    public function emergencyVisits(): HasMany
+    {
+        return $this->hasMany(EmergencyVisit::class)->latest('arrived_at')->latest('id');
+    }
+
+    /** Next placeholder name for an unidentified emergency patient: Unknown-0001, … */
+    public static function nextUnknownName(): string
+    {
+        $last = static::withTrashed()->where('full_name', 'like', 'Unknown-%')
+            ->orderByRaw('CAST(SUBSTR(full_name, 9) AS UNSIGNED) DESC')->value('full_name');
+        $next = $last ? ((int) substr($last, 8)) + 1 : 1;
+        do {
+            $candidate = 'Unknown-'.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+            $next++;
+        } while (static::withTrashed()->where('full_name', $candidate)->exists());
+
+        return $candidate;
+    }
+
+    /** Find an existing patient by phone (digits compared, format-insensitive). */
+    public static function findByPhone(?string $phone): ?self
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+        if (strlen($digits) < 7) {
+            return null;
+        }
+        // Compare on the last 10 digits so 03xx… and +92 3xx… match.
+        $tail = substr($digits, -10);
+
+        return static::where('phone', 'like', '%'.substr($tail, -7).'%')->get()
+            ->first(fn (self $p) => substr(preg_replace('/\D+/', '', $p->phone), -10) === $tail);
     }
 
     public function creator(): BelongsTo
