@@ -11,7 +11,7 @@ class NotificationController extends Controller
     public function index(): View
     {
         return view('notifications.index', [
-            'notifications' => AppNotification::visibleTo(auth()->user())->latest()->paginate(15),
+            'notifications' => AppNotification::visibleTo(auth()->user())->latest()->paginate(5),
         ]);
     }
 

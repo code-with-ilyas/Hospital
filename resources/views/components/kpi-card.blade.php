@@ -12,9 +12,6 @@
         <span class="flex h-11 w-11 items-center justify-center rounded-full ring-1 {{ $tones[$kpi['tone']] ?? $tones['blue'] }}">
             <x-icon :name="$kpi['icon']" class="h-5 w-5" />
         </span>
-        @if(($kpi['phase'] ?? 1) > 1)
-            <span class="badge bg-slate-100 text-slate-500 dark:bg-navy-800 dark:text-slate-400">Phase {{ $kpi['phase'] }}</span>
-        @endif
     </div>
     <p class="kpi-value mt-4">
         @if(!empty($kpi['money'])) Rs {{ number_format($kpi['value']) }} @elseif(is_numeric($kpi['value'])) {{ number_format($kpi['value']) }} @else {{ $kpi['value'] }} @endif

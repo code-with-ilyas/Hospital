@@ -5,7 +5,7 @@
             <a href="{{ route('pharmacy.index') }}" class="hover:text-navy-900 dark:hover:text-white">Pharmacy</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">Walk-in Sale</span>
         </nav>
-        <p class="eyebrow">Phase 4A · Pharmacy</p>
+        <p class="eyebrow">Pharmacy</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Walk-in Counter Sale</h1><div class="teal-rule !mt-3"></div>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Counter sale without a prescription. Linking a registered patient is optional — when linked, the allergy check runs automatically.</p>
     </x-slot>
@@ -91,7 +91,7 @@
                 <ul class="mt-4 space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
                     <li class="flex gap-2"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-600" /> FEFO batch is picked automatically; expired batches are blocked.</li>
                     <li class="flex gap-2"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-600" /> Stock decreases transactionally — it can never go negative.</li>
-                    <li class="flex gap-2"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-600" /> A pharmacy bill is created (amount recorded for Phase 5 billing) with a printable medicine label.</li>
+                    <li class="flex gap-2"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-600" /> A pharmacy bill is created (amount recorded in Billing) with a printable medicine label.</li>
                     <li class="flex gap-2"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-600" /> Link a registered patient to run the allergy check and save the sale in their pharmacy history.</li>
                 </ul>
             </div>

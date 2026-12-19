@@ -34,7 +34,7 @@
             </div>
             <div class="card p-6">
                 <h2 class="font-bold text-slate-900 dark:text-white">Movement History</h2><div class="teal-rule !mt-2"></div>
-                <div class="table-wrap mt-4"><div class="overflow-x-hidden"><table class="hms-table w-full">
+                <div class="table-wrap mt-4"><div class="table-scroll"><table class="hms-table w-full">
                     <thead><tr><th>Date</th><th>Type</th><th class="hidden md:table-cell">Store</th><th>Qty</th><th class="hidden sm:table-cell">Balance</th><th class="hidden lg:table-cell">Reference</th></tr></thead>
                     <tbody>
                         @forelse($movements as $movement)

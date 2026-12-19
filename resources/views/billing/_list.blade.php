@@ -1,4 +1,4 @@
-<div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+<div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
     <thead><tr><th>Invoice</th><th>Patient</th><th class="hidden md:table-cell">Encounter</th><th>Total</th><th class="hidden sm:table-cell">Received</th><th>Balance Due</th><th>Status</th><th class="text-right">Open</th></tr></thead>
     <tbody>
         @forelse($invoices as $invoice)

@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 5B · Procurement</p>
+                <p class="eyebrow">Procurement</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Purchase Orders</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">PO → approval → GRN receiving → vendor bill in Accounts. No stock arrives without an approved PO.</p>
             </div>

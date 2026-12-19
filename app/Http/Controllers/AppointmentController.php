@@ -33,7 +33,7 @@ class AppointmentController extends Controller
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('search'), fn ($q) => $q->whereHas('patient', fn ($p) => $p->search($request->search)))
             ->orderBy('slot_start')
-            ->paginate(15)
+            ->paginate(5)
             ->withQueryString();
 
         // Waiting entries surfaced for the selected date (a freed slot shows here).

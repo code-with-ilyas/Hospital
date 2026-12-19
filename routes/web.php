@@ -16,7 +16,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OpdController;
-use App\Http\Controllers\PlaceholderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
@@ -41,7 +40,6 @@ use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalController;
-use App\Support\Menu;
 use Illuminate\Support\Facades\Route;
 
 // Public hospital home page
@@ -736,13 +734,8 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:insurance.manage')->name('insurance.documents.destroy');
     });
 
-    // Future module placeholder pages (professional "Phase X" screens)
-    foreach (array_keys(Menu::modules()) as $module) {
-        Route::get("/modules/{$module}", PlaceholderController::class)
-            ->middleware("permission:{$module}.view")
-            ->defaults('module', $module)
-            ->name("module.{$module}");
-    }
+    // Phase 8: no placeholder module pages remain — every module above
+    // ships a real page, so /modules/* routes are gone for good.
 });
 
 // Private radiology study images: deliberately OUTSIDE the auth group so

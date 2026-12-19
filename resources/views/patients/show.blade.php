@@ -210,7 +210,7 @@
                 @endcan
             </div>
             @if(($admissions ?? collect())->isNotEmpty())
-                <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+                <div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
                     <thead><tr><th>Admission</th><th class="hidden sm:table-cell">Ward / Bed</th><th class="hidden md:table-cell">Doctor</th><th class="hidden lg:table-cell">Diagnosis</th><th>Status</th><th class="text-right">IPD</th></tr></thead>
                     <tbody>
                         @foreach($admissions as $admission)
@@ -345,7 +345,7 @@
                         </div>
                     </div>
                     @if(($billingInvoices ?? collect())->isNotEmpty())
-                        <div class="mt-4 table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+                        <div class="mt-4 table-wrap"><div class="table-scroll"><table class="hms-table w-full">
                             <thead><tr><th>Invoice</th><th class="hidden md:table-cell">Encounter</th><th>Total</th><th>Balance Due</th><th>Status</th><th class="text-right">Open</th></tr></thead>
                             <tbody>
                                 @foreach($billingInvoices as $invoice)
@@ -420,7 +420,7 @@
         {{-- Pharmacy dispensing history (Phase 4A) --}}
         <div x-show="tab === 'pharmacy'" x-cloak class="mt-4">
             @if(($dispensations ?? collect())->isNotEmpty())
-                <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+                <div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
                     <thead><tr><th>Dispensed</th><th>Medicine</th><th class="hidden sm:table-cell">Batch</th><th>Qty</th><th>Amount</th><th class="hidden md:table-cell">Source</th><th class="text-right">Bill</th></tr></thead>
                     <tbody>
                         @foreach($dispensations as $d)

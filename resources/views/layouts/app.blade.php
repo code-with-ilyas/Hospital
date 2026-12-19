@@ -216,7 +216,7 @@
         </main>
 
         <footer class="border-t border-navy-200/80 px-6 py-4 text-center text-xs text-slate-400 dark:border-navy-800">
-            {{ \App\Models\Setting::get('hospital_name') }} — Hospital Management System · Phase 1 Foundation
+            {{ \App\Models\Setting::get('hospital_name') }} — Hospital Management System
         </footer>
     </div>
 </div>

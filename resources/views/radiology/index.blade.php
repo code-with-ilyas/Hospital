@@ -6,7 +6,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 4B · Radiology</p>
+                <p class="eyebrow">Radiology</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Radiology</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">The doctor requests a study, reception books the room slot, the technician performs it and uploads images — but the report and images reach the doctor only after Radiologist verification.</p>
             </div>

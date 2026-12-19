@@ -11,7 +11,7 @@
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Welcome back, {{ auth()->user()->name }} · {{ now()->format(\App\Models\Setting::get('date_format', 'd-m-Y')) }}</p>
             </div>
             <span class="badge bg-tealmed-50 px-3 py-1.5 text-tealmed-700 ring-1 ring-tealmed-100 dark:bg-tealmed-950/50 dark:ring-tealmed-900">
-                <x-icon name="activity" class="h-4 w-4" /> System Live · Phase 1
+                <x-icon name="activity" class="h-4 w-4" /> System Live
             </span>
         </div>
     </x-slot>
@@ -101,7 +101,7 @@
         <div class="card p-6 lg:col-span-2">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold text-slate-900 dark:text-white">Daily Revenue (Last 7 Days)</h2>
-                <span class="badge bg-navy-50 text-navy-600 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700">Billing · Phase 5A</span>
+                <span class="badge bg-navy-50 text-navy-600 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700">Billing</span>
             </div>
             <div class="relative mt-4 h-64">
                 <canvas data-chart-config='{!! $charts['revenue'] !!}'></canvas>
@@ -136,7 +136,7 @@
                 <canvas data-chart-config='{!! $charts['registrations'] !!}'></canvas>
                 @if($charts['registrations_empty'])
                     <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">Patients module · Phase 2</p>
+                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">Patients module</p>
                     </div>
                 @endif
             </div>
@@ -204,7 +204,7 @@
             <h2 class="font-bold text-slate-900 dark:text-white">Recent Admissions</h2>
             <div class="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-navy-700">
                 <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tealmed-50 text-tealmed-600 dark:bg-navy-800"><x-icon name="bed-double" class="h-6 w-6" /></span>
-                <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">IPD module — Phase 3</p>
+                <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">IPD module</p>
                 <p class="mt-1 text-xs text-slate-500">Admissions and discharges will appear here.</p>
             </div>
         </div>

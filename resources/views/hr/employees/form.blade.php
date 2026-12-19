@@ -5,7 +5,7 @@
             <a href="{{ route('hr.index') }}" class="hover:text-navy-900 dark:hover:text-white">HR &amp; Staff</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">{{ $employee->exists ? 'Edit Employee' : 'Add Employee' }}</span>
         </nav>
-        <p class="eyebrow">Phase 5B · HR</p>
+        <p class="eyebrow">HR</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">{{ $employee->exists ? 'Edit Employee' : 'Add Employee' }}</h1><div class="teal-rule !mt-3"></div>
     </x-slot>
 

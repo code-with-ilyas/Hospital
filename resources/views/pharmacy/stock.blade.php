@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 4A · Pharmacy</p>
+                <p class="eyebrow">Pharmacy</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Stock &amp; Batches — FEFO</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Receive stock by batch and expiry. The earliest-expiry batch dispenses first; expired batches are blocked automatically.</p>
             </div>

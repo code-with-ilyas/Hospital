@@ -24,7 +24,7 @@ class AdminMiscController extends Controller
             ->when($request->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', $request->from))
             ->when($request->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', $request->to))
             ->latest()
-            ->paginate(15)->withQueryString();
+            ->paginate(5)->withQueryString();
 
         return view('audit.index', [
             'logs' => $logs,

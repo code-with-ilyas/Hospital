@@ -1,5 +1,5 @@
 <div class="table-wrap">
-    <div class="overflow-x-hidden">
+    <div class="table-scroll">
         <table class="hms-table w-full">
             <thead>
                 <tr>

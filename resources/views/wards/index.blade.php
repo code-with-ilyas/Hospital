@@ -5,7 +5,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 3A · Wards &amp; Beds</p>
+                <p class="eyebrow">Wards &amp; Beds</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Ward &amp; Bed Board</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Every bed at a glance — which bed is free, which patient is on which bed. Click a bed to see the patient details.</p>
             </div>
@@ -168,6 +168,6 @@
             </div>
         </div>
 
-        <p class="mt-5 text-xs text-slate-400">Bed charges (PKR/day) are stored now and billed in Phase 5, as approved in the Phase 3 plan.</p>
+        <p class="mt-5 text-xs text-slate-400">Bed charges (PKR/day) are billed through Billing on the patient's invoice.</p>
     @endif
 </x-app-layout>

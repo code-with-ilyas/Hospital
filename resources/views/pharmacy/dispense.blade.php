@@ -5,7 +5,7 @@
             <a href="{{ route('pharmacy.index') }}" class="hover:text-navy-900 dark:hover:text-white">Pharmacy</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">Dispense</span>
         </nav>
-        <p class="eyebrow">Phase 4A · Pharmacy</p>
+        <p class="eyebrow">Pharmacy</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Dispense Medicine</h1><div class="teal-rule !mt-3"></div>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $sourceLabel }} · FEFO batch is picked automatically · partial dispense keeps the pending quantity in the queue.</p>
     </x-slot>
@@ -140,7 +140,7 @@
 
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-navy-50 px-4 py-3 ring-1 ring-navy-100 dark:bg-navy-800/60 dark:ring-navy-700">
                     <p class="text-sm"><span class="font-semibold">Stock after dispense:</span> <span x-text="stockAfter()"></span> <span x-text="selected()?.unit || ''"></span></p>
-                    <p class="text-sm"><span class="font-semibold">Bill amount:</span> <span class="font-extrabold text-navy-900 dark:text-white" x-text="billLabel()"></span> <span class="text-xs text-slate-400">(recorded for Phase 5 billing)</span></p>
+                    <p class="text-sm"><span class="font-semibold">Bill amount:</span> <span class="font-extrabold text-navy-900 dark:text-white" x-text="billLabel()"></span> <span class="text-xs text-slate-400">(recorded in Billing)</span></p>
                 </div>
                 <p x-show="quantity > availableStock()" x-cloak class="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 ring-1 ring-red-100 dark:bg-red-950/30 dark:text-red-300">Not enough dispensable stock — expired batches cannot be used. Reduce the quantity for a partial dispense, or receive more stock.</p>
 

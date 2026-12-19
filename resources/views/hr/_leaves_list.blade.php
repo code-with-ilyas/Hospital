@@ -1,4 +1,4 @@
-<div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+<div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
     <thead><tr><th>Employee</th><th class="hidden sm:table-cell">Type</th><th>Dates</th><th>Status</th><th class="text-right">Action</th></tr></thead>
     <tbody>
         @forelse($leaves as $leave)

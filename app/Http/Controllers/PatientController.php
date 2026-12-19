@@ -27,7 +27,7 @@ class PatientController extends Controller
             ->when($request->filled('blood_group'), fn ($q) => $q->where('blood_group', $request->blood_group))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->latest()
-            ->paginate(10)
+            ->paginate(5)
             ->withQueryString();
 
         return view('patients.index', [

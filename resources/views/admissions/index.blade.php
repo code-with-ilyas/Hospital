@@ -5,7 +5,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 3A · In-Patient Department</p>
+                <p class="eyebrow">In-Patient Department</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Admissions (IPD)</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Every admitted patient in one place — ward, bed, doctor and admission date. Type a name or MR number and the list filters instantly.</p>
             </div>

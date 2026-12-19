@@ -1,4 +1,4 @@
-<div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+<div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
     <thead><tr><th>Item</th><th class="hidden md:table-cell">Category</th><th>Stock</th><th class="hidden sm:table-cell">Reorder At</th><th>Status</th><th class="text-right">Open</th></tr></thead>
     <tbody>
         @forelse($items as $item)

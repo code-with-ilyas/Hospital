@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 6A · Ambulance Trip</p>
+                <p class="eyebrow">Ambulance Trip</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">{{ $trip->trip_number }}</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $trip->sourceLabel() }} · Pickup: {{ $trip->pickup_location }}@if($trip->condition) · {{ $trip->condition }}@endif</p>
             </div>
@@ -117,7 +117,7 @@
         </div>
 
         <div class="card p-6">
-            <h2 class="font-bold text-slate-900 dark:text-white">Ambulance Charge → Phase 5 Bill</h2><div class="teal-rule !mt-2"></div>
+            <h2 class="font-bold text-slate-900 dark:text-white">Ambulance Charge → Patient Bill</h2><div class="teal-rule !mt-2"></div>
             @if($trip->status === 'completed')
                 <dl class="mt-4 space-y-2 text-sm">
                     <div class="flex flex-wrap justify-between gap-2"><dt class="text-slate-500">Base charge</dt><dd class="font-semibold">{{ \App\Support\Money::pkr((int) $trip->charge_base_paisa) }}</dd></div>
@@ -145,7 +145,7 @@
                     <p class="mt-3 text-sm text-slate-500">Free trip — the hospital's ambulance rate is zero, so nothing was billed.</p>
                 @endif
             @else
-                <p class="mt-4 text-sm text-slate-500">The charge is calculated when the trip completes: base {{ \App\Support\Money::pkr($baseChargePaisa) }} + {{ \App\Support\Money::pkr($perKmPaisa) }} per km, then posted to the patient's Phase 5 bill automatically. Emergency care never waits for billing.</p>
+                <p class="mt-4 text-sm text-slate-500">The charge is calculated when the trip completes: base {{ \App\Support\Money::pkr($baseChargePaisa) }} + {{ \App\Support\Money::pkr($perKmPaisa) }} per km, then posted to the patient's bill automatically. Emergency care never waits for billing.</p>
             @endif
         </div>
     </div>

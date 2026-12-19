@@ -5,7 +5,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 7 · Backups</p>
+                <p class="eyebrow">Backups</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Hospital Backups</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Database + uploaded files in one private zip. A backup also runs automatically every day at 02:00 (Asia/Karachi) when the server scheduler is on.</p>
             </div>
