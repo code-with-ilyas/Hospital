@@ -141,6 +141,20 @@
                         <label class="hms-label" for="receipt_footer">Receipt Footer</label>
                         <textarea id="receipt_footer" name="receipt_footer" rows="2" class="hms-input">{{ old('receipt_footer', $settings['receipt_footer']) }}</textarea>
                     </div>
+                    <div class="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800 sm:col-span-2">
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">SMS Gateway (Notifications)</p>
+                        <p class="mt-1 text-xs text-slate-500">Leave the URL empty to keep SMS off — messages will show honestly as Skipped in the Notification Center. WhatsApp uses the wa.me link method and needs no gateway.</p>
+                        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="hms-label" for="sms_gateway_url">SMS Gateway URL</label>
+                                <input id="sms_gateway_url" name="sms_gateway_url" type="url" value="{{ old('sms_gateway_url', $settings['sms_gateway_url'] ?? '') }}" class="hms-input" placeholder="https://gateway.example.com/send">
+                            </div>
+                            <div>
+                                <label class="hms-label" for="sms_gateway_token">SMS Gateway Token</label>
+                                <input id="sms_gateway_token" name="sms_gateway_token" type="password" value="{{ old('sms_gateway_token', $settings['sms_gateway_token'] ?? '') }}" class="hms-input" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

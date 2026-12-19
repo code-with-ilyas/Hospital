@@ -34,6 +34,9 @@ class UpdateSettingsRequest extends FormRequest
             'about_text' => ['nullable', 'string', 'max:1000'],
             'invoice_footer' => ['nullable', 'string', 'max:255'],
             'receipt_footer' => ['nullable', 'string', 'max:255'],
+            // Phase 6B SMS gateway (empty URL = SMS honestly skipped).
+            'sms_gateway_url' => ['nullable', 'url', 'max:255'],
+            'sms_gateway_token' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

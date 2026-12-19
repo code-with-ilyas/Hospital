@@ -1214,5 +1214,35 @@ class DemoSeeder extends Seeder
         foreach ($notifications as [$type, $title, $message]) {
             AppNotification::firstOrCreate(['title' => $title], ['type' => $type, 'message' => $message]);
         }
+
+        // Phase 6B demo: portal-ready patients + honest sample messages.
+        // Demo portal login: first demo patient (Muhammad Ahmad, MR-000001,
+        // phone 0301-2345678) — request the OTP, then read the code from
+        // Notification Center (visible in local/testing only).
+        if (\Illuminate\Support\Facades\Schema::hasTable('notification_messages')) {
+            $notify6b = app(\App\Services\NotificationService::class);
+            $portalPatient = Patient::orderBy('id')->first();
+            $secondPatient6b = Patient::orderBy('id')->skip(1)->first();
+
+            if ($portalPatient) {
+                \App\Models\NotificationPreference::forPatient($portalPatient);
+                $notify6b->queueToPatient($portalPatient, 'appointment_reminder', [
+                    'date' => now()->addDay()->format('d-m-Y'),
+                    'time' => '10:30 AM',
+                    'doctor' => 'Dr. Ahmed Raza',
+                ], 'demo:appt_reminder:'.$portalPatient->id, null, ['whatsapp', 'in_app']);
+                $notify6b->queueToPatient($portalPatient, 'lab_report_ready', [
+                    'test' => 'CBC',
+                ], 'demo:lab_ready:'.$portalPatient->id, null, ['whatsapp', 'in_app']);
+            }
+
+            if ($secondPatient6b) {
+                // SMS with no gateway configured => honestly Skipped in the log.
+                $notify6b->queueToPatient($secondPatient6b, 'bill_due', [
+                    'amount' => 'PKR 5,000',
+                    'invoice' => 'INV-DEMO',
+                ], 'demo:bill_due:'.$secondPatient6b->id, null, ['sms', 'in_app']);
+            }
+        }
     }
 }

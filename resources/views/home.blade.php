@@ -217,11 +217,12 @@
                 <p class="eyebrow !text-tealmed-300">Appointments Open</p>
                 <h2 class="mt-3 font-display text-4xl font-semibold leading-tight text-white sm:text-[42px]">Your health deserves<br>a specialist's time.</h2>
                 <p class="mt-3 text-slate-300">OPD {{ \App\Models\Setting::get('opd_timings') }} • Emergency 24/7 • Call {{ \App\Models\Setting::get('emergency_phone') }}</p>
-                <p class="mt-2 max-w-lg text-sm text-slate-400">Online booking opens with the Patient Portal — for now, call us or visit the reception desk.</p>
+                <p class="mt-2 max-w-lg text-sm text-slate-400">Book appointments and download your verified reports from the Patient Portal — log in with your MR number and phone.</p>
             </div>
             <div class="flex flex-wrap gap-3">
                 <a href="tel:{{ \App\Models\Setting::get('phone') }}" class="btn-teal !px-6 !py-3"><x-icon name="phone" class="h-4 w-4" /> {{ \App\Models\Setting::get('phone') }}</a>
-                <a href="{{ route('login') }}" class="inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">Patient / Staff Login</a>
+                <a href="{{ route('portal.login') }}" class="inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"><x-icon name="smartphone" class="h-4 w-4" /> Patient Portal</a>
+                <a href="{{ route('login') }}" class="inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">Staff Login</a>
             </div>
         </div>
     </section>

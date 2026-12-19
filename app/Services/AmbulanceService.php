@@ -127,7 +127,12 @@ class AmbulanceService
                 AuditLogger::log('ambulance.trip_dispatched', $trip,
                     "Trip {$trip->trip_number} dispatched — {$ambulance->code} ({$ambulance->plate_number}) to {$trip->pickup_location}");
 
-                return $trip->fresh();
+                $dispatched = $trip->fresh();
+
+                // Phase 6B: notify the caller/patient (idempotent, never blocks dispatch).
+                app(NotificationService::class)->safe(fn ($n) => $n->ambulanceDispatched($dispatched));
+
+                return $dispatched;
             });
         } catch (QueryException $e) {
             throw $this->activeKeyError($e, $ambulanceId, $driverEmployeeId);

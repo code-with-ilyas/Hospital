@@ -132,6 +132,9 @@ class AppointmentController extends Controller
 
         AuditLogger::log('appointments.created', $appointment, "Appointment booked: {$appointment->patient->full_name} with {$doctor->name} on {$data['date']} {$data['slot_start']}");
 
+        // Phase 6B: booking confirmation to the patient (never blocks booking).
+        app(\App\Services\NotificationService::class)->safe(fn ($n) => $n->appointmentBooked($appointment));
+
         return redirect()->route('appointments.index', ['date' => $data['date']])
             ->with('success', "Appointment booked for {$appointment->patient->full_name} with {$doctor->name} at {$appointment->slotLabel()}.");
     }
