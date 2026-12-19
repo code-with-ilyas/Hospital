@@ -6,7 +6,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 5B · HR &amp; Payroll</p>
+                <p class="eyebrow">HR &amp; Payroll</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Employees, Attendance &amp; Payroll</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Staff records, daily attendance, leave approvals and monthly payroll — finalized payroll is locked, bank details stay HR/Admin only.</p>
             </div>

@@ -92,7 +92,11 @@ class NursingVital extends Model
         if (! $admission->isActive()) {
             return false;
         }
-        $latest = static::where('admission_id', $admission->id)->max('recorded_at');
+        // Phase 8 N+1 fix: reuse the eager-loaded latestVital relation when
+        // present instead of one MAX() query per admission on ward lists.
+        $latest = $admission->relationLoaded('latestVital')
+            ? $admission->latestVital?->recorded_at
+            : static::where('admission_id', $admission->id)->max('recorded_at');
         if ($latest === null) {
             return true;
         }

@@ -1,4 +1,4 @@
-<div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+<div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
     <thead><tr><th>Employee</th><th class="hidden md:table-cell">Basic + Allow.</th><th class="hidden sm:table-cell">Commission / OT</th><th class="hidden lg:table-cell">Deductions</th><th>Net Pay</th><th class="text-right">Payslip</th></tr></thead>
     <tbody>
         @forelse($payslips as $payslip)

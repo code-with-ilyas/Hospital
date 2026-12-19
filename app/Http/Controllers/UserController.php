@@ -22,7 +22,7 @@ class UserController extends Controller
                 ->orWhere('email', 'like', '%'.$request->search.'%')))
             ->when($request->filled('role'), fn ($q) => $q->role($request->role))
             ->orderBy('name')
-            ->paginate(10)->withQueryString();
+            ->paginate(5)->withQueryString();
 
         return view('users.index', [
             'users' => $users,

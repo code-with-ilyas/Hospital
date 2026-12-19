@@ -5,7 +5,7 @@
             <a href="{{ route('lab.index') }}" class="hover:text-navy-900 dark:hover:text-white">Laboratory</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">New Test Order</span>
         </nav>
-        <p class="eyebrow">Phase 4A · Laboratory</p>
+        <p class="eyebrow">Laboratory</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">New Test Order</h1><div class="teal-rule !mt-3"></div>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Order lab tests for a patient. The lab then collects the sample, enters results, and the Pathologist verifies before the report is released.</p>
     </x-slot>
@@ -81,7 +81,7 @@
 
                     <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-navy-50 px-4 py-3 ring-1 ring-navy-100 dark:bg-navy-800/60 dark:ring-navy-700">
                         <p class="text-sm"><span class="font-semibold">Order total:</span> <span class="font-extrabold text-navy-900 dark:text-white" x-text="totalLabel()"></span></p>
-                        <p class="text-xs text-slate-500">Recorded now; billing in Phase 5</p>
+                        <p class="text-xs text-slate-500">Recorded now; billed through Billing</p>
                     </div>
 
                     <div class="flex flex-wrap gap-2">

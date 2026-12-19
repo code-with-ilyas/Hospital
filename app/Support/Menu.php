@@ -3,8 +3,8 @@
 namespace App\Support;
 
 /**
- * Admin sidebar menu structure. Items with 'phase' > 1 link to professional
- * placeholder pages until their module ships; menu is permission-filtered.
+ * Admin sidebar menu structure. Every item links to a real module page;
+ * the menu is permission-filtered per role.
  */
 class Menu
 {
@@ -55,18 +55,14 @@ class Menu
         ];
     }
 
-    /** Placeholder module metadata: key => [title, phase, description, icon] */
+    /**
+     * Placeholder module metadata. Empty since Phase 8: every module
+     * (patients, appointments, OPD, IPD, emergency, pharmacy, lab,
+     * radiology, OT, billing, HR, inventory, ambulance, insurance,
+     * portal, reports, backups) ships a real page — no placeholders.
+     */
     public static function modules(): array
     {
-        return [
-            // appointments + opd shipped in Phase 2B; ipd + wards shipped in
-            // Phase 3A — real routes, no placeholders.
-            'emergency' => ['Emergency', 3, 'Emergency registration, triage, vitals, treatment notes and emergency billing.', 'siren'],
-            // pharmacy + lab shipped in Phase 4A, radiology + OT in Phase 4B
-            // — real routes, no placeholders.
-            // billing + accounts shipped in Phase 5A; hr/payroll + inventory
-            // shipped in Phase 5B; ambulance + insurance shipped in Phase 6A;
-            // reports shipped in Phase 7 — real routes, no placeholders.
-        ];
+        return [];
     }
 }

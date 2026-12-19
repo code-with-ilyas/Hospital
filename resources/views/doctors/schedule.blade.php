@@ -71,7 +71,7 @@
                                 <option value="{{ $minutes }}" @selected(old('slot_duration_minutes', 15) == $minutes)>{{ $minutes }} minutes</option>
                             @endforeach
                         </select>
-                        <p class="mt-1 text-xs text-slate-400">Appointments in Phase 2B will use these slots. Overlapping timings on the same day are rejected.</p>
+                        <p class="mt-1 text-xs text-slate-400">Appointments use these slots. Overlapping timings on the same day are rejected.</p>
                     </div>
                     <button class="btn-primary w-full"><x-icon name="plus" class="h-4 w-4" /> Add Timing</button>
                 </form>

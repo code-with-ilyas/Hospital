@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 3A · In-Patient Department</p>
+                <p class="eyebrow">In-Patient Department</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">New Admission</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Admit an existing patient or quick-register a new one, then pick a free bed. The admission number (ADM-…) is generated automatically.</p>
             </div>
@@ -141,7 +141,7 @@
                                 <option value="bank" @selected(old('deposit_method') === 'bank')>Bank</option>
                             </select>
                         </div>
-                        <p class="self-end text-xs text-slate-500">Deposit is recorded only — full billing arrives in Phase 5.</p>
+                        <p class="self-end text-xs text-slate-500">Deposit is recorded here — it is applied on the patient's invoice in Billing.</p>
                     </div>
                 </div>
             </div>
@@ -186,7 +186,7 @@
                         <div class="flex justify-between gap-3"><dt class="text-slate-500">Bed charge</dt><dd class="text-right font-semibold" x-text="bedCharge ? 'PKR ' + Number(bedCharge).toLocaleString() + '/day' : '—'"></dd></div>
                     </dl>
                     <button class="btn-teal mt-5 w-full"><x-icon name="bed-double" class="h-4 w-4" /> Admit Patient</button>
-                    <p class="mt-2 text-center text-[11px] text-slate-400">Bed charges are stored now and billed in Phase 5.</p>
+                    <p class="mt-2 text-center text-[11px] text-slate-400">Bed charges are billed through Billing on discharge.</p>
                 </div>
             </div>
         </div>

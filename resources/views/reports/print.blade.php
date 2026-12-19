@@ -82,7 +82,8 @@
     <script>
         // Print, then return to the report page (same pattern as billing print).
         window.addEventListener('afterprint', function () {
-            window.location.href = @json(route('reports.show', array_merge(['report' => $report['definition']['key']], $report['filters'])));
+            @php($reportBackUrl = route('reports.show', array_merge(['report' => $report['definition']['key']], $report['filters'])))
+            window.location.href = @json($reportBackUrl);
         });
     </script>
 </body>

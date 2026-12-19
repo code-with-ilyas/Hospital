@@ -5,7 +5,7 @@
             <a href="{{ route('inventory.index') }}" class="hover:text-navy-900 dark:hover:text-white">Inventory</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">Suppliers</span>
         </nav>
-        <p class="eyebrow">Phase 5B · Inventory</p>
+        <p class="eyebrow">Inventory</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Suppliers</h1><div class="teal-rule !mt-3"></div>
     </x-slot>
     @if($errors->any())<div class="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-300">{{ $errors->first() }}</div>@endif

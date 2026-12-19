@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 6A · Insurance Claim</p>
+                <p class="eyebrow">Insurance Claim</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">{{ $claim->claim_number }}</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $claim->patient?->full_name }} ({{ $claim->patient?->mr_number }}) · {{ $claim->policy?->company?->name }} policy {{ $claim->policy?->policy_number }} · Invoice {{ $claim->invoice?->invoice_number }}</p>
             </div>
@@ -91,7 +91,7 @@
                     <div><label class="mb-1 block text-xs font-bold text-slate-500">Reference (cheque / transfer)</label><input name="reference" class="hms-input"></div>
                     <button class="btn-teal">Record Company Payment</button>
                 </form>
-                <p class="w-full text-sm text-slate-500">Company still owes <strong class="text-tealmed-600">{{ \App\Support\Money::pkr($claim->companyOutstandingPaisa()) }}</strong>. The payment lands on invoice {{ $claim->invoice?->invoice_number }} as a Phase 5 receipt — it can never be recorded twice.</p>
+                <p class="w-full text-sm text-slate-500">Company still owes <strong class="text-tealmed-600">{{ \App\Support\Money::pkr($claim->companyOutstandingPaisa()) }}</strong>. The payment lands on invoice {{ $claim->invoice?->invoice_number }} as a billing receipt — it can never be recorded twice.</p>
                 @else
                     <p class="text-sm font-semibold text-emerald-600">Company has paid the full approved amount. Claim settled {{ $claim->paid_at?->format('d-m-Y') }}.</p>
                 @endif

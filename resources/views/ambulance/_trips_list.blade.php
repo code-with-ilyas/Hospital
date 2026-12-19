@@ -1,4 +1,4 @@
-<div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full table-fixed [&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4">
+<div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full table-fixed [&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4">
     <colgroup>
         <col class="w-[26%] md:w-[17%]"><col class="w-[24%] md:w-[20%]"><col class="hidden w-[16%] md:table-column"><col class="hidden w-[13%] lg:table-column"><col class="hidden w-[14%] sm:table-column"><col class="w-[28%] md:w-[12%]"><col class="w-[22%] md:w-[8%]">
     </colgroup>

@@ -7,7 +7,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 5B · HR &amp; Payroll</p>
+                <p class="eyebrow">HR &amp; Payroll</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Monthly Payroll</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Basic + allowances + doctor commission (collected billing only) − absent &amp; advance deductions = net pay. Finalize locks the month.</p>
             </div>
@@ -25,7 +25,7 @@
 
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
         <div class="xl:col-span-2">
-            <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+            <div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
                 <thead><tr><th>Month</th><th class="hidden sm:table-cell">Payslips</th><th>Net Total</th><th>Status</th><th class="text-right">Open</th></tr></thead>
                 <tbody>
                     @forelse($payrolls as $payroll)

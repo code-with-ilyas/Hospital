@@ -6,9 +6,9 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 6A · Ambulance</p>
+                <p class="eyebrow">Ambulance</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Ambulance Fleet &amp; Dispatch</h1><div class="teal-rule !mt-3"></div>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Live fleet board, emergency call entry and trip history. A completed trip's charge lands on the patient's Phase 5 bill by itself.</p>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Live fleet board, emergency call entry and trip history. A completed trip's charge lands on the patient's bill by itself.</p>
             </div>
             @can('ambulance.manage')
             <form method="POST" action="{{ route('ambulance.rates.update') }}" class="flex flex-wrap items-end gap-2">
@@ -52,7 +52,7 @@
 
     <div class="mt-5 flex items-start gap-3 rounded-3xl bg-amber-50 px-5 py-4 ring-1 ring-amber-200 dark:bg-amber-950/30 dark:ring-amber-900">
         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white"><x-icon name="shield-check" class="h-5 w-5" /></span>
-        <p class="text-sm text-amber-900 dark:text-amber-200"><strong>Safety rules:</strong> one ambulance and one driver can run only one active trip at a time (the database itself refuses a second assignment); a maintenance ambulance cannot be dispatched; a trip cannot close without a hospital arrival time, and times must stay in order. Charge = base {{ \App\Support\Money::pkr($baseChargePaisa) }} + {{ \App\Support\Money::pkr($perKmPaisa) }} per km, posted to the Phase 5 bill on completion.</p>
+        <p class="text-sm text-amber-900 dark:text-amber-200"><strong>Safety rules:</strong> one ambulance and one driver can run only one active trip at a time (the database itself refuses a second assignment); a maintenance ambulance cannot be dispatched; a trip cannot close without a hospital arrival time, and times must stay in order. Charge = base {{ \App\Support\Money::pkr($baseChargePaisa) }} + {{ \App\Support\Money::pkr($perKmPaisa) }} per km, posted to the patient's bill on completion.</p>
     </div>
 
     {{-- Fleet board --}}

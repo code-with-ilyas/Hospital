@@ -1,4 +1,4 @@
-<div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+<div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
     <thead><tr><th>Employee</th><th class="hidden md:table-cell">Department</th><th class="hidden sm:table-cell">Shift</th>@can('hr.salary_view')<th class="hidden lg:table-cell">Basic Salary</th>@endcan<th>Status</th><th class="text-right">Open</th></tr></thead>
     <tbody>
         @forelse($employees as $employee)

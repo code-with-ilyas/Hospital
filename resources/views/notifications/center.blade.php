@@ -6,7 +6,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 6B · Notifications</p>
+                <p class="eyebrow">Notifications</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Notification Center</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Appointment reminders, report-ready alerts and bill reminders — every message with its true status: sent, queued or failed.</p>
             </div>

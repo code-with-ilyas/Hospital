@@ -8,7 +8,7 @@
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">My Payslips</h1><div class="teal-rule !mt-3"></div>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Finalized payslips only. Commission is calculated on collected billing.</p>
     </x-slot>
-    <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+    <div class="table-wrap"><div class="table-scroll"><table class="hms-table w-full">
         <thead><tr><th>Month</th><th class="hidden sm:table-cell">Gross</th><th class="hidden md:table-cell">Commission</th><th>Net Pay</th><th>Status</th><th class="text-right">Payslip</th></tr></thead>
         <tbody>
             @forelse($payslips as $payslip)

@@ -17,7 +17,7 @@
     <div>
         <label class="hms-label">Daily charge (PKR)</label>
         <input name="daily_charge" type="number" step="0.01" min="0" value="{{ old('daily_charge', $ward->daily_charge ?? 0) }}" class="hms-input">
-        <p class="mt-1 text-xs text-slate-400">Stored now, billed in Phase 5. A bed can override this rate.</p>
+        <p class="mt-1 text-xs text-slate-400">Billed through Billing. A bed can override this rate.</p>
     </div>
     <div class="sm:col-span-2">
         <label class="hms-label">Description</label>

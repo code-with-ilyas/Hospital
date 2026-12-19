@@ -5,7 +5,7 @@
             <a href="{{ route('notifications.center') }}" class="hover:text-navy-900 dark:hover:text-white">Notification Center</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
             <span class="font-semibold text-tealmed-600">Templates</span>
         </nav>
-        <p class="eyebrow">Phase 6B · Notifications</p>
+        <p class="eyebrow">Notifications</p>
         <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Message Templates</h1><div class="teal-rule !mt-3"></div>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Admin only. Placeholders: <code>{name}</code> <code>{date}</code> <code>{time}</code> <code>{doctor}</code> <code>{amount}</code> <code>{hospital}</code> <code>{test}</code> <code>{invoice}</code> <code>{otp}</code> <code>{ambulance}</code> <code>{claim}</code> <code>{message}</code>. Deleting a template restores the built-in default text.</p>
     </x-slot>

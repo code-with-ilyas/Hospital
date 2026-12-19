@@ -6,7 +6,7 @@
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="eyebrow">Phase 3B · Nursing</p>
+                <p class="eyebrow">Nursing</p>
                 <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Nurse Ward View</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Admitted patients by ward. Patients without vitals in the last 4 hours are flagged — record vitals right away.</p>
             </div>
