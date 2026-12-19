@@ -50,7 +50,7 @@
         </div>
     </section>
 
-    {{-- Departments — numbered editorial list --}}
+    {{-- Departments — bordered card grid --}}
     <section id="departments" class="border-y border-navy-200/70 bg-[#FBFCFE] py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
             <div class="flex flex-wrap items-end justify-between gap-6">
@@ -62,20 +62,24 @@
             </div>
             <div class="teal-rule"></div>
 
-            <div class="mt-10 grid gap-x-10 md:grid-cols-2 xl:grid-cols-3">
+            <div class="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach($departments as $department)
-                    <a href="#appointment" class="group flex items-start gap-5 border-b border-navy-200/80 px-2 py-5 transition hover:bg-white hover:shadow-card">
-                        <span class="font-display text-lg font-semibold text-slate-400">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="min-w-0">
-                            <span class="flex items-center gap-2.5">
-                                <x-icon :name="$department->icon" class="h-5 w-5 text-tealmed-600" />
-                                <span class="font-display text-xl font-semibold text-navy-900">{{ $department->name }}</span>
-                            </span>
-                            <span class="mt-2 block h-0.5 w-8 bg-tealmed-600"></span>
-                            <span class="mt-2 line-clamp-2 block text-sm text-slate-500">{{ $department->description }}</span>
-                            <span class="mt-1.5 block text-xs font-semibold text-tealmed-600">{{ $department->doctors_count }} doctor{{ $department->doctors_count === 1 ? '' : 's' }}</span>
+                    <a href="#doctors" class="home-card group relative flex h-full flex-col p-7">
+                        <span class="absolute right-6 top-6 font-display text-sm font-semibold text-slate-300">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-navy-900 text-white">
+                            <x-icon :name="$department->icon" class="h-5 w-5" />
                         </span>
-                        <x-icon name="arrow-right" class="ml-auto h-5 w-5 shrink-0 text-tealmed-600 transition group-hover:translate-x-1" />
+                        <span class="mt-5 block font-display text-[22px] font-semibold leading-snug text-navy-900">{{ $department->name }}</span>
+                        <span class="teal-rule !mt-3 !w-8"></span>
+                        <span class="mt-3 line-clamp-2 block text-sm leading-relaxed text-slate-500">{{ $department->description }}</span>
+                        <span class="mt-auto flex items-center justify-between pt-5">
+                            @if($department->doctors_count > 0)
+                                <span class="badge bg-navy-50 text-navy-700">{{ $department->doctors_count }} Doctor{{ $department->doctors_count === 1 ? '' : 's' }}</span>
+                            @else
+                                <span class="text-xs font-semibold text-tealmed-600">Appointments Open</span>
+                            @endif
+                            <x-icon name="arrow-right" class="h-5 w-5 shrink-0 text-tealmed-600 transition group-hover:translate-x-1" />
+                        </span>
                     </a>
                 @endforeach
             </div>
