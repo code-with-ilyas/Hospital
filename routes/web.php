@@ -37,6 +37,8 @@ use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\AmbulanceController;
 use App\Http\Controllers\InsuranceController;
 use App\Http\Controllers\NotificationCenterController;
+use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Support\Menu;
@@ -635,6 +637,31 @@ Route::middleware('auth')->group(function () {
     // Audit logs
     Route::get('/audit-logs', [AdminMiscController::class, 'audit'])
         ->middleware('permission:audit.view')->name('audit.index');
+
+    // Reports Center + Analytics (Phase 7) — per-report module checks and
+    // the financial restriction live in ReportsController/ReportService;
+    // PDF/Excel additionally need reports.export.
+    Route::middleware('permission:reports.view')->group(function () {
+        Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
+        Route::get('/reports/analytics', [ReportsController::class, 'analytics'])->name('reports.analytics');
+        Route::get('/reports/{report}', [ReportsController::class, 'show'])->name('reports.show');
+        Route::get('/reports/{report}/print', [ReportsController::class, 'print'])->name('reports.print');
+        Route::get('/reports/{report}/pdf', [ReportsController::class, 'pdf'])->name('reports.pdf');
+        Route::get('/reports/{report}/excel', [ReportsController::class, 'excel'])->name('reports.excel');
+    });
+
+    // Backups (Phase 7) — private-disk zips; restore is admin-only and
+    // always takes a pre-restore safety backup first.
+    Route::middleware('permission:backups.view')->group(function () {
+        Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('/backups', [BackupController::class, 'store'])
+            ->middleware('permission:backups.create')->name('backups.store');
+        Route::get('/backups/{backup}/download', [BackupController::class, 'download'])->name('backups.download');
+        Route::get('/backups/{backup}/restore', [BackupController::class, 'restoreForm'])
+            ->middleware('permission:backups.restore')->name('backups.restore.form');
+        Route::post('/backups/{backup}/restore', [BackupController::class, 'restore'])
+            ->middleware('permission:backups.restore')->name('backups.restore');
+    });
 
     // Settings
     Route::middleware('permission:settings.view')->group(function () {

@@ -37,6 +37,12 @@ class UpdateSettingsRequest extends FormRequest
             // Phase 6B SMS gateway (empty URL = SMS honestly skipped).
             'sms_gateway_url' => ['nullable', 'url', 'max:255'],
             'sms_gateway_token' => ['nullable', 'string', 'max:255'],
+            // Phase 7 security: session timeout, password policy, backups.
+            'session_timeout_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
+            'password_min_length' => ['nullable', 'integer', 'min:6', 'max:64'],
+            'password_require_mixed_case' => ['nullable', 'boolean'],
+            'password_require_number' => ['nullable', 'boolean'],
+            'backup_retention_count' => ['nullable', 'integer', 'min:1', 'max:30'],
         ];
     }
 }

@@ -158,6 +158,38 @@
                 </div>
             </div>
 
+            <div class="card p-6">
+                <h2 class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><x-icon name="shield-check" class="h-5 w-5 text-medical-600" /> Security &amp; Backups</h2>
+                <div class="mt-5 space-y-5">
+                    <div>
+                        <label class="hms-label" for="session_timeout_minutes">Idle Session Timeout (minutes)</label>
+                        <input id="session_timeout_minutes" name="session_timeout_minutes" type="number" min="0" max="1440" value="{{ old('session_timeout_minutes', $settings['session_timeout_minutes'] ?? 120) }}" class="hms-input">
+                        <p class="mt-1 text-xs text-slate-500">Staff and patient-portal sessions sign out after this much inactivity. 0 disables the timeout.</p>
+                        <x-input-error :messages="$errors->get('session_timeout_minutes')" class="mt-1.5" />
+                    </div>
+                    <div>
+                        <label class="hms-label" for="password_min_length">Password Minimum Length</label>
+                        <input id="password_min_length" name="password_min_length" type="number" min="6" max="64" value="{{ old('password_min_length', $settings['password_min_length'] ?? 10) }}" class="hms-input">
+                        <p class="mt-1 text-xs text-slate-500">Applies to new passwords only — existing passwords keep working until changed.</p>
+                        <x-input-error :messages="$errors->get('password_min_length')" class="mt-1.5" />
+                    </div>
+                    <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                        <input type="checkbox" name="password_require_mixed_case" value="1" @checked(old('password_require_mixed_case', $settings['password_require_mixed_case'] ?? '1') == '1') class="h-4 w-4 rounded border-slate-300 text-tealmed-600 focus:ring-tealmed-500">
+                        Require upper and lower case letters
+                    </label>
+                    <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                        <input type="checkbox" name="password_require_number" value="1" @checked(old('password_require_number', $settings['password_require_number'] ?? '1') == '1') class="h-4 w-4 rounded border-slate-300 text-tealmed-600 focus:ring-tealmed-500">
+                        Require a number
+                    </label>
+                    <div>
+                        <label class="hms-label" for="backup_retention_count">Backups to Keep</label>
+                        <input id="backup_retention_count" name="backup_retention_count" type="number" min="1" max="30" value="{{ old('backup_retention_count', $settings['backup_retention_count'] ?? 7) }}" class="hms-input">
+                        <p class="mt-1 text-xs text-slate-500">Older backups are deleted automatically. A backup also runs daily at 02:00 (server scheduler required).</p>
+                        <x-input-error :messages="$errors->get('backup_retention_count')" class="mt-1.5" />
+                    </div>
+                </div>
+            </div>
+
             @can('settings.update')
                 <button type="submit" class="btn-primary w-full py-3"><x-icon name="check" class="h-5 w-5" /> Save Settings</button>
             @endcan

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Patient;
+use App\Models\Setting;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,11 +26,22 @@ class PortalAuth
             : null;
 
         if (! $patient) {
-            $request->session()->forget(['portal_patient_id', 'portal_authenticated_at']);
+            $request->session()->forget(['portal_patient_id', 'portal_authenticated_at', 'portal_last_activity_at']);
 
             return redirect()->route('portal.login')
                 ->with('error', 'Please log in to your patient portal to continue.');
         }
+
+        // Phase 7: portal sessions respect the same idle timeout as staff.
+        $timeoutMinutes = (int) Setting::get('session_timeout_minutes', 120);
+        $lastActivity = $request->session()->get('portal_last_activity_at');
+        if ($timeoutMinutes > 0 && $lastActivity && \Carbon\Carbon::parse($lastActivity)->diffInMinutes(now()) >= $timeoutMinutes) {
+            $request->session()->forget(['portal_patient_id', 'portal_authenticated_at', 'portal_last_activity_at']);
+
+            return redirect()->route('portal.login')
+                ->with('error', 'Your portal session timed out after '.$timeoutMinutes.' minutes of inactivity. Please log in again.');
+        }
+        $request->session()->put('portal_last_activity_at', now());
 
         $request->attributes->set('portal_patient', $patient);
         view()->share('portalPatient', $patient);

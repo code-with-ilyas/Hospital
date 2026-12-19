@@ -48,6 +48,9 @@ class AccessControl
             'ambulance' => ['view', 'manage', 'dispatch', 'trip.update'],
             'insurance' => ['view', 'manage', 'claim.decide', 'claim.pay'],
             'reports' => ['view', 'export'],
+            // Phase 7: backups.restore is Super Admin / Hospital
+            // Administrator only (see matrix); create/view stay admin-side.
+            'backups' => ['view', 'create', 'restore'],
             'settings' => ['view', 'update'],
             'users' => ['view', 'create', 'update', 'delete'],
             'roles' => ['view', 'update'],
@@ -110,7 +113,7 @@ class AccessControl
         $clinical = ['billing.view', 'patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'emergency.disposition', 'nursing.view', 'orders.view', 'orders.create', 'orders.update', 'pharmacy.view', 'lab.view', 'lab.create', 'radiology.view', 'radiology.create', 'ot.view', 'ot.record', 'reports.view', 'notifications.view', 'notifications.update'];
         // Phase 5B: Admin holds full HR (incl. payroll unlock) + inventory.
         // Phase 6B: only Admin holds notifications.* — templates stay Admin-only.
-        $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'nursing.*', 'orders.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.*', 'hr.*', 'inventory.*', 'ambulance.*', 'insurance.*', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
+        $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'nursing.*', 'orders.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.*', 'hr.*', 'inventory.*', 'ambulance.*', 'insurance.*', 'reports.*', 'backups.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
 
         return [
             'Super Admin' => ['*'],
@@ -128,12 +131,12 @@ class AccessControl
             // trip times/progress belong to Ambulance Staff (no trip.update).
             'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'billing.view', 'billing.create', 'billing.update', 'billing.collect', 'radiology.view', 'radiology.schedule', 'ambulance.view', 'ambulance.dispatch', 'notifications.view', 'notifications.update', 'notifications.send', 'notifications.retry'],
             'Patient' => ['portal.view'],
-            'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'ipd.view', 'orders.view', 'billing.view', 'reports.view', 'notifications.view', 'notifications.update'],
+            'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'ipd.view', 'orders.view', 'billing.view', 'reports.view', 'reports.export', 'notifications.view', 'notifications.update'],
             // Technician collects + enters results but can NEVER verify —
             // lab.verify belongs to the Pathologist (Lab Incharge) only.
             'Laboratory Technician' => ['lab.view', 'lab.create', 'lab.update', 'lab.collect', 'lab.results', 'patients.view', 'reports.view', 'notifications.view', 'notifications.update'],
-            'Pathologist' => ['lab.*', 'patients.view', 'reports.view', 'notifications.view', 'notifications.update'],
-            'Radiologist' => ['radiology.*', 'patients.view', 'reports.view', 'notifications.view', 'notifications.update'],
+            'Pathologist' => ['lab.*', 'patients.view', 'reports.view', 'reports.export', 'notifications.view', 'notifications.update'],
+            'Radiologist' => ['radiology.*', 'patients.view', 'reports.view', 'reports.export', 'notifications.view', 'notifications.update'],
             // Technician performs studies + uploads images but can NEVER
             // report or verify — radiology.report/verify are Radiologist-only.
             'Radiology Technician' => ['radiology.view', 'radiology.perform', 'patients.view', 'reports.view', 'notifications.view', 'notifications.update'],
@@ -145,8 +148,8 @@ class AccessControl
             'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'billing.collect', 'opd.view', 'appointments.view', 'patients.view', 'insurance.view', 'insurance.claim.pay', 'ambulance.view', 'notifications.view', 'notifications.update', 'notifications.send', 'notifications.retry'],
             // Phase 5B: HR Manager runs employees/attendance/leave/payroll
             // draft + finalize + pay, but payroll unlock stays Admin-only.
-            'HR Manager' => ['hr.view', 'hr.create', 'hr.update', 'hr.delete', 'hr.attendance', 'hr.leave_approve', 'hr.payroll', 'hr.payroll_finalize', 'hr.payroll_pay', 'hr.salary_view', 'hr.advance', 'users.view', 'reports.view', 'notifications.view', 'notifications.update'],
-            'Inventory Manager' => ['inventory.*', 'pharmacy.view', 'reports.view', 'notifications.view', 'notifications.update'],
+            'HR Manager' => ['hr.view', 'hr.create', 'hr.update', 'hr.delete', 'hr.attendance', 'hr.leave_approve', 'hr.payroll', 'hr.payroll_finalize', 'hr.payroll_pay', 'hr.salary_view', 'hr.advance', 'users.view', 'reports.view', 'reports.export', 'notifications.view', 'notifications.update'],
+            'Inventory Manager' => ['inventory.*', 'pharmacy.view', 'reports.view', 'reports.export', 'notifications.view', 'notifications.update'],
             // Phase 3A: ward managers run wards/beds and admit + transfer;
             // ward delete stays admin-only, discharge stays doctor/admin.
             // Phase 5B: ward/OT managers can view general stock levels.

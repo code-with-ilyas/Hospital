@@ -96,6 +96,9 @@ class AccountsController extends Controller
     {
         abort_unless($expense->receipt_path && Storage::disk('private')->exists($expense->receipt_path), 404);
 
+        // Phase 7: private expense-receipt downloads are audited.
+        \App\Support\AuditLogger::log('accounts.expense_receipt_downloaded', $expense, "Expense receipt downloaded for {$expense->expense_number}");
+
         return Storage::disk('private')->download($expense->receipt_path, $expense->receipt_name ?: 'receipt');
     }
 

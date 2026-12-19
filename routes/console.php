@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\Artisan;
     ->timezone('Asia/Karachi')
     ->withoutOverlapping();
 
+// Phase 7: daily hospital backup (database + uploaded files, retention 7).
+\Illuminate\Support\Facades\Schedule::command('backup:run')
+    ->dailyAt('02:00')
+    ->timezone('Asia/Karachi')
+    ->withoutOverlapping();
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');

@@ -39,6 +39,13 @@ class Setting extends Model
             'sms_gateway_token' => '',
             'invoice_footer' => 'Thank you for choosing City Care Hospital. Get well soon.',
             'receipt_footer' => 'This is a computer-generated receipt.',
+            // Phase 7 security: idle session timeout (minutes; 0 disables),
+            // password policy for NEW passwords, backup retention count.
+            'session_timeout_minutes' => '120',
+            'password_min_length' => '10',
+            'password_require_mixed_case' => '1',
+            'password_require_number' => '1',
+            'backup_retention_count' => '7',
         ];
     }
 
