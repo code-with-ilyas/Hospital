@@ -26,11 +26,14 @@ return new class extends Migration
     public function up(): void
     {
         // Doctor commission % (Phase 5B, Faisla #2: per-doctor %, collected only).
-        Schema::table('doctors', function (Blueprint $table) {
-            $table->decimal('commission_percent', 5, 2)->default(0)->after('consultation_fee');
-        });
+        // Guarded so a partial run of this migration can be re-run safely.
+        if (Schema::hasTable('doctors') && ! Schema::hasColumn('doctors', 'commission_percent')) {
+            Schema::table('doctors', function (Blueprint $table) {
+                $table->decimal('commission_percent', 5, 2)->default(0)->after('consultation_fee');
+            });
+        }
 
-        Schema::create('hr_shifts', function (Blueprint $table) {
+        $this->createTableIfMissing('hr_shifts', function (Blueprint $table) {
             $table->id();
             $table->string('name', 60)->unique();
             $table->time('start_time')->nullable();
@@ -39,7 +42,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('hr_employees', function (Blueprint $table) {
+        $this->createTableIfMissing('hr_employees', function (Blueprint $table) {
             $table->id();
             $table->string('employee_number', 20)->unique(); // EMP-000001
             $table->foreignId('user_id')->nullable()->unique()->constrained()->nullOnDelete();
@@ -73,7 +76,7 @@ return new class extends Migration
             $table->index('is_active');
         });
 
-        Schema::create('hr_attendances', function (Blueprint $table) {
+        $this->createTableIfMissing('hr_attendances', function (Blueprint $table) {
             $table->id();
             $table->foreignId('employee_id')->constrained('hr_employees')->cascadeOnDelete();
             $table->date('date');
@@ -86,7 +89,7 @@ return new class extends Migration
             $table->index(['date', 'status']);
         });
 
-        Schema::create('hr_leave_requests', function (Blueprint $table) {
+        $this->createTableIfMissing('hr_leave_requests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('employee_id')->constrained('hr_employees')->cascadeOnDelete();
             $table->string('leave_type', 20); // casual|sick|annual
@@ -103,7 +106,7 @@ return new class extends Migration
             $table->index(['employee_id', 'status']);
         });
 
-        Schema::create('hr_payrolls', function (Blueprint $table) {
+        $this->createTableIfMissing('hr_payrolls', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('year');
             $table->unsignedInteger('month');
@@ -123,7 +126,7 @@ return new class extends Migration
             $table->unique(['year', 'month']);
         });
 
-        Schema::create('hr_payslips', function (Blueprint $table) {
+        $this->createTableIfMissing('hr_payslips', function (Blueprint $table) {
             $table->id();
             $table->foreignId('payroll_id')->constrained('hr_payrolls')->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained('hr_employees')->cascadeOnDelete();
@@ -154,7 +157,7 @@ return new class extends Migration
             $table->unique(['payroll_id', 'employee_id']);
         });
 
-        Schema::create('hr_payroll_adjustments', function (Blueprint $table) {
+        $this->createTableIfMissing('hr_payroll_adjustments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('payroll_id')->constrained('hr_payrolls')->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained('hr_employees')->cascadeOnDelete();
@@ -166,7 +169,7 @@ return new class extends Migration
             $table->index(['payroll_id', 'employee_id']);
         });
 
-        Schema::create('hr_salary_advances', function (Blueprint $table) {
+        $this->createTableIfMissing('hr_salary_advances', function (Blueprint $table) {
             $table->id();
             $table->foreignId('employee_id')->constrained('hr_employees')->cascadeOnDelete();
             $table->unsignedBigInteger('amount_paisa');
@@ -186,7 +189,7 @@ return new class extends Migration
 
         // ---------------- General Inventory (separate from Pharmacy) ----------------
 
-        Schema::create('inv_suppliers', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_suppliers', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('contact_person')->nullable();
@@ -198,7 +201,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('inv_stores', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_stores', function (Blueprint $table) {
             $table->id();
             $table->string('name', 80)->unique();
             $table->string('code', 20)->nullable()->unique();
@@ -207,7 +210,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('inv_items', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_items', function (Blueprint $table) {
             $table->id();
             $table->string('code', 40)->unique();
             $table->string('name');
@@ -219,7 +222,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('inv_stock_balances', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_stock_balances', function (Blueprint $table) {
             $table->id();
             $table->foreignId('item_id')->constrained('inv_items')->cascadeOnDelete();
             $table->foreignId('store_id')->constrained('inv_stores')->cascadeOnDelete();
@@ -228,7 +231,7 @@ return new class extends Migration
             $table->unique(['item_id', 'store_id']);
         });
 
-        Schema::create('inv_purchase_orders', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_purchase_orders', function (Blueprint $table) {
             $table->id();
             $table->string('po_number', 20)->unique(); // PO-000001
             $table->foreignId('supplier_id')->constrained('inv_suppliers')->cascadeOnDelete();
@@ -248,7 +251,7 @@ return new class extends Migration
             $table->index('status');
         });
 
-        Schema::create('inv_purchase_order_items', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_purchase_order_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('purchase_order_id')->constrained('inv_purchase_orders')->cascadeOnDelete();
             $table->foreignId('item_id')->constrained('inv_items')->cascadeOnDelete();
@@ -259,7 +262,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('inv_goods_receipts', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_goods_receipts', function (Blueprint $table) {
             $table->id();
             $table->string('grn_number', 20)->unique(); // GRN-000001
             $table->foreignId('purchase_order_id')->constrained('inv_purchase_orders')->cascadeOnDelete();
@@ -273,7 +276,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('inv_goods_receipt_items', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_goods_receipt_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('goods_receipt_id')->constrained('inv_goods_receipts')->cascadeOnDelete();
             $table->foreignId('purchase_order_item_id')->constrained('inv_purchase_order_items')->cascadeOnDelete();
@@ -283,7 +286,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('inv_stock_issues', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_stock_issues', function (Blueprint $table) {
             $table->id();
             $table->string('issue_number', 20)->unique(); // ISS-000001
             $table->foreignId('store_id')->constrained('inv_stores')->cascadeOnDelete();
@@ -297,7 +300,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('inv_stock_issue_items', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_stock_issue_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('stock_issue_id')->constrained('inv_stock_issues')->cascadeOnDelete();
             $table->foreignId('item_id')->constrained('inv_items')->cascadeOnDelete();
@@ -307,7 +310,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('inv_stock_movements', function (Blueprint $table) {
+        $this->createTableIfMissing('inv_stock_movements', function (Blueprint $table) {
             $table->id();
             $table->foreignId('item_id')->constrained('inv_items')->cascadeOnDelete();
             $table->foreignId('store_id')->constrained('inv_stores')->cascadeOnDelete();
@@ -360,7 +363,22 @@ return new class extends Migration
         Schema::dropIfExists('hr_attendances');
         Schema::dropIfExists('hr_employees');
         Schema::dropIfExists('hr_shifts');
-        Schema::table('doctors', fn (Blueprint $table) => $table->dropColumn('commission_percent'));
+        if (Schema::hasTable('doctors') && Schema::hasColumn('doctors', 'commission_percent')) {
+            Schema::table('doctors', fn (Blueprint $table) => $table->dropColumn('commission_percent'));
+        }
+    }
+
+    /**
+     * Create a table only when it is missing, so this migration can be
+     * re-run safely after a partial failure (MySQL DDL is not
+     * transactional — a mid-migration error leaves earlier tables behind,
+     * and a plain re-run would otherwise die with "table already exists").
+     */
+    private function createTableIfMissing(string $table, callable $callback): void
+    {
+        if (! Schema::hasTable($table)) {
+            Schema::create($table, $callback);
+        }
     }
 
     /** Give the new 5B permissions to the existing roles on live installs. */
