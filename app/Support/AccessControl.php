@@ -41,8 +41,12 @@ class AccessControl
             // separate so store staff can receive/issue without approving.
             'hr' => ['view', 'create', 'update', 'delete', 'attendance', 'leave_approve', 'payroll', 'payroll_finalize', 'payroll_unlock', 'payroll_pay', 'salary_view', 'advance'],
             'inventory' => ['view', 'create', 'update', 'delete', 'approve', 'receive', 'issue', 'adjust'],
-            'ambulance' => ['view', 'create', 'update', 'delete'],
-            'insurance' => ['view', 'create', 'update', 'delete'],
+            // Phase 6A: ambulance.manage runs the fleet + rates + maintenance
+            // fit; ambulance.dispatch takes calls and assigns; trip.update
+            // moves a trip through its lifecycle. Insurance: claim.decide
+            // (approve/reject) is Admin-only; claim.pay records company money.
+            'ambulance' => ['view', 'manage', 'dispatch', 'trip.update'],
+            'insurance' => ['view', 'manage', 'claim.decide', 'claim.pay'],
             'reports' => ['view', 'export'],
             'settings' => ['view', 'update'],
             'users' => ['view', 'create', 'update', 'delete'],
@@ -103,7 +107,7 @@ class AccessControl
         // them) and record surgery findings as the operating surgeon.
         $clinical = ['billing.view', 'patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'emergency.disposition', 'nursing.view', 'orders.view', 'orders.create', 'orders.update', 'pharmacy.view', 'lab.view', 'lab.create', 'radiology.view', 'radiology.create', 'ot.view', 'ot.record', 'reports.view', 'notifications.*'];
         // Phase 5B: Admin holds full HR (incl. payroll unlock) + inventory.
-        $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'nursing.*', 'orders.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.*', 'hr.*', 'inventory.*', 'ambulance.view', 'insurance.view', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
+        $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'nursing.*', 'orders.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.*', 'hr.*', 'inventory.*', 'ambulance.*', 'insurance.*', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
 
         return [
             'Super Admin' => ['*'],
@@ -117,7 +121,9 @@ class AccessControl
             'Nurse' => ['patients.view', 'patients.update', 'appointments.view', 'opd.view', 'opd.update', 'ipd.view', 'ipd.update', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'nursing.view', 'nursing.record', 'orders.view', 'ot.view', 'ot.checklist', 'notifications.*'],
             // billing.update lets reception collect OPD payments at the desk (Phase 2B).
             // Phase 4B: reception books radiology slots (radiology.schedule).
-            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'billing.view', 'billing.create', 'billing.update', 'billing.collect', 'radiology.view', 'radiology.schedule', 'notifications.*'],
+            // Phase 6A: reception takes ambulance calls and dispatches, but
+            // trip times/progress belong to Ambulance Staff (no trip.update).
+            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'billing.view', 'billing.create', 'billing.update', 'billing.collect', 'radiology.view', 'radiology.schedule', 'ambulance.view', 'ambulance.dispatch', 'notifications.*'],
             'Patient' => ['portal.view'],
             'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'ipd.view', 'orders.view', 'billing.view', 'reports.view', 'notifications.*'],
             // Technician collects + enters results but can NEVER verify —
@@ -128,9 +134,12 @@ class AccessControl
             // Technician performs studies + uploads images but can NEVER
             // report or verify — radiology.report/verify are Radiologist-only.
             'Radiology Technician' => ['radiology.view', 'radiology.perform', 'patients.view', 'reports.view', 'notifications.*'],
-            'Accountant' => ['billing.view', 'billing.create', 'billing.update', 'billing.collect', 'billing.manage', 'billing.refund', 'insurance.view', 'reports.*', 'patients.view', 'notifications.*'],
+            // Phase 6A: accountant runs insurance claims day to day and
+            // records company payments; approve/reject stays Admin-only.
+            'Accountant' => ['billing.view', 'billing.create', 'billing.update', 'billing.collect', 'billing.manage', 'billing.refund', 'insurance.view', 'insurance.manage', 'insurance.claim.pay', 'ambulance.view', 'reports.*', 'patients.view', 'notifications.*'],
             // Phase 2B: Cashier sees the OPD queue to collect OPD payments.
-            'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'billing.collect', 'opd.view', 'appointments.view', 'patients.view', 'notifications.*'],
+            // Phase 6A: cashier can receive an insurance company payment.
+            'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'billing.collect', 'opd.view', 'appointments.view', 'patients.view', 'insurance.view', 'insurance.claim.pay', 'ambulance.view', 'notifications.*'],
             // Phase 5B: HR Manager runs employees/attendance/leave/payroll
             // draft + finalize + pay, but payroll unlock stays Admin-only.
             'HR Manager' => ['hr.view', 'hr.create', 'hr.update', 'hr.delete', 'hr.attendance', 'hr.leave_approve', 'hr.payroll', 'hr.payroll_finalize', 'hr.payroll_pay', 'hr.salary_view', 'hr.advance', 'users.view', 'reports.view', 'notifications.*'],
@@ -140,7 +149,9 @@ class AccessControl
             // Phase 5B: ward/OT managers can view general stock levels.
             'Ward Manager' => ['wards.view', 'wards.create', 'wards.update', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'patients.view', 'emergency.view', 'nursing.view', 'orders.view', 'inventory.view', 'notifications.*'],
             'Operation Theatre Manager' => ['ot.*', 'ipd.view', 'patients.view', 'inventory.view', 'notifications.*'],
-            'Ambulance Staff' => ['ambulance.*', 'emergency.view', 'patients.view', 'notifications.*'],
+            // Phase 6A: ambulance staff dispatch + run trips; fleet/rates and
+            // the maintenance "fit" decision stay with Admin (ambulance.manage).
+            'Ambulance Staff' => ['ambulance.view', 'ambulance.dispatch', 'ambulance.trip.update', 'emergency.view', 'patients.view', 'notifications.*'],
             'Security Staff' => ['patients.view', 'appointments.view', 'notifications.view'],
         ];
     }

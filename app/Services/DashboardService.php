@@ -134,6 +134,30 @@ class DashboardService
             $payrollStatus = $currentPayroll ? ($currentPayroll->isFinalized() ? 'Finalized' : 'Draft') : 'Not generated';
         }
 
+        // Phase 6A: ambulance fleet + insurance claim KPIs.
+        $ambulancesAvailable = 0;
+        $activeTrips = 0;
+        $tripsToday = 0;
+        $claimsAwaiting = 0;
+        $approvedUnpaid = 0;
+        $policiesExpiring = 0;
+        if (Schema::hasTable('ambulances')) {
+            $ambulancesAvailable = \App\Models\Ambulance::where('status', 'available')->where('is_active', true)->count();
+        }
+        if (Schema::hasTable('ambulance_trips')) {
+            $activeTrips = \App\Models\AmbulanceTrip::whereIn('status', \App\Models\AmbulanceTrip::ACTIVE_STATUSES)->count();
+            $tripsToday = \App\Models\AmbulanceTrip::whereDate('call_at', now()->toDateString())->count();
+        }
+        if (Schema::hasTable('insurance_claims')) {
+            $claimsAwaiting = \App\Models\InsuranceClaim::where('status', 'submitted')->count();
+            $approvedUnpaid = (int) round(\App\Models\InsuranceClaim::where('status', 'approved')->get()
+                ->sum(fn ($c) => $c->companyOutstandingPaisa()) / 100);
+        }
+        if (Schema::hasTable('patient_policies')) {
+            $policiesExpiring = \App\Models\PatientPolicy::where('status', 'active')
+                ->whereBetween('expiry_date', [now()->toDateString(), now()->addDays(30)->toDateString()])->count();
+        }
+
         return [
             ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
             ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
@@ -170,6 +194,12 @@ class DashboardService
             ['key' => 'payroll_status', 'label' => 'Payroll — '.now()->format('M Y'), 'value' => $payrollStatus, 'icon' => 'wallet', 'tone' => 'blue', 'phase' => 5],
             ['key' => 'inventory_low_stock', 'label' => 'Inventory Low Stock', 'value' => $generalLowStock, 'icon' => 'package', 'tone' => 'red', 'phase' => 5],
             ['key' => 'pending_pos', 'label' => 'POs Pending Approval', 'value' => $pendingPos, 'icon' => 'clipboard-list', 'tone' => 'amber', 'phase' => 5],
+            ['key' => 'ambulances_available', 'label' => 'Ambulances Available', 'value' => $ambulancesAvailable, 'icon' => 'ambulance', 'tone' => 'teal', 'phase' => 6],
+            ['key' => 'active_trips', 'label' => 'Active Ambulance Trips', 'value' => $activeTrips, 'icon' => 'ambulance', 'tone' => 'amber', 'phase' => 6],
+            ['key' => 'trips_today', 'label' => 'Ambulance Trips Today', 'value' => $tripsToday, 'icon' => 'ambulance', 'tone' => 'blue', 'phase' => 6],
+            ['key' => 'claims_awaiting', 'label' => 'Claims Awaiting Company', 'value' => $claimsAwaiting, 'icon' => 'shield-check', 'tone' => 'amber', 'phase' => 6],
+            ['key' => 'approved_unpaid', 'label' => 'Insurance Approved-Unpaid', 'value' => $approvedUnpaid, 'money' => true, 'icon' => 'shield-check', 'tone' => 'teal', 'phase' => 6],
+            ['key' => 'policies_expiring', 'label' => 'Policies Expiring (30d)', 'value' => $policiesExpiring, 'icon' => 'file-clock', 'tone' => 'red', 'phase' => 6],
         ];
     }
 

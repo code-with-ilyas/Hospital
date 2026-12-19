@@ -364,6 +364,54 @@
                         <p class="mt-4 rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-navy-800/60">No invoices yet for this patient.</p>
                     @endif
                 </div>
+
+                {{-- Phase 6A: ambulance trips + insurance claims --}}
+                @can('ambulance.view')
+                <div class="card mt-4 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div><h2 class="font-bold text-slate-900 dark:text-white">Ambulance Trip History</h2><div class="teal-rule !mt-2"></div></div>
+                        <a href="{{ route('ambulance.index', ['patient_id' => $patient->id]) }}" class="btn-ghost">All Trips</a>
+                    </div>
+                    @if(($ambulanceTrips ?? collect())->isNotEmpty())
+                        <div class="mt-4 space-y-2">
+                            @foreach($ambulanceTrips as $trip)
+                                <a href="{{ route('ambulance.trips.show', $trip) }}" class="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-700">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{{ $trip->trip_number }} — {{ $trip->pickup_location }}</p>
+                                        <p class="text-xs text-slate-500">{{ $trip->call_at->format('d-m-Y H:i') }} · {{ $trip->ambulance?->code ?? '—' }} · charge {{ $trip->chargeLabel() }} ({{ $trip->chargeStatusLabel() }})</p>
+                                    </div>
+                                    <span class="badge {{ $trip->statusBadgeClasses() }}">{{ $trip->statusLabel() }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="mt-4 rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-navy-800/60">No ambulance trips for this patient yet.</p>
+                    @endif
+                </div>
+                @endcan
+                @can('insurance.view')
+                <div class="card mt-4 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div><h2 class="font-bold text-slate-900 dark:text-white">Insurance Claims</h2><div class="teal-rule !mt-2"></div></div>
+                        <a href="{{ route('insurance.index') }}" class="btn-ghost">Insurance Desk</a>
+                    </div>
+                    @if(($insuranceClaims ?? collect())->isNotEmpty())
+                        <div class="mt-4 space-y-2">
+                            @foreach($insuranceClaims as $claim)
+                                <a href="{{ route('insurance.claims.show', $claim) }}" class="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-700">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{{ $claim->claim_number }} — {{ $claim->policy?->company?->name }} · {{ $claim->invoice?->invoice_number }}</p>
+                                        <p class="text-xs text-slate-500">Claimed {{ $claim->claimedLabel() }} · approved {{ $claim->approvedLabel() }} · patient payable {{ $claim->patientPayableLabel() }}</p>
+                                    </div>
+                                    <span class="badge {{ $claim->statusBadgeClasses() }}">{{ $claim->statusLabel() }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="mt-4 rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-navy-800/60">No insurance claims for this patient yet.</p>
+                    @endif
+                </div>
+                @endcan
             @else
                 <div class="card p-10 text-center"><p class="text-sm text-slate-500">You do not have permission to view billing.</p></div>
             @endcan

@@ -31,6 +31,9 @@ class Setting extends Model
             'billing_discount_limit_percent' => '5',
             'opd_timings' => 'Mon–Sat, 8:00 AM – 10:00 PM',
             'about_text' => 'City Care Hospital provides round-the-clock emergency care, specialist consultations, modern diagnostics and compassionate inpatient services for the whole family.',
+            // Phase 6A ambulance rates (integer paisa). Zero = free ambulance.
+            'ambulance_base_charge_paisa' => '250000',
+            'ambulance_per_km_paisa' => '15000',
             'invoice_footer' => 'Thank you for choosing City Care Hospital. Get well soon.',
             'receipt_footer' => 'This is a computer-generated receipt.',
         ];

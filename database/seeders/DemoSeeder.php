@@ -1097,6 +1097,115 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // ---- Phase 6A demo: ambulance fleet/trips + insurance claims ----
+        if (\Illuminate\Support\Facades\Schema::hasTable('ambulances')) {
+            $ambUser = User::where('email', 'ambulance-staff@hospital.local')->first()
+                ?? User::where('email', 'hospital-administrator@hospital.local')->first();
+            $adminUser6 = User::where('email', 'hospital-administrator@hospital.local')->first() ?? $ambUser;
+            $accountant6 = User::where('email', 'accountant@hospital.local')->first() ?? $adminUser6;
+            if ($ambUser) {
+                $driver1 = \App\Models\HrEmployee::firstOrCreate(['name' => 'Muhammad Aslam'], ['designation' => 'Ambulance Driver', 'department_text' => 'Ambulance', 'joining_date' => now()->subYears(2)->toDateString(), 'basic_salary_paisa' => 6000000, 'is_active' => true]);
+                $driver2 = \App\Models\HrEmployee::firstOrCreate(['name' => 'Shahid Mehmood'], ['designation' => 'Ambulance Driver', 'department_text' => 'Ambulance', 'joining_date' => now()->subYears(1)->toDateString(), 'basic_salary_paisa' => 6000000, 'is_active' => true]);
+                $paramedic = \App\Models\HrEmployee::firstOrCreate(['name' => 'Hina Tariq'], ['designation' => 'Paramedic', 'department_text' => 'Ambulance', 'joining_date' => now()->subYears(1)->toDateString(), 'basic_salary_paisa' => 7000000, 'is_active' => true]);
+
+                $amb1 = \App\Models\Ambulance::firstOrCreate(['code' => 'AMB-01'], ['plate_number' => 'LHR-1001', 'type' => 'als', 'status' => 'available', 'driver_employee_id' => $driver1->id, 'paramedic_employee_id' => $paramedic->id, 'fuel_notes' => 'Fuel: 3/4 tank', 'oxygen_notes' => 'Oxygen: 2 cylinders full', 'is_active' => true]);
+                $amb2 = \App\Models\Ambulance::firstOrCreate(['code' => 'AMB-02'], ['plate_number' => 'LHR-1002', 'type' => 'bls', 'status' => 'available', 'driver_employee_id' => $driver2->id, 'fuel_notes' => 'Fuel: full tank', 'oxygen_notes' => 'Oxygen: 1 cylinder full', 'is_active' => true]);
+                $amb3 = \App\Models\Ambulance::firstOrCreate(['code' => 'AMB-03'], ['plate_number' => 'LHR-1003', 'type' => 'transport', 'status' => 'available', 'is_active' => true]);
+                $amb4 = \App\Models\Ambulance::firstOrCreate(['code' => 'AMB-04'], ['plate_number' => 'LHR-1004', 'type' => 'neonatal', 'status' => 'available', 'is_active' => true]);
+
+                $ambService = app(\App\Services\AmbulanceService::class);
+                $demoPatient6 = Patient::orderBy('id')->first();
+
+                if (! \App\Models\AmbulanceTrip::exists()) {
+                    // Completed trip today — charge posts to the patient's bill.
+                    $done = $ambService->requestTrip([
+                        'patient_id' => $demoPatient6?->id, 'source' => 'direct_call',
+                        'caller_name' => 'Family member', 'caller_phone' => '0301-2345678',
+                        'pickup_location' => 'Model Town, Block C', 'condition' => 'Chest pain',
+                        'call_at' => now()->subHours(3),
+                    ], $ambUser);
+                    $ambService->dispatch($done, $amb1->id, $driver1->id, $paramedic->id, $ambUser, now()->subHours(3)->addMinutes(3));
+                    $ambService->progress($done, 'en_route', $ambUser, now()->subHours(3)->addMinutes(5));
+                    $ambService->progress($done, 'picked_up', $ambUser, now()->subHours(3)->addMinutes(16));
+                    $ambService->progress($done, 'arrived', $ambUser, now()->subHours(2)->addMinutes(40));
+                    $ambService->progress($done, 'completed', $ambUser, now()->subHours(2)->addMinutes(45), 8.5);
+
+                    // Active trip on AMB-02 right now.
+                    $active = $ambService->requestTrip([
+                        'source' => 'er', 'caller_phone' => '0321-5550199',
+                        'pickup_location' => 'Main Boulevard, near Liberty', 'condition' => 'Road accident',
+                        'call_at' => now()->subMinutes(18),
+                    ], $ambUser);
+                    $ambService->dispatch($active, $amb2->id, $driver2->id, null, $ambUser, now()->subMinutes(15));
+                    $ambService->progress($active, 'en_route', $ambUser, now()->subMinutes(13));
+
+                    // Waiting request.
+                    $ambService->requestTrip([
+                        'source' => 'ipd', 'caller_name' => 'Ward Nurse', 'caller_phone' => '042-35770000',
+                        'pickup_location' => 'Ward 3, Bed 12', 'destination' => 'City Scan Centre',
+                        'condition' => 'CT scan transfer', 'call_at' => now()->subMinutes(6),
+                    ], $ambUser);
+
+                    $ambService->startMaintenance($amb4, [
+                        'description' => 'Incubator battery replacement',
+                        'from_date' => now()->subDay()->toDateString(),
+                        'expected_back_date' => now()->addDays(2)->toDateString(),
+                        'cost_paisa' => 1800000,
+                    ], $ambUser);
+
+                    \App\Models\AmbulanceFuelLog::create(['ambulance_id' => $amb1->id, 'fuel_date' => now()->toDateString(), 'litres' => 32.5, 'cost_paisa' => 910000, 'odometer_km' => 48210, 'created_by' => $ambUser->id]);
+                    \App\Models\AmbulanceFuelLog::create(['ambulance_id' => $amb2->id, 'fuel_date' => now()->subDay()->toDateString(), 'litres' => 28, 'cost_paisa' => 784000, 'odometer_km' => 31940, 'created_by' => $ambUser->id]);
+                }
+
+                // Insurance: companies, policies, claims in every state.
+                if ($adminUser6 && $demoPatient6 && ! \App\Models\InsuranceCompany::exists()) {
+                    $stateLife = \App\Models\InsuranceCompany::create(['name' => 'State Life', 'contact_person' => 'Claims Desk', 'phone' => '0800-12345', 'is_active' => true]);
+                    $efu = \App\Models\InsuranceCompany::create(['name' => 'EFU Health', 'contact_person' => 'Panel Team', 'phone' => '111-338-111', 'is_active' => true]);
+                    \App\Models\InsuranceCompany::create(['name' => 'Sehat Sahulat', 'phone' => '0800-09009', 'is_active' => true]);
+
+                    $policy = \App\Models\PatientPolicy::create([
+                        'patient_id' => $demoPatient6->id, 'insurance_company_id' => $stateLife->id,
+                        'policy_number' => 'POL-884120', 'coverage_percent' => 90,
+                        'start_date' => now()->subMonths(6)->toDateString(), 'expiry_date' => now()->addMonths(6)->toDateString(),
+                        'status' => 'active', 'created_by' => $adminUser6->id,
+                    ]);
+                    $secondPatient = Patient::orderBy('id')->skip(1)->first() ?? $demoPatient6;
+                    \App\Models\PatientPolicy::create([
+                        'patient_id' => $secondPatient->id, 'insurance_company_id' => $efu->id,
+                        'policy_number' => 'EFU-221045', 'coverage_limit_paisa' => 30000000,
+                        'start_date' => now()->subMonths(11)->toDateString(), 'expiry_date' => now()->addDays(12)->toDateString(),
+                        'status' => 'active', 'created_by' => $adminUser6->id,
+                    ]);
+
+                    $billing6 = app(\App\Services\BillingService::class);
+                    $insurance6 = app(\App\Services\InsuranceService::class);
+
+                    // Claim 1: approved, company payment still due.
+                    $invoice1 = $billing6->createInvoice($demoPatient6, null, null, $adminUser6);
+                    if ($invoice1->isEditable()) {
+                        $billing6->addManualCharge($invoice1, 'Emergency treatment package (demo)', 1, 2700000, null, $adminUser6);
+                        $invoice1->refresh();
+                    }
+                    $claimed1 = $policy->eligiblePaisa((int) $invoice1->total_paisa);
+                    $claim1 = $insurance6->createClaim($invoice1, $policy, $claimed1, $accountant6 ?? $adminUser6);
+                    $insurance6->submit($claim1, $accountant6 ?? $adminUser6);
+                    $insurance6->approve($claim1, max(1, $claimed1 - 500000), $adminUser6);
+
+                    // Claim 2: submitted, awaiting the company.
+                    $invoice2 = $billing6->createInvoice($secondPatient, null, null, $adminUser6);
+                    if ((int) $invoice2->total_paisa <= 0) {
+                        $billing6->addManualCharge($invoice2, 'Ward stay + medicines (demo)', 1, 1850000, null, $adminUser6);
+                        $invoice2->refresh();
+                    }
+                    $policy2 = \App\Models\PatientPolicy::where('patient_id', $secondPatient->id)->first();
+                    if ($policy2 && (int) $invoice2->total_paisa > 0) {
+                        $claim2 = $insurance6->createClaim($invoice2, $policy2, (int) $invoice2->total_paisa, $accountant6 ?? $adminUser6);
+                        $insurance6->submit($claim2, $accountant6 ?? $adminUser6);
+                    }
+                }
+            }
+        }
+
         $notifications = [
             ['info', 'Welcome to the Hospital Management System', 'Phase 1 foundation is live: roles, settings, home page, login and dashboard.'],
             ['warning', 'Low stock alert (demo)', 'Paracetamol 500mg stock is below the minimum level. Pharmacy module arrives in Phase 4.'],

@@ -21,6 +21,7 @@ class BillingCharge extends Model
         'lab' => 'Lab',
         'radiology' => 'Radiology',
         'ot' => 'OT',
+        'ambulance' => 'Ambulance',
         'manual' => 'Manual',
         'service' => 'Service',
     ];
@@ -95,6 +96,7 @@ class BillingCharge extends Model
             'lab' => 'bg-tealmed-50 text-tealmed-700 ring-tealmed-100 dark:bg-tealmed-950/40 dark:text-tealmed-300 dark:ring-tealmed-900',
             'radiology' => 'bg-purple-50 text-purple-700 ring-purple-100 dark:bg-purple-950/40 dark:text-purple-300 dark:ring-purple-900',
             'ot' => 'bg-amber-50 text-amber-700 ring-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900',
+            'ambulance' => 'bg-red-50 text-red-700 ring-red-100 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900',
             'manual' => 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700',
             'service' => 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700',
         ][$this->source] ?? 'bg-slate-100 text-slate-600 ring-slate-200';

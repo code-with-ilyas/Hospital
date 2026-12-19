@@ -149,8 +149,22 @@ class PatientController extends Controller
             $billingDuePaisa = app(\App\Services\BillingService::class)->patientDuePaisa($patient);
         }
 
+        // Phase 6A: ambulance trip history + insurance claims on the record.
+        $ambulanceTrips = collect();
+        $insuranceClaims = collect();
+        if (Schema::hasTable('ambulance_trips') && auth()->user()->can('ambulance.view')) {
+            $ambulanceTrips = \App\Models\AmbulanceTrip::where('patient_id', $patient->id)
+                ->with('ambulance')->latest('call_at')->limit(5)->get();
+        }
+        if (Schema::hasTable('insurance_claims') && auth()->user()->can('insurance.view')) {
+            $insuranceClaims = \App\Models\InsuranceClaim::where('patient_id', $patient->id)
+                ->with(['invoice', 'policy.company'])->latest('id')->limit(5)->get();
+        }
+
         return view('patients.show', [
             'patient' => $patient,
+            'ambulanceTrips' => $ambulanceTrips,
+            'insuranceClaims' => $insuranceClaims,
             'visits' => $visits,
             'appointments' => $appointments,
             'hasAppointmentsTable' => Schema::hasTable('appointments'),
