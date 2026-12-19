@@ -51,6 +51,18 @@ class DashboardService
             $bedsOccupied = \App\Models\Bed::where('status', 'occupied')->count();
         }
 
+        // Phase 3B: real emergency queue + vitals-overdue counts.
+        $emergencyWaiting = 0;
+        $emergencyCritical = 0;
+        $vitalsOverdue = 0;
+        if (Schema::hasTable('emergency_visits')) {
+            $emergencyWaiting = \App\Models\EmergencyVisit::active()->count();
+            $emergencyCritical = \App\Models\EmergencyVisit::active()->where('triage_level', 'critical')->count();
+        }
+        if (Schema::hasTable('nursing_vitals') && Schema::hasTable('admissions')) {
+            $vitalsOverdue = \App\Models\NursingVital::overdueAdmissions()->count();
+        }
+
         return [
             ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
             ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
@@ -61,7 +73,9 @@ class DashboardService
             ['key' => 'admitted', 'label' => 'Admitted Patients', 'value' => $admittedPatients, 'icon' => 'bed-double', 'tone' => 'blue', 'phase' => 3],
             ['key' => 'admissions_today', 'label' => 'Admissions Today', 'value' => $admissionsToday, 'icon' => 'log-in', 'tone' => 'teal', 'phase' => 3],
             ['key' => 'discharged', 'label' => 'Discharges Today', 'value' => $dischargesToday, 'icon' => 'log-out', 'tone' => 'teal', 'phase' => 3],
-            ['key' => 'emergency', 'label' => 'Emergency Patients', 'value' => $this->countIfExists('emergency_cases'), 'icon' => 'siren', 'tone' => 'red', 'phase' => 3],
+            ['key' => 'emergency', 'label' => 'Emergency Waiting', 'value' => $emergencyWaiting, 'icon' => 'siren', 'tone' => 'red', 'phase' => 3],
+            ['key' => 'emergency_critical', 'label' => 'Emergency Critical', 'value' => $emergencyCritical, 'icon' => 'siren', 'tone' => 'red', 'phase' => 3],
+            ['key' => 'vitals_overdue', 'label' => 'Vitals Overdue (4h+)', 'value' => $vitalsOverdue, 'icon' => 'heart-pulse', 'tone' => 'amber', 'phase' => 3],
             ['key' => 'beds_available', 'label' => 'Available Beds', 'value' => $bedsAvailable, 'icon' => 'bed', 'tone' => 'teal', 'phase' => 3],
             ['key' => 'beds_occupied', 'label' => 'Occupied Beds', 'value' => $bedsOccupied, 'icon' => 'bed', 'tone' => 'amber', 'phase' => 3],
             ['key' => 'revenue_today', 'label' => "Today's Revenue", 'value' => 0, 'money' => true, 'icon' => 'banknote', 'tone' => 'teal', 'phase' => 5],

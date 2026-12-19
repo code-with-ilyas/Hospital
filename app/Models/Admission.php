@@ -49,7 +49,7 @@ class Admission extends Model
 
     protected $fillable = [
         'admission_number', 'patient_id', 'doctor_id', 'department_id', 'ward_id', 'bed_id',
-        'opd_visit_id', 'admitted_at', 'admission_type', 'source', 'diagnosis', 'reason',
+        'opd_visit_id', 'emergency_visit_id', 'admitted_at', 'admission_type', 'source', 'diagnosis', 'reason',
         'attendant_name', 'attendant_phone', 'attendant_relation', 'expected_discharge_at',
         'deposit_amount', 'deposit_method', 'status', 'active_bed_key', 'active_patient_key',
         'discharged_at', 'discharge_summary', 'discharge_condition', 'follow_up_date',
@@ -178,6 +178,51 @@ class Admission extends Model
     public function bedTransfers(): HasMany
     {
         return $this->hasMany(BedTransfer::class)->orderBy('transferred_at')->orderBy('id');
+    }
+
+    public function emergencyVisit(): BelongsTo
+    {
+        return $this->belongsTo(EmergencyVisit::class);
+    }
+
+    public function vitals(): HasMany
+    {
+        return $this->hasMany(NursingVital::class)->orderBy('recorded_at')->orderBy('id');
+    }
+
+    public function latestVital()
+    {
+        return $this->hasOne(NursingVital::class)->latest('recorded_at')->latest('id');
+    }
+
+    public function nursingNotes(): HasMany
+    {
+        return $this->hasMany(NursingNote::class)->orderByDesc('recorded_at')->orderByDesc('id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(DoctorOrder::class)->latest('start_at')->latest('id');
+    }
+
+    public function administrations(): HasMany
+    {
+        return $this->hasMany(MedicationAdministration::class)->orderBy('scheduled_at')->orderBy('id');
+    }
+
+    public function intakeOutputs(): HasMany
+    {
+        return $this->hasMany(IntakeOutputRecord::class)->orderByDesc('recorded_at')->orderByDesc('id');
+    }
+
+    public function progressNotes(): HasMany
+    {
+        return $this->hasMany(ProgressNote::class)->orderByDesc('recorded_at')->orderByDesc('id');
+    }
+
+    public function handovers(): HasMany
+    {
+        return $this->hasMany(ShiftHandover::class)->orderByDesc('recorded_at')->orderByDesc('id');
     }
 
     public function creator(): BelongsTo

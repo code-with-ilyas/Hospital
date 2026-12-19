@@ -41,6 +41,7 @@ class AdmissionService
                     'ward_id' => $bed->ward_id,
                     'bed_id' => $bed->id,
                     'opd_visit_id' => $data['opd_visit_id'] ?? null,
+                    'emergency_visit_id' => $data['emergency_visit_id'] ?? null,
                     'admitted_at' => $data['admitted_at'] ?? now(),
                     'admission_type' => $data['admission_type'] ?? 'elective',
                     'source' => $data['source'] ?? 'direct',

@@ -61,7 +61,7 @@
                 <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
                     <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Admitting Doctor</dt><dd class="mt-0.5 font-semibold">{{ $admission->doctor->name }}<span class="block text-xs font-normal text-slate-500">{{ $admission->department?->name ?? $admission->doctor->department?->name }}</span></dd></div>
                     <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Admitted</dt><dd class="mt-0.5 font-semibold">{{ $admission->admitted_at->format('d-m-Y') }} · {{ $admission->admitted_at->format('g:i A') }}<span class="block text-xs font-normal text-slate-500">Day {{ $admission->dayOfStay() }} of stay</span></dd></div>
-                    <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Admission Type / Source</dt><dd class="mt-0.5 font-semibold">{{ \App\Models\Admission::TYPES[$admission->admission_type] ?? $admission->admission_type }} · {{ \App\Models\Admission::SOURCES[$admission->source] ?? $admission->source }}@if($admission->opdVisit)<span class="block text-xs font-normal text-slate-500">OPD Token {{ $admission->opdVisit->token }}</span>@endif</dd></div>
+                    <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Admission Type / Source</dt><dd class="mt-0.5 font-semibold">{{ \App\Models\Admission::TYPES[$admission->admission_type] ?? $admission->admission_type }} · {{ \App\Models\Admission::SOURCES[$admission->source] ?? $admission->source }}@if($admission->opdVisit)<span class="block text-xs font-normal text-slate-500">OPD Token {{ $admission->opdVisit->token }}</span>@endif @if($admission->emergencyVisit)<span class="block text-xs font-normal text-slate-500">Emergency <a href="{{ route('emergency.show', $admission->emergencyVisit) }}" class="font-semibold text-tealmed-700 hover:underline">{{ $admission->emergencyVisit->visit_number }}</a> · {{ $admission->emergencyVisit->triageLabel() }}</span>@endif</dd></div>
                     <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Ward / Bed</dt><dd class="mt-0.5 font-semibold">{{ $admission->ward->name }} · Bed {{ $admission->bed?->bed_number }}<span class="block text-xs font-normal text-slate-500">{{ $admission->bed?->typeLabel() }} · PKR {{ number_format($admission->bed?->effectiveDailyCharge() ?? 0) }}/day (billed in Phase 5)</span></dd></div>
                     <div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Diagnosis</dt><dd class="mt-0.5 font-medium">{{ $admission->diagnosis ?: '—' }}</dd></div>
                     @if($admission->reason)<div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Reason for Admission</dt><dd class="mt-0.5 font-medium">{{ $admission->reason }}</dd></div>@endif
@@ -94,15 +94,7 @@
                 @endif
             </div>
 
-            {{-- Nursing placeholder — real vitals/notes arrive in Phase 3B --}}
-            <div class="card p-6">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="font-bold text-slate-900 dark:text-white">Nursing Vitals &amp; Notes</h2>
-                    <span class="badge bg-slate-100 text-slate-500 dark:bg-navy-800 dark:text-slate-400">Phase 3B</span>
-                </div>
-                <div class="teal-rule !mt-2"></div>
-                <p class="mt-4 text-sm text-slate-500">Vitals readings (BP, temperature, pulse, SpO₂) and shift nursing notes will appear here in Phase 3B — Emergency + Nursing. No data is shown until that module ships.</p>
-            </div>
+            @include('admissions._nursing')
         </div>
 
         <div class="space-y-6">

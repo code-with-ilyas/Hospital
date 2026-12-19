@@ -138,12 +138,40 @@ class AdmissionController extends Controller
     public function show(Admission $admission): View
     {
         $admission->load(['patient', 'doctor.department', 'department', 'ward', 'bed', 'opdVisit',
+            'emergencyVisit',
             'bedTransfers.fromBed', 'bedTransfers.toBed', 'bedTransfers.fromWard', 'bedTransfers.toWard',
-            'bedTransfers.transferredBy', 'creator', 'dischargedBy']);
+            'bedTransfers.transferredBy', 'creator', 'dischargedBy',
+            'vitals.recorder', 'nursingNotes.recorder', 'orders.doctor', 'orders.orderedBy',
+            'orders.administrations.administeredBy', 'intakeOutputs.recorder',
+            'progressNotes.doctor', 'progressNotes.recorder', 'handovers.recorder']);
+
+        // Vitals trend chart (Phase 3B): temperature + pulse, local Chart.js.
+        $trend = $admission->vitals->filter(fn ($v) => $v->temperature_f !== null || $v->pulse !== null)->values();
+        $vitalsChart = json_encode([
+            'type' => 'line',
+            'data' => [
+                'labels' => $trend->map(fn ($v) => $v->recorded_at->format('d-m H:i'))->all(),
+                'datasets' => [
+                    ['label' => 'Temperature °F', 'data' => $trend->map(fn ($v) => $v->temperature_f !== null ? (float) $v->temperature_f : null)->all(), 'borderColor' => '#dc2626', 'backgroundColor' => 'rgba(220,38,38,0.10)', 'fill' => true, 'tension' => 0.35, 'yAxisID' => 'y', 'spanGaps' => true],
+                    ['label' => 'Pulse /min', 'data' => $trend->map(fn ($v) => $v->pulse)->all(), 'borderColor' => '#0d9488', 'backgroundColor' => 'rgba(13,148,136,0.10)', 'fill' => true, 'tension' => 0.35, 'yAxisID' => 'y1', 'spanGaps' => true],
+                ],
+            ],
+            'options' => [
+                'responsive' => true, 'maintainAspectRatio' => false,
+                'plugins' => ['legend' => ['position' => 'bottom']],
+                'scales' => [
+                    'y' => ['type' => 'linear', 'position' => 'left', 'title' => ['display' => true, 'text' => 'Temp °F']],
+                    'y1' => ['type' => 'linear', 'position' => 'right', 'title' => ['display' => true, 'text' => 'Pulse'], 'grid' => ['drawOnChartArea' => false]],
+                ],
+            ],
+        ]);
 
         return view('admissions.show', [
             'admission' => $admission,
             'canDischarge' => $this->canDischarge($admission),
+            'vitalsChart' => $vitalsChart,
+            'vitalsOverdue' => \App\Models\NursingVital::isOverdueFor($admission),
+            'ioTotals' => \App\Models\IntakeOutputRecord::dailyTotals($admission->id),
         ]);
     }
 
