@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             DepartmentSeeder::class,
             SuperAdminSeeder::class,
             DemoSeeder::class,
+            ProfessionalDemoSeeder::class,
         ]);
     }
 }

@@ -63,6 +63,24 @@ Notes:
 - Demo users (local only, `SEED_DEMO_USERS=true`): one account per role, e.g. `doctor@hospital.local` / `password`. **Never enable demo users in production** — the seeder also refuses to run in the production environment.
 - Production seeding (`php artisan migrate --seed` with `SEED_DEMO_USERS=false`) creates only roles/permissions, settings, departments and the Super Admin from `.env`.
 
+### Professional demo data (A-to-Z)
+
+With `SEED_DEMO_USERS=true`, seeding also loads a full professional demo dataset (`ProfessionalDemoSeeder`): 15 doctors, ~60 patients, 30 days of appointments/OPD journeys, IPD admissions with nursing care, emergency queue, pharmacy stock + dispensing (including an allergy-override example), lab and radiology in every workflow state, OT surgeries, reconciled billing with baqaya aging, HR/payroll, inventory, ambulance trips, insurance claims, patient-portal data, notifications and login history. Every screen looks like a running hospital.
+
+```bash
+# Existing local database (adds demo data; safe to re-run — it never duplicates):
+php artisan db:seed
+
+# Clean demo database from scratch (WARNING: migrate:fresh deletes ALL local data):
+php artisan migrate:fresh --seed
+```
+
+Demo logins (password `password` for all): `doctor@hospital.local`, `receptionist@hospital.local`, `nurse@hospital.local`, `pharmacist@hospital.local`, `laboratory-technician@hospital.local`, `pathologist@hospital.local`, `radiologist@hospital.local`, `cashier@hospital.local`, `accountant@hospital.local`, `hr-manager@hospital.local`, `ward-manager@hospital.local`, `operation-theatre-manager@hospital.local`, `ambulance-staff@hospital.local`, `hospital-administrator@hospital.local`.
+
+Patient Portal demo: MR number `MR-000001`, phone `0301-2345678` — request the OTP, then read the code from **Notification Center** (visible in local/testing only). A second demo patient (`MR-000002`) shows an unverified report as "Not Yet Visible".
+
+To remove demo data: set `SEED_DEMO_USERS=false` and run `php artisan migrate:fresh --seed` (production seed = only the Super Admin).
+
 ## Server Setup (summary)
 
 The deploy zip (`Hospital-Deploy-19Dec.zip`, delivered separately) already contains `vendor/` and built frontend assets, so the server does not need Composer or Node.
