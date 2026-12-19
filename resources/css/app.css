@@ -85,19 +85,30 @@ canvas { max-width: 100% !important; }
     }
 
     .card {
-        @apply rounded-3xl border border-slate-100 bg-white shadow-card dark:border-navy-800 dark:bg-navy-900;
+        @apply rounded-3xl border border-navy-200/90 bg-white shadow-card dark:border-navy-700 dark:bg-navy-900;
+    }
+
+    /* Home cards — clearly defined edges on white (user feedback 19 Dec):
+       visible navy-tinted border + soft shadow; hover lifts with a teal top accent. */
+    .home-card {
+        @apply rounded-3xl border border-navy-200 bg-white shadow-card transition duration-300;
+    }
+    .home-card:hover {
+        border-color: rgba(13, 148, 136, 0.55);
+        box-shadow: inset 0 3px 0 0 #0D9488, 0 18px 40px -18px rgba(15, 42, 74, 0.28);
+        transform: translateY(-2px);
     }
     .badge {
         @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
     }
 
     /* Editorial tables: thin rules, navy header band */
-    .table-wrap { @apply overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card dark:border-navy-800 dark:bg-navy-900; }
+    .table-wrap { @apply overflow-hidden rounded-3xl border border-navy-200/90 bg-white shadow-card dark:border-navy-700 dark:bg-navy-900; }
     .table-scroll { @apply overflow-x-auto; }
     .hms-table { @apply min-w-full text-sm; }
     .hms-table thead { @apply border-b-2 border-tealmed-600/70 bg-navy-50/70 dark:bg-navy-950/70; }
     .hms-table th { @apply px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-navy-900 dark:text-slate-200; }
-    .hms-table td { @apply border-b border-slate-100 px-4 py-3 align-middle text-slate-700 dark:border-navy-800 dark:text-slate-300; }
+    .hms-table td { @apply border-b border-slate-200 px-4 py-3 align-middle text-slate-700 dark:border-navy-800 dark:text-slate-300; }
     .hms-table tbody tr { @apply transition hover:bg-navy-50/60 dark:hover:bg-navy-800/50; }
     .hms-table tbody tr:last-child td { @apply border-b-0; }
 

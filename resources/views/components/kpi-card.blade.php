@@ -7,7 +7,7 @@
         'red' => 'bg-red-50 text-red-600 ring-red-100 dark:bg-red-950/50 dark:ring-red-900',
     ];
 @endphp
-<div class="card p-5">
+<div class="card p-5 transition duration-300 hover:-translate-y-0.5 hover:border-tealmed-600/50 hover:shadow-lift">
     <div class="flex items-start justify-between gap-3">
         <span class="flex h-11 w-11 items-center justify-center rounded-full ring-1 {{ $tones[$kpi['tone']] ?? $tones['blue'] }}">
             <x-icon :name="$kpi['icon']" class="h-5 w-5" />

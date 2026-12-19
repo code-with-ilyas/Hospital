@@ -22,7 +22,7 @@
                         <span :class="open ? 'rotate-180 inline-block transition' : 'inline-block transition'"><x-icon name="chevron-down" class="h-5 w-5" /></span>
                     </button>
                 </div>
-                <div x-show="open" x-cloak class="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-4 dark:border-navy-800">
+                <div x-show="open" x-cloak class="mt-4 flex flex-wrap gap-1.5 border-t border-slate-200 pt-4 dark:border-navy-800">
                     @foreach($role->permissions->sortBy('name') as $permission)
                         <span class="badge bg-slate-100 font-mono text-[11px] text-slate-600 dark:bg-navy-800 dark:text-slate-300">{{ $permission->name }}</span>
                     @endforeach

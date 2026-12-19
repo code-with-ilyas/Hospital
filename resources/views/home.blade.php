@@ -15,7 +15,7 @@
                     <a href="#appointment" class="btn-primary !px-6 !py-3 text-[15px]">Book an Appointment <x-icon name="arrow-right" class="h-4 w-4" /></a>
                     <a href="#departments" class="btn-ghost !px-6 !py-3 text-[15px]">Explore Departments</a>
                 </div>
-                <div class="mt-11 grid grid-cols-2 gap-5 border-t border-slate-100 pt-7 sm:grid-cols-4">
+                <div class="mt-11 grid grid-cols-2 gap-5 border-t border-navy-200/80 pt-7 sm:grid-cols-4">
                     <div><p class="font-display text-3xl font-semibold text-navy-900">{{ $stats['departments'] }}</p><p class="mt-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">Departments</p></div>
                     <div><p class="font-display text-3xl font-semibold text-navy-900">24/7</p><p class="mt-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">Emergency</p></div>
                     <div><p class="font-display text-3xl font-semibold text-navy-900">{{ $stats['doctors'] }}+</p><p class="mt-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">Specialist Doctors</p></div>
@@ -38,10 +38,10 @@
                         <p class="mt-0.5 text-xs text-slate-200">Strict access control · Full audit trails</p>
                     </div>
                 </div>
-                <div class="relative z-10 mx-4 -mt-10 rounded-[18px] border border-slate-100 bg-white p-5 shadow-lift sm:absolute sm:bottom-0 sm:left-6 sm:mx-0 sm:mt-0 sm:w-80">
+                <div class="relative z-10 mx-4 -mt-10 rounded-[18px] border border-navy-200 bg-white p-5 shadow-lift sm:absolute sm:bottom-0 sm:left-6 sm:mx-0 sm:mt-0 sm:w-80">
                     <p class="flex items-center gap-2 text-sm font-bold text-navy-900"><x-icon name="heart-pulse" class="h-5 w-5 text-tealmed-600" /> Complete Care Under One Roof</p>
                     <p class="mt-1 text-xs text-slate-500">OPD · Emergency · Pharmacy · Laboratory · Radiology · Surgery</p>
-                    <div class="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
+                    <div class="mt-3.5 flex items-center justify-between border-t border-slate-200 pt-3 text-sm">
                         <span class="text-slate-500">OPD Timings</span>
                         <span class="font-semibold text-navy-900">{{ \App\Models\Setting::get('opd_timings') }}</span>
                     </div>
@@ -51,7 +51,7 @@
     </section>
 
     {{-- Departments — numbered editorial list --}}
-    <section id="departments" class="border-y border-slate-100 bg-[#FBFCFE] py-20">
+    <section id="departments" class="border-y border-navy-200/70 bg-[#FBFCFE] py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
             <div class="flex flex-wrap items-end justify-between gap-6">
                 <div>
@@ -64,8 +64,8 @@
 
             <div class="mt-10 grid gap-x-10 md:grid-cols-2 xl:grid-cols-3">
                 @foreach($departments as $department)
-                    <a href="#appointment" class="group flex items-start gap-5 border-b border-slate-100 px-2 py-5 transition hover:bg-white">
-                        <span class="font-display text-lg font-semibold text-slate-300">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                    <a href="#appointment" class="group flex items-start gap-5 border-b border-navy-200/80 px-2 py-5 transition hover:bg-white hover:shadow-card">
+                        <span class="font-display text-lg font-semibold text-slate-400">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         <span class="min-w-0">
                             <span class="flex items-center gap-2.5">
                                 <x-icon :name="$department->icon" class="h-5 w-5 text-tealmed-600" />
@@ -99,7 +99,7 @@
                     ['scan', 'Radiology', 'Modern imaging — X-Ray, ultrasound, CT and MRI with expert reporting.'],
                     ['scissors', 'Operation Theatre', 'Equipped theatres with experienced surgical and anaesthesia teams.'],
                 ] as [$icon, $title, $text])
-                    <div class="rounded-3xl border border-slate-100 bg-white p-7 transition hover:shadow-lift">
+                    <div class="home-card p-7">
                         <span class="flex h-12 w-12 items-center justify-center rounded-full bg-navy-900 text-white">
                             <x-icon :name="$icon" class="h-5 w-5" />
                         </span>
@@ -124,7 +124,7 @@
             @if($doctors->isNotEmpty())
                 <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach($doctors as $doctor)
-                        <div class="rounded-3xl bg-white p-6 text-navy-900 transition hover:-translate-y-1 hover:shadow-lift">
+                        <div class="home-card p-6 text-navy-900">
                             @if($doctor->photoUrl())
                                 <img src="{{ $doctor->photoUrl() }}" alt="{{ $doctor->name }}" class="h-16 w-16 rounded-full object-cover ring-[5px] ring-tealmed-600/15">
                             @else
@@ -139,7 +139,7 @@
                                 @endif
                                 <span class="badge {{ $doctor->is_available ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $doctor->is_available ? 'Available' : 'On Leave' }}</span>
                             </div>
-                            <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                            <div class="mt-5 flex items-center justify-between border-t border-slate-200 pt-4">
                                 <span class="font-display text-lg font-semibold">Rs {{ number_format($doctor->consultation_fee) }}</span>
                                 <span class="text-xs text-slate-400">Consultation</span>
                             </div>
@@ -148,7 +148,7 @@
                     @endforeach
                 </div>
             @else
-                <div class="mt-12 rounded-3xl border border-white/15 bg-white/5 p-10 text-center">
+                <div class="mt-12 rounded-3xl border border-white/30 bg-white/5 p-10 text-center">
                     <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-tealmed-300"><x-icon name="stethoscope" class="h-7 w-7" /></span>
                     <h3 class="mt-4 font-display text-2xl font-semibold text-white">Doctor profiles coming soon</h3>
                     <p class="mx-auto mt-2 max-w-md text-sm text-slate-300">Our specialist directory is being updated. Please call {{ \App\Models\Setting::get('phone') }} for doctor information.</p>
@@ -180,7 +180,7 @@
                 </div>
             </div>
 
-            <div class="rounded-[28px] border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-8">
+            <div class="rounded-[28px] border border-navy-200 bg-gradient-to-br from-slate-50 to-white p-8 shadow-card">
                 <p class="eyebrow">Patient Journey</p>
                 @foreach([
                     ['01', 'Book Appointment', 'Choose doctor & time — online or by phone.'],

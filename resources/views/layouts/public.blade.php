@@ -24,7 +24,7 @@
 </div>
 
 {{-- Header --}}
-<header class="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur" x-data="{ open: false }">
+<header class="sticky top-0 z-40 border-b border-navy-200/80 bg-white/95 backdrop-blur" x-data="{ open: false }">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-[18px] sm:px-6">
         <a href="{{ route('home') }}" class="flex items-center gap-3">
             @if(\App\Models\Setting::logoUrl())
@@ -58,7 +58,7 @@
             </button>
         </div>
     </div>
-    <div x-show="open" x-cloak class="border-t border-slate-100 px-4 py-3 lg:hidden">
+    <div x-show="open" x-cloak class="border-t border-navy-200/80 px-4 py-3 lg:hidden">
         @foreach(['Home' => '#home', 'Departments' => '#departments', 'Doctors' => '#doctors', 'Services' => '#services', 'About' => '#about', 'Contact' => '#contact'] as $label => $href)
             <a href="{{ $href }}" @click="open = false" class="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-navy-50">{{ $label }}</a>
         @endforeach
@@ -70,7 +70,7 @@
 </main>
 
 {{-- Footer (white, editorial) --}}
-<footer id="contact" class="border-t border-slate-100 bg-white">
+<footer id="contact" class="border-t border-navy-200/80 bg-white">
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div>
             <p class="font-display text-2xl font-semibold text-navy-900">{{ $hospital }}</p>
@@ -106,7 +106,7 @@
             <a href="#appointment" class="btn-primary mt-5 !px-5 !py-2.5">Book Appointment</a>
         </div>
     </div>
-    <div class="border-t border-slate-100 py-5 text-center text-xs text-slate-400">
+    <div class="border-t border-navy-200/80 py-5 text-center text-xs text-slate-400">
         © {{ now()->year }} {{ $hospital }}. All rights reserved.
     </div>
 </footer>

@@ -16,9 +16,9 @@
 <div x-data="{ sidebarOpen: false, sidebarCollapsed: false }" class="flex min-h-screen">
 
     {{-- Sidebar --}}
-    <aside class="fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-100 bg-white text-slate-700 shadow-xl transition-all duration-300 dark:border-navy-800 dark:bg-navy-950 lg:static lg:shadow-none lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-navy-200/80 bg-white text-slate-700 shadow-xl transition-all duration-300 dark:border-navy-800 dark:bg-navy-950 lg:static lg:shadow-none lg:translate-x-0"
            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
-        <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-5 dark:border-navy-800">
+        <div class="flex items-center gap-3 border-b border-navy-200/80 px-5 py-5 dark:border-navy-800">
             @if(\App\Models\Setting::logoUrl())
                 <img src="{{ \App\Models\Setting::logoUrl() }}" alt="Logo" class="h-11 w-11 rounded-xl object-cover">
             @else
@@ -59,7 +59,7 @@
             @endforeach
         </nav>
 
-        <div class="border-t border-slate-100 px-5 py-4 dark:border-navy-800">
+        <div class="border-t border-navy-200/80 px-5 py-4 dark:border-navy-800">
             <div class="flex items-center gap-3">
                 @if(auth()->user()->photoUrl())
                     <img src="{{ auth()->user()->photoUrl() }}" class="h-10 w-10 rounded-full object-cover" alt="">
@@ -80,7 +80,7 @@
     {{-- Main column --}}
     <div class="flex min-w-0 flex-1 flex-col">
         {{-- Topbar --}}
-        <header class="sticky top-0 z-20 border-b border-slate-100 bg-white/95 backdrop-blur dark:border-navy-800 dark:bg-navy-950/90">
+        <header class="sticky top-0 z-20 border-b border-navy-200/80 bg-white/95 backdrop-blur dark:border-navy-800 dark:bg-navy-950/90">
             <div class="flex items-center gap-3 px-4 py-3 sm:px-6">
                 <button @click="sidebarOpen = true" class="rounded-full p-2 text-navy-900 hover:bg-navy-50 dark:text-slate-200 dark:hover:bg-navy-800 lg:hidden">
                     <x-icon name="menu" class="h-6 w-6" />
@@ -94,7 +94,7 @@
                     <input x-model="q" @input.debounce.250ms="fetchResults()" @focus="open = results.length > 0"
                            type="text" placeholder="Search doctors, departments, staff…"
                            class="hms-input pl-10 pr-4">
-                    <div x-show="open" x-cloak class="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lift dark:border-navy-800 dark:bg-navy-900">
+                    <div x-show="open" x-cloak class="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-navy-200/80 bg-white shadow-lift dark:border-navy-800 dark:bg-navy-900">
                         <template x-if="loading"><p class="px-4 py-3 text-sm text-slate-500">Searching…</p></template>
                         <template x-if="!loading && results.length === 0"><p class="px-4 py-3 text-sm text-slate-500">No results found.</p></template>
                         <template x-for="r in results" :key="r.url + r.title">
@@ -128,8 +128,8 @@
                                 <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{{ $unread > 9 ? '9+' : $unread }}</span>
                             @endif
                         </button>
-                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lift dark:border-navy-800 dark:bg-navy-900">
-                            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-navy-800">
+                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-navy-200/80 bg-white shadow-lift dark:border-navy-800 dark:bg-navy-900">
+                            <div class="flex items-center justify-between border-b border-navy-200/80 px-4 py-3 dark:border-navy-800">
                                 <p class="font-display text-base font-semibold text-navy-900 dark:text-white">Notifications</p>
                                 <a href="{{ route('notifications.index') }}" class="text-xs font-semibold text-tealmed-600 hover:underline">View all</a>
                             </div>
@@ -159,7 +159,7 @@
                             </span>
                             <x-icon name="chevron-down" class="h-4 w-4 text-slate-400" />
                         </button>
-                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-100 bg-white py-1 shadow-lift dark:border-navy-800 dark:bg-navy-900">
+                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-navy-200/80 bg-white py-1 shadow-lift dark:border-navy-800 dark:bg-navy-900">
                             <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm hover:bg-navy-50 dark:hover:bg-navy-800">My Profile</a>
                             @can('settings.view')
                                 <a href="{{ route('settings.index') }}" class="block px-4 py-2.5 text-sm hover:bg-navy-50 dark:hover:bg-navy-800">Settings</a>
@@ -198,7 +198,7 @@
             {{ $slot }}
         </main>
 
-        <footer class="border-t border-slate-100 px-6 py-4 text-center text-xs text-slate-400 dark:border-navy-800">
+        <footer class="border-t border-navy-200/80 px-6 py-4 text-center text-xs text-slate-400 dark:border-navy-800">
             {{ \App\Models\Setting::get('hospital_name') }} — Hospital Management System · Phase 1 Foundation
         </footer>
     </div>
