@@ -7,57 +7,60 @@
     <meta name="description" content="{{ \App\Models\Setting::get('about_text') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F8FAFC] font-sans text-slate-800 antialiased">
+<body class="bg-white font-sans text-slate-700 antialiased" data-design="white-premium-navy">
 @php $hospital = \App\Models\Setting::get('hospital_name'); @endphp
 
-{{-- Emergency strip --}}
-<div class="bg-red-600 text-white">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2 text-center text-sm font-semibold sm:justify-between sm:px-6">
-        <span class="inline-flex items-center gap-2"><x-icon name="siren" class="h-4 w-4" /> 24/7 Emergency & Trauma Care</span>
-        <a href="tel:{{ \App\Models\Setting::get('emergency_phone') }}" class="inline-flex items-center gap-2 hover:underline">
-            <x-icon name="phone" class="h-4 w-4" /> Emergency: {{ \App\Models\Setting::get('emergency_phone') }}
-        </a>
+{{-- Emergency strip (navy) --}}
+<div class="bg-navy-900 text-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2.5 text-center text-[13px] sm:justify-between sm:px-6">
+        <span class="inline-flex items-center gap-2.5">
+            <span class="h-2 w-2 rounded-full bg-tealmed-300"></span>
+            <strong>24/7 Emergency</strong>
+            <span class="text-slate-300">• Call</span>
+            <a href="tel:{{ \App\Models\Setting::get('emergency_phone') }}" class="font-bold hover:underline">{{ \App\Models\Setting::get('emergency_phone') }}</a>
+        </span>
+        <span class="text-slate-300">OPD {{ \App\Models\Setting::get('opd_timings') }} &nbsp;•&nbsp; Emergency 24/7</span>
     </div>
 </div>
 
 {{-- Header --}}
-<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur" x-data="{ open: false }">
-    <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
+<header class="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur" x-data="{ open: false }">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-[18px] sm:px-6">
         <a href="{{ route('home') }}" class="flex items-center gap-3">
             @if(\App\Models\Setting::logoUrl())
-                <img src="{{ \App\Models\Setting::logoUrl() }}" alt="{{ $hospital }}" class="h-12 w-12 rounded-2xl object-cover">
+                <img src="{{ \App\Models\Setting::logoUrl() }}" alt="{{ $hospital }}" class="h-11 w-11 rounded-full object-cover ring-1 ring-slate-200">
             @else
-                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-medical-600 to-tealmed-600 text-white shadow-soft">
-                    <x-icon name="cross" class="h-7 w-7" />
+                <span class="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 text-white">
+                    <x-icon name="cross" class="h-6 w-6" />
                 </span>
             @endif
             <span>
-                <span class="block text-lg font-extrabold leading-tight text-slate-900">{{ $hospital }}</span>
-                <span class="block text-xs font-medium text-tealmed-600">{{ \App\Models\Setting::get('tagline') }}</span>
+                <span class="block font-display text-[22px] font-semibold leading-none text-navy-900">{{ $hospital }}</span>
+                <span class="mt-1 block text-[11px] font-medium uppercase tracking-eyebrow text-slate-500">{{ \App\Models\Setting::get('tagline') }}</span>
             </span>
         </a>
 
-        <nav class="ml-auto hidden items-center gap-1 lg:flex">
+        <nav class="ml-auto hidden items-center gap-7 lg:flex">
             @foreach(['Home' => '#home', 'Departments' => '#departments', 'Doctors' => '#doctors', 'Services' => '#services', 'About' => '#about', 'Contact' => '#contact'] as $label => $href)
-                <a href="{{ $href }}" class="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-medical-50 hover:text-medical-700">{{ $label }}</a>
+                <a href="{{ $href }}" class="pb-1 text-sm font-medium text-slate-700 transition hover:text-navy-900 {{ $label === 'Home' ? 'border-b-2 border-tealmed-600 text-navy-900' : '' }}">{{ $label }}</a>
             @endforeach
         </nav>
 
-        <div class="ml-auto flex items-center gap-2 lg:ml-4">
+        <div class="ml-auto flex items-center gap-2.5 lg:ml-6">
             @auth
                 <a href="{{ route('dashboard') }}" class="btn-primary">Go to Dashboard</a>
             @else
-                <a href="{{ route('login') }}" class="btn-ghost">Staff Login</a>
-                <a href="#appointment" class="btn-teal hidden sm:inline-flex"><x-icon name="calendar-check" class="h-4 w-4" /> Book Appointment</a>
+                <a href="{{ route('login') }}" class="btn-ghost !px-[18px] !py-2.5">Login</a>
+                <a href="#appointment" class="btn-primary hidden !px-5 !py-2.5 sm:inline-flex">Book Appointment</a>
             @endauth
-            <button @click="open = !open" class="rounded-xl p-2 text-slate-700 hover:bg-slate-100 lg:hidden">
+            <button @click="open = !open" class="rounded-full p-2 text-navy-900 hover:bg-navy-50 lg:hidden" aria-label="Menu">
                 <x-icon name="menu" class="h-6 w-6" />
             </button>
         </div>
     </div>
     <div x-show="open" x-cloak class="border-t border-slate-100 px-4 py-3 lg:hidden">
         @foreach(['Home' => '#home', 'Departments' => '#departments', 'Doctors' => '#doctors', 'Services' => '#services', 'About' => '#about', 'Contact' => '#contact'] as $label => $href)
-            <a href="{{ $href }}" @click="open = false" class="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-medical-50">{{ $label }}</a>
+            <a href="{{ $href }}" @click="open = false" class="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-navy-50">{{ $label }}</a>
         @endforeach
     </div>
 </header>
@@ -66,42 +69,44 @@
     {{ $slot }}
 </main>
 
-{{-- Footer --}}
-<footer id="contact" class="bg-slate-900 text-slate-300">
+{{-- Footer (white, editorial) --}}
+<footer id="contact" class="border-t border-slate-100 bg-white">
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div>
-            <div class="flex items-center gap-3">
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-medical-600 to-tealmed-600 text-white"><x-icon name="cross" class="h-6 w-6" /></span>
-                <p class="text-lg font-bold text-white">{{ $hospital }}</p>
-            </div>
-            <p class="mt-4 text-sm leading-relaxed text-slate-400">{{ \App\Models\Setting::get('about_text') }}</p>
+            <p class="font-display text-2xl font-semibold text-navy-900">{{ $hospital }}</p>
+            <div class="teal-rule"></div>
+            <p class="mt-4 text-sm leading-relaxed text-slate-500">{{ \App\Models\Setting::get('about_text') }}</p>
         </div>
         <div>
-            <p class="text-sm font-bold uppercase tracking-wider text-white">Quick Links</p>
-            <ul class="mt-4 space-y-2 text-sm">
-                <li><a href="#departments" class="hover:text-tealmed-400">Departments</a></li>
-                <li><a href="#doctors" class="hover:text-tealmed-400">Our Doctors</a></li>
-                <li><a href="#services" class="hover:text-tealmed-400">Services</a></li>
-                <li><a href="{{ route('login') }}" class="hover:text-tealmed-400">Staff Login</a></li>
+            <p class="eyebrow">Quick Links</p>
+            <ul class="mt-4 space-y-2 text-sm text-slate-600">
+                <li><a href="#departments" class="hover:text-navy-900">Departments</a></li>
+                <li><a href="#doctors" class="hover:text-navy-900">Our Doctors</a></li>
+                <li><a href="#services" class="hover:text-navy-900">Services</a></li>
+                <li><a href="{{ route('login') }}" class="hover:text-navy-900">Staff Login</a></li>
             </ul>
         </div>
         <div>
-            <p class="text-sm font-bold uppercase tracking-wider text-white">Contact</p>
-            <ul class="mt-4 space-y-3 text-sm">
-                <li class="flex gap-2"><x-icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-400" /> {{ \App\Models\Setting::get('address') }}</li>
-                <li class="flex gap-2"><x-icon name="phone" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-400" /> {{ \App\Models\Setting::get('phone') }}</li>
-                <li class="flex gap-2"><x-icon name="mail" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-400" /> {{ \App\Models\Setting::get('email') }}</li>
+            <p class="eyebrow">Timings</p>
+            <ul class="mt-4 space-y-2 text-sm text-slate-600">
+                <li>OPD: {{ \App\Models\Setting::get('opd_timings') }}</li>
+                <li>Emergency: 24/7</li>
+                <li>Pharmacy: 24/7</li>
+                <li>Laboratory: 24/7</li>
             </ul>
         </div>
         <div>
-            <p class="text-sm font-bold uppercase tracking-wider text-white">Timings</p>
-            <ul class="mt-4 space-y-3 text-sm">
-                <li class="flex gap-2"><x-icon name="clock" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-400" /> OPD: {{ \App\Models\Setting::get('opd_timings') }}</li>
-                <li class="flex gap-2"><x-icon name="siren" class="mt-0.5 h-4 w-4 shrink-0 text-red-400" /> Emergency: Open 24/7</li>
+            <p class="eyebrow">Contact</p>
+            <ul class="mt-4 space-y-2.5 text-sm text-slate-600">
+                <li>Emergency: <a href="tel:{{ \App\Models\Setting::get('emergency_phone') }}" class="font-bold text-navy-900">{{ \App\Models\Setting::get('emergency_phone') }}</a></li>
+                <li class="flex gap-2"><x-icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-600" /> {{ \App\Models\Setting::get('address') }}</li>
+                <li class="flex gap-2"><x-icon name="phone" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-600" /> {{ \App\Models\Setting::get('phone') }}</li>
+                <li class="flex gap-2"><x-icon name="mail" class="mt-0.5 h-4 w-4 shrink-0 text-tealmed-600" /> {{ \App\Models\Setting::get('email') }}</li>
             </ul>
+            <a href="#appointment" class="btn-primary mt-5 !px-5 !py-2.5">Book Appointment</a>
         </div>
     </div>
-    <div class="border-t border-white/10 py-5 text-center text-xs text-slate-500">
+    <div class="border-t border-slate-100 py-5 text-center text-xs text-slate-400">
         © {{ now()->year }} {{ $hospital }}. All rights reserved.
     </div>
 </footer>

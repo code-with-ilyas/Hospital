@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
         <nav class="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <a href="{{ route('dashboard') }}" class="hover:text-medical-600">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="text-medical-600">Users</span>
+            <a href="{{ route('dashboard') }}" class="hover:text-navy-900 dark:hover:text-white">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="font-semibold text-tealmed-600">Users</span>
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Users & Staff Accounts</h1>
+                <h1 class="font-display text-3xl font-semibold text-navy-900 dark:text-white">Users & Staff Accounts</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Public registration is closed — create accounts here and assign roles.</p>
             </div>
             @can('users.create')
@@ -59,7 +59,7 @@
                                     <span class="inline-flex gap-1">
                                         @can('users.update')
                                             <button @click="modal = true; editing = {{ $user->id }}; form = @js(['name' => $user->name, 'email' => $user->email, 'phone' => $user->phone, 'role' => $user->primaryRole(), 'is_active' => $user->is_active])"
-                                                    class="rounded-lg p-2 text-medical-600 hover:bg-medical-50 dark:hover:bg-slate-800"><x-icon name="pencil" class="h-4 w-4" /></button>
+                                                    class="rounded-lg p-2 text-medical-600 hover:bg-medical-50 dark:hover:bg-navy-800"><x-icon name="pencil" class="h-4 w-4" /></button>
                                         @endcan
                                         @can('users.delete')
                                             @if($user->id !== auth()->id())
@@ -78,7 +78,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="border-t border-slate-100 px-4 py-3 dark:border-slate-800">{{ $users->links() }}</div>
+            <div class="border-t border-slate-100 px-4 py-3 dark:border-navy-800">{{ $users->links() }}</div>
         </div>
 
         {{-- Login history --}}
@@ -109,7 +109,7 @@
             <div class="card relative max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white" x-text="editing ? 'Edit User' : 'Create User'"></h2>
-                    <button @click="modal = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><x-icon name="x" class="h-5 w-5" /></button>
+                    <button @click="modal = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-navy-800"><x-icon name="x" class="h-5 w-5" /></button>
                 </div>
                 <form method="POST" :action="editing ? `/users/${editing}` : '{{ route('users.store') }}'" class="mt-5 space-y-4">
                     @csrf

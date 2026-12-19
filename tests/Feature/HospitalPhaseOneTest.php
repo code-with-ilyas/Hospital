@@ -236,3 +236,29 @@ test('notifications can be marked read', function () {
     $this->actingAs($admin)->post("/notifications/{$notification->id}/read")->assertRedirect();
     expect($notification->fresh()->read_at)->not->toBeNull();
 });
+
+it('renders Design C (White Premium Navy) on home, login and dashboard', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('data-design="white-premium-navy"', false)
+        ->assertSee('Care that feels')
+        ->assertSee('font-display', false);
+
+    $this->get('/login')->assertOk()
+        ->assertSee('data-design="white-premium-navy"', false)
+        ->assertSee('Sign in to continue')
+        ->assertSee('Staff &amp; Patient Portal', false);
+
+    $admin = User::factory()->create();
+    $admin->assignRole('Super Admin');
+
+    $this->actingAs($admin)->get('/dashboard')->assertOk()
+        ->assertSee('data-design="white-premium-navy"', false)
+        ->assertSee('side-link-active', false)
+        ->assertSee('kpi-value', false);
+});
+
+it('renders Design C error pages', function () {
+    $this->get('/this-page-does-not-exist')->assertNotFound()
+        ->assertSee('Page not found')
+        ->assertSee('white-premium-navy', false);
+});

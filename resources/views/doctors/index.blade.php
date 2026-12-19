@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
         <nav class="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <a href="{{ route('dashboard') }}" class="hover:text-medical-600">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="text-medical-600">Doctors</span>
+            <a href="{{ route('dashboard') }}" class="hover:text-navy-900 dark:hover:text-white">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="font-semibold text-tealmed-600">Doctors</span>
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Doctors</h1>
+                <h1 class="font-display text-3xl font-semibold text-navy-900 dark:text-white">Doctors</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Doctor registry — featured doctors appear on the home page. Schedules, leaves and attendance arrive in Phase 2.</p>
             </div>
             @can('doctors.create')
@@ -52,12 +52,12 @@
                         @if($doctor->is_featured)<span class="badge bg-tealmed-50 text-tealmed-700">Featured</span>@endif
                         @unless($doctor->is_active)<span class="badge bg-slate-100 text-slate-500">Inactive</span>@endunless
                     </div>
-                    <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm dark:border-slate-800">
+                    <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm dark:border-navy-800">
                         <span class="text-slate-600 dark:text-slate-300">Fee: <strong>Rs {{ number_format($doctor->consultation_fee) }}</strong> · {{ $doctor->experience_years }} yrs</span>
                         <span class="inline-flex gap-1">
                             @can('doctors.update')
                                 <button @click="modal = true; editing = {{ $doctor->id }}; form = @js($doctor->only(['name','specialization','department_id','qualifications','consultation_fee','experience_years','bio','is_featured','is_available','is_active']))"
-                                        class="rounded-lg p-2 text-medical-600 hover:bg-medical-50 dark:hover:bg-slate-800"><x-icon name="pencil" class="h-4 w-4" /></button>
+                                        class="rounded-lg p-2 text-medical-600 hover:bg-medical-50 dark:hover:bg-navy-800"><x-icon name="pencil" class="h-4 w-4" /></button>
                             @endcan
                             @can('doctors.delete')
                                 <form method="POST" action="{{ route('doctors.destroy', $doctor) }}" onsubmit="return confirm('Remove this doctor?')">
@@ -70,7 +70,7 @@
                 </div>
             @empty
                 <div class="card p-10 text-center sm:col-span-2 xl:col-span-3">
-                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-slate-800"><x-icon name="stethoscope" class="h-7 w-7" /></span>
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="stethoscope" class="h-7 w-7" /></span>
                     <p class="mt-4 font-bold text-slate-900 dark:text-white">No doctors found</p>
                     <p class="mt-1 text-sm text-slate-500">Add your first doctor to show them on the home page.</p>
                 </div>
@@ -84,7 +84,7 @@
             <div class="card relative max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white" x-text="editing ? 'Edit Doctor' : 'Add Doctor'"></h2>
-                    <button @click="modal = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><x-icon name="x" class="h-5 w-5" /></button>
+                    <button @click="modal = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-navy-800"><x-icon name="x" class="h-5 w-5" /></button>
                 </div>
                 <form method="POST" enctype="multipart/form-data" :action="editing ? `/doctors/${editing}` : '{{ route('doctors.store') }}'" class="mt-5 grid gap-4 sm:grid-cols-2">
                     @csrf

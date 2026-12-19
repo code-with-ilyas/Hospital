@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('title', 'Page Not Found')
+@section('code', 'Error 404')
+@section('heading', 'Page not found')
+@section('message', 'The page you are looking for does not exist or may have been moved. Please check the address or return to the home page.')

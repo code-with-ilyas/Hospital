@@ -1,38 +1,145 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+@import '@fontsource/playfair-display/500.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ============================================================
+   Design C — White Premium Navy
+   White space · deep navy #0F2A4A serif headlines · fine teal
+   accent lines · editorial boutique-hospital feel.
+   ============================================================ */
+
+:root {
+    --hms-navy: #0F2A4A;
+    --hms-navy-deep: #0A1E36;
+    --hms-teal: #0D9488;
+    --hms-ink: #334155;
+    --hms-mist: #F8FAFC;
+    --hms-line: #E8EEF4;
+}
 
 [x-cloak] { display: none !important; }
 
 canvas { max-width: 100% !important; }
 .grid > * { min-width: 0; }
 
+@layer base {
+    body {
+        @apply bg-white text-slate-700 antialiased;
+        overflow-x: clip;
+    }
+    .dark body, body.dark { background-color: #081A30; }
+
+    h1, h2, h3 {
+        @apply font-display font-semibold text-navy-900 dark:text-white;
+        letter-spacing: -0.01em;
+    }
+    h4, h5, h6 { @apply font-semibold text-navy-900 dark:text-slate-100; }
+
+    ::selection { background: rgba(13, 148, 136, 0.22); }
+
+    /* Refined scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: #C7D5E6; border-radius: 999px; border: 2px solid #fff; }
+    .dark ::-webkit-scrollbar-thumb { background: #274E73; border-color: #0A1E36; }
+}
+
 @layer components {
+    /* Editorial eyebrow label + teal rule (Design C signature) */
+    .eyebrow {
+        @apply text-[11px] font-bold uppercase tracking-eyebrow text-tealmed-600 dark:text-tealmed-300;
+    }
+    .teal-rule {
+        @apply mt-4 h-0.5 w-12 bg-tealmed-600;
+    }
+    .teal-rule-center {
+        @apply mx-auto mt-4 h-0.5 w-12 bg-tealmed-600;
+    }
+
     .hms-input {
-        @apply w-full rounded-xl border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm transition focus:border-medical-500 focus:ring-2 focus:ring-medical-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
+        @apply w-full rounded-xl border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-tealmed-600 focus:ring-2 focus:ring-tealmed-600/20 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-100 dark:placeholder:text-slate-500;
     }
     .hms-label {
-        @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+        @apply mb-1.5 block text-sm font-semibold text-navy-900 dark:text-slate-200;
     }
+
     .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-medical-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-medical-700 focus:outline-none focus:ring-2 focus:ring-medical-500/40 disabled:opacity-60;
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-tealmed-600/40 disabled:opacity-60 dark:bg-white dark:text-navy-900 dark:hover:bg-navy-100;
     }
     .btn-teal {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-tealmed-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-tealmed-700 focus:outline-none focus:ring-2 focus:ring-tealmed-500/40 disabled:opacity-60;
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-tealmed-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-tealmed-700 focus:outline-none focus:ring-2 focus:ring-tealmed-600/40 disabled:opacity-60;
     }
     .btn-ghost {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-navy-900 transition hover:border-navy-300 hover:bg-navy-50 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-100 dark:hover:bg-navy-800;
     }
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-60;
+    }
+
     .card {
-        @apply rounded-2xl bg-white shadow-card ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800;
+        @apply rounded-3xl border border-slate-100 bg-white shadow-card dark:border-navy-800 dark:bg-navy-900;
     }
     .badge {
         @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
     }
-    .table-wrap { @apply overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800; }
-    .hms-table { @apply min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800; }
-    .hms-table thead { @apply bg-slate-50 dark:bg-slate-800/60; }
-    .hms-table th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400; }
-    .hms-table td { @apply px-4 py-3 align-middle text-slate-700 dark:text-slate-300; }
-    .hms-table tbody tr { @apply transition hover:bg-medical-50/50 dark:hover:bg-slate-800/50; }
+
+    /* Editorial tables: thin rules, navy header band */
+    .table-wrap { @apply overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card dark:border-navy-800 dark:bg-navy-900; }
+    .table-scroll { @apply overflow-x-auto; }
+    .hms-table { @apply min-w-full text-sm; }
+    .hms-table thead { @apply border-b-2 border-tealmed-600/70 bg-navy-50/70 dark:bg-navy-950/70; }
+    .hms-table th { @apply px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-navy-900 dark:text-slate-200; }
+    .hms-table td { @apply border-b border-slate-100 px-4 py-3 align-middle text-slate-700 dark:border-navy-800 dark:text-slate-300; }
+    .hms-table tbody tr { @apply transition hover:bg-navy-50/60 dark:hover:bg-navy-800/50; }
+    .hms-table tbody tr:last-child td { @apply border-b-0; }
+
+    /* Sidebar nav (white, navy text, teal active indicator) */
+    .side-link {
+        @apply relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-navy-50 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-navy-800 dark:hover:text-white;
+    }
+    .side-link-active {
+        @apply bg-navy-50 font-semibold text-navy-900 dark:bg-navy-800 dark:text-white;
+    }
+    .side-link-active::before {
+        content: "";
+        @apply absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-tealmed-600;
+    }
+    .side-group-label {
+        @apply px-3 pb-2 text-[11px] font-bold uppercase tracking-eyebrow text-slate-400 dark:text-slate-500;
+    }
+
+    /* KPI numbers in serif navy */
+    .kpi-value {
+        @apply font-display text-[28px] font-semibold leading-none text-navy-900 dark:text-white;
+    }
+
+    /* Navy feature panel (hero / login / CTA) */
+    .navy-panel {
+        background: linear-gradient(145deg, #0F2A4A 0%, #14365E 52%, #0D9488 140%);
+    }
+    .navy-dots {
+        background-image: radial-gradient(rgba(255,255,255,.15) 1px, transparent 1px);
+        background-size: 26px 26px;
+    }
+}
+
+/* Pagination — Design C pills */
+nav[aria-label="Pagination Navigation"] span[aria-current="page"] > span,
+nav[role="navigation"] span[aria-current="page"] > span {
+    background-color: #0F2A4A !important;
+    border-color: #0F2A4A !important;
+    color: #fff !important;
+}
+.dark nav[aria-label="Pagination Navigation"] span[aria-current="page"] > span,
+.dark nav[role="navigation"] span[aria-current="page"] > span {
+    background-color: #fff !important;
+    color: #0F2A4A !important;
 }

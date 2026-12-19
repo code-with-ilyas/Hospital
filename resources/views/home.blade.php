@@ -1,207 +1,223 @@
 <x-public-layout>
-    {{-- Hero --}}
-    <section id="home" class="relative overflow-hidden bg-gradient-to-br from-medical-700 via-medical-600 to-tealmed-600 text-white">
-        <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-tealmed-400/20 blur-3xl"></div>
-        <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+    {{-- Hero — editorial, white space, serif headline --}}
+    <section id="home" class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div class="grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-20">
             <div>
-                <span class="badge bg-white/15 text-white ring-1 ring-white/30"><x-icon name="shield-check" class="h-4 w-4" /> Trusted Healthcare Since Day One</span>
-                <h1 class="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl">
-                    Your Health,<br>Our <span class="text-tealmed-200">Priority</span>
+                <p class="eyebrow">{{ \App\Models\Setting::get('hospital_name') }} — Care for Families</p>
+                <div class="teal-rule"></div>
+                <h1 class="mt-5 font-display text-5xl font-semibold leading-[1.02] text-navy-900 sm:text-6xl">
+                    Care that feels<br><em class="text-tealmed-600">personal.</em><br>Medicine that<br>feels certain.
                 </h1>
-                <p class="mt-5 max-w-xl text-lg leading-relaxed text-medical-100">
+                <p class="mt-6 max-w-xl text-[17px] leading-relaxed text-slate-600">
                     {{ \App\Models\Setting::get('about_text') }}
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="#appointment" class="btn-teal px-6 py-3 text-base shadow-soft"><x-icon name="calendar-check" class="h-5 w-5" /> Book an Appointment</a>
-                    <a href="#departments" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-6 py-3 text-base font-semibold ring-1 ring-white/40 backdrop-blur transition hover:bg-white/20">Explore Departments <x-icon name="arrow-right" class="h-5 w-5" /></a>
+                    <a href="#appointment" class="btn-primary !px-6 !py-3 text-[15px]">Book an Appointment <x-icon name="arrow-right" class="h-4 w-4" /></a>
+                    <a href="#departments" class="btn-ghost !px-6 !py-3 text-[15px]">Explore Departments</a>
                 </div>
-                <div class="mt-10 grid max-w-lg grid-cols-3 gap-4">
-                    <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur">
-                        <p class="text-2xl font-extrabold">{{ $stats['departments'] }}+</p>
-                        <p class="text-xs font-medium text-medical-100">Departments</p>
-                    </div>
-                    <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur">
-                        <p class="text-2xl font-extrabold">{{ $stats['doctors'] }}+</p>
-                        <p class="text-xs font-medium text-medical-100">Specialist Doctors</p>
-                    </div>
-                    <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur">
-                        <p class="text-2xl font-extrabold">24/7</p>
-                        <p class="text-xs font-medium text-medical-100">Emergency Care</p>
-                    </div>
+                <div class="mt-11 grid grid-cols-2 gap-5 border-t border-slate-100 pt-7 sm:grid-cols-4">
+                    <div><p class="font-display text-3xl font-semibold text-navy-900">{{ $stats['departments'] }}</p><p class="mt-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">Departments</p></div>
+                    <div><p class="font-display text-3xl font-semibold text-navy-900">24/7</p><p class="mt-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">Emergency</p></div>
+                    <div><p class="font-display text-3xl font-semibold text-navy-900">{{ $stats['doctors'] }}+</p><p class="mt-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">Specialist Doctors</p></div>
+                    <div><p class="font-display text-3xl font-semibold text-navy-900">100%</p><p class="mt-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">Patient-First Care</p></div>
                 </div>
             </div>
-            <div class="hidden lg:block">
-                <div class="relative rounded-3xl bg-white/10 p-6 ring-1 ring-white/25 backdrop-blur">
-                    <div class="flex items-center gap-4">
-                        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-medical-600"><x-icon name="heart-pulse" class="h-8 w-8" /></span>
-                        <div>
-                            <p class="text-lg font-bold">Complete Care Under One Roof</p>
-                            <p class="text-sm text-medical-100">OPD · Emergency · Pharmacy · Laboratory · Radiology · Surgery</p>
-                        </div>
+
+            <div class="relative pb-8">
+                <div class="navy-panel relative h-[420px] overflow-hidden rounded-[28px] lg:h-[520px]">
+                    <div class="navy-dots absolute inset-0"></div>
+                    <div class="absolute left-6 top-6 rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-white backdrop-blur">
+                        <p class="text-[11px] font-semibold uppercase tracking-eyebrow text-tealmed-200">Emergency</p>
+                        <p class="font-display text-xl">{{ \App\Models\Setting::get('emergency_phone') }} — Always Open</p>
                     </div>
-                    <div class="mt-6 grid grid-cols-2 gap-3 text-sm">
-                        @foreach([['calendar-check', 'Easy Appointments'], ['flask-conical', 'Modern Laboratory'], ['pill', '24/7 Pharmacy'], ['scan', 'Advanced Radiology'], ['bed-double', 'Comfortable Wards'], ['ambulance', 'Ambulance Service']] as [$icon, $label])
-                            <div class="flex items-center gap-2.5 rounded-xl bg-white/10 px-3.5 py-3 ring-1 ring-white/15">
-                                <x-icon :name="$icon" class="h-5 w-5 text-tealmed-200" /> {{ $label }}
-                            </div>
-                        @endforeach
+                    <div class="absolute inset-0 flex items-center justify-center text-white/90">
+                        <x-icon name="cross" class="h-36 w-36" />
                     </div>
-                    <div class="mt-6 rounded-2xl bg-red-500/90 px-4 py-3.5 text-sm font-semibold">
-                        <span class="inline-flex items-center gap-2"><x-icon name="siren" class="h-5 w-5" /> Emergency? Call {{ \App\Models\Setting::get('emergency_phone') }} — we respond round the clock.</span>
+                    <div class="absolute bottom-6 right-6 hidden rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-white backdrop-blur sm:block">
+                        <p class="flex items-center gap-2 text-sm font-semibold"><x-icon name="shield-check" class="h-4 w-4 text-tealmed-300" /> Safe &amp; Confidential</p>
+                        <p class="mt-0.5 text-xs text-slate-200">Strict access control · Full audit trails</p>
+                    </div>
+                </div>
+                <div class="relative z-10 mx-4 -mt-10 rounded-[18px] border border-slate-100 bg-white p-5 shadow-lift sm:absolute sm:bottom-0 sm:left-6 sm:mx-0 sm:mt-0 sm:w-80">
+                    <p class="flex items-center gap-2 text-sm font-bold text-navy-900"><x-icon name="heart-pulse" class="h-5 w-5 text-tealmed-600" /> Complete Care Under One Roof</p>
+                    <p class="mt-1 text-xs text-slate-500">OPD · Emergency · Pharmacy · Laboratory · Radiology · Surgery</p>
+                    <div class="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
+                        <span class="text-slate-500">OPD Timings</span>
+                        <span class="font-semibold text-navy-900">{{ \App\Models\Setting::get('opd_timings') }}</span>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- Departments --}}
-    <section id="departments" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
-        <div class="mx-auto max-w-2xl text-center">
-            <span class="badge bg-medical-50 text-medical-700 ring-1 ring-medical-100">Our Departments</span>
-            <h2 class="mt-4 text-3xl font-extrabold text-slate-900 sm:text-4xl">Specialist Care for Every Need</h2>
-            <p class="mt-3 text-slate-600">Experienced consultants and modern facilities across {{ $stats['departments'] }} departments.</p>
-        </div>
-        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            @foreach($departments as $department)
-                <div class="card group p-5 transition hover:-translate-y-1 hover:shadow-soft">
-                    <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-medical-50 to-tealmed-50 text-medical-600 ring-1 ring-medical-100 transition group-hover:from-medical-600 group-hover:to-tealmed-600 group-hover:text-white">
-                        <x-icon :name="$department->icon" class="h-6 w-6" />
-                    </span>
-                    <h3 class="mt-4 font-bold text-slate-900">{{ $department->name }}</h3>
-                    <p class="mt-1.5 line-clamp-3 text-sm leading-relaxed text-slate-600">{{ $department->description }}</p>
-                    <p class="mt-3 text-xs font-semibold text-tealmed-600">{{ $department->doctors_count }} doctor{{ $department->doctors_count === 1 ? '' : 's' }}</p>
+    {{-- Departments — numbered editorial list --}}
+    <section id="departments" class="border-y border-slate-100 bg-[#FBFCFE] py-20">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div>
+                    <p class="eyebrow">Our Departments</p>
+                    <h2 class="mt-3 font-display text-4xl font-semibold leading-tight text-navy-900 sm:text-[46px]">{{ $stats['departments'] }} specialties,<br>one standard of care.</h2>
                 </div>
-            @endforeach
+                <p class="max-w-md text-slate-600">From emergency to diagnostics, every department is staffed by experienced specialists and supported by modern facilities.</p>
+            </div>
+            <div class="teal-rule"></div>
+
+            <div class="mt-10 grid gap-x-10 md:grid-cols-2 xl:grid-cols-3">
+                @foreach($departments as $department)
+                    <a href="#appointment" class="group flex items-start gap-5 border-b border-slate-100 px-2 py-5 transition hover:bg-white">
+                        <span class="font-display text-lg font-semibold text-slate-300">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="min-w-0">
+                            <span class="flex items-center gap-2.5">
+                                <x-icon :name="$department->icon" class="h-5 w-5 text-tealmed-600" />
+                                <span class="font-display text-xl font-semibold text-navy-900">{{ $department->name }}</span>
+                            </span>
+                            <span class="mt-2 block h-0.5 w-8 bg-tealmed-600"></span>
+                            <span class="mt-2 line-clamp-2 block text-sm text-slate-500">{{ $department->description }}</span>
+                            <span class="mt-1.5 block text-xs font-semibold text-tealmed-600">{{ $department->doctors_count }} doctor{{ $department->doctors_count === 1 ? '' : 's' }}</span>
+                        </span>
+                        <x-icon name="arrow-right" class="ml-auto h-5 w-5 shrink-0 text-tealmed-600 transition group-hover:translate-x-1" />
+                    </a>
+                @endforeach
+            </div>
         </div>
     </section>
 
     {{-- Services --}}
-    <section id="services" class="bg-white py-16 lg:py-20">
+    <section id="services" class="py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
-            <div class="mx-auto max-w-2xl text-center">
-                <span class="badge bg-tealmed-50 text-tealmed-700 ring-1 ring-tealmed-100">Our Services</span>
-                <h2 class="mt-4 text-3xl font-extrabold text-slate-900 sm:text-4xl">Everything You Need, In One Place</h2>
+            <div class="text-center">
+                <p class="eyebrow">What We Offer</p>
+                <h2 class="mt-3 font-display text-4xl font-semibold text-navy-900 sm:text-[46px]">Services designed around you</h2>
+                <div class="teal-rule-center"></div>
             </div>
-            <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @foreach([
-                    ['siren', 'Emergency Care', 'Rapid triage and trauma care, 24 hours a day, 7 days a week.', 'red'],
-                    ['clipboard-list', 'OPD Consultations', 'Specialist outpatient consultations with digital prescriptions.', 'medical'],
-                    ['flask-conical', 'Laboratory', 'Accurate pathology testing with verified digital reports.', 'tealmed'],
-                    ['scan', 'Radiology', 'X-Ray, ultrasound, CT and MRI with expert reporting.', 'medical'],
-                    ['pill', 'Pharmacy', 'Quality medicines dispensed against verified prescriptions.', 'tealmed'],
-                    ['bed-double', 'Inpatient Wards', 'Private rooms, general wards, ICU and CCU care.', 'medical'],
-                    ['scissors', 'Operation Theatres', 'Modern theatres with experienced surgical teams.', 'tealmed'],
-                    ['ambulance', 'Ambulance', 'Fast emergency transport with trained staff.', 'red'],
-                ] as [$icon, $title, $text, $tone])
-                    <div class="card p-6">
-                        <span class="flex h-12 w-12 items-center justify-center rounded-2xl {{ $tone === 'red' ? 'bg-red-50 text-red-600 ring-1 ring-red-100' : ($tone === 'tealmed' ? 'bg-tealmed-50 text-tealmed-600 ring-1 ring-tealmed-100' : 'bg-medical-50 text-medical-600 ring-1 ring-medical-100') }}">
-                            <x-icon :name="$icon" class="h-6 w-6" />
+                    ['siren', 'Emergency Care', '24/7 emergency team with rapid response — call us anytime, day or night.'],
+                    ['clipboard-list', 'OPD Consultations', 'Specialist outpatient consultations with digital prescriptions, for all ages.'],
+                    ['flask-conical', 'Laboratory & Diagnostics', 'Accurate pathology testing with fast, verified, reliable reports.'],
+                    ['pill', 'Pharmacy', '24/7 in-house pharmacy dispensing quality medicines against verified prescriptions.'],
+                    ['scan', 'Radiology', 'Modern imaging — X-Ray, ultrasound, CT and MRI with expert reporting.'],
+                    ['scissors', 'Operation Theatre', 'Equipped theatres with experienced surgical and anaesthesia teams.'],
+                ] as [$icon, $title, $text])
+                    <div class="rounded-3xl border border-slate-100 bg-white p-7 transition hover:shadow-lift">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-navy-900 text-white">
+                            <x-icon :name="$icon" class="h-5 w-5" />
                         </span>
-                        <h3 class="mt-4 font-bold text-slate-900">{{ $title }}</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">{{ $text }}</p>
+                        <h3 class="mt-5 font-display text-[22px] font-semibold text-navy-900">{{ $title }}</h3>
+                        <div class="teal-rule !mt-3 !w-8"></div>
+                        <p class="mt-3 text-sm leading-relaxed text-slate-500">{{ $text }}</p>
                     </div>
                 @endforeach
             </div>
         </div>
     </section>
 
-    {{-- Doctors --}}
-    <section id="doctors" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
-        <div class="mx-auto max-w-2xl text-center">
-            <span class="badge bg-medical-50 text-medical-700 ring-1 ring-medical-100">Our Doctors</span>
-            <h2 class="mt-4 text-3xl font-extrabold text-slate-900 sm:text-4xl">Meet Our Specialists</h2>
-            <p class="mt-3 text-slate-600">Qualified, experienced and compassionate — here to care for you and your family.</p>
-        </div>
+    {{-- Doctors — navy band, white cards --}}
+    <section id="doctors" class="bg-navy-900 py-20 text-white">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6">
+            <p class="eyebrow !text-tealmed-300">Featured Doctors</p>
+            <div class="mt-3 flex flex-wrap items-end justify-between gap-4">
+                <h2 class="font-display text-4xl font-semibold text-white sm:text-[46px]">Meet our specialists</h2>
+                <a href="#appointment" class="inline-flex items-center gap-2 rounded-full border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">View All Doctors <x-icon name="arrow-right" class="h-4 w-4" /></a>
+            </div>
 
-        @if($doctors->isNotEmpty())
-            <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach($doctors as $doctor)
-                    <div class="card overflow-hidden text-center transition hover:-translate-y-1 hover:shadow-soft">
-                        <div class="bg-gradient-to-br from-medical-600 to-tealmed-600 px-6 pb-10 pt-8">
+            @if($doctors->isNotEmpty())
+                <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach($doctors as $doctor)
+                        <div class="rounded-3xl bg-white p-6 text-navy-900 transition hover:-translate-y-1 hover:shadow-lift">
                             @if($doctor->photoUrl())
-                                <img src="{{ $doctor->photoUrl() }}" alt="{{ $doctor->name }}" class="mx-auto h-24 w-24 rounded-full object-cover ring-4 ring-white/40">
+                                <img src="{{ $doctor->photoUrl() }}" alt="{{ $doctor->name }}" class="h-16 w-16 rounded-full object-cover ring-[5px] ring-tealmed-600/15">
                             @else
-                                <span class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white/20 text-3xl font-extrabold text-white ring-4 ring-white/40">{{ $doctor->initials() }}</span>
+                                <span class="flex h-16 w-16 items-center justify-center rounded-full bg-navy-900 font-display text-xl font-semibold text-white ring-[5px] ring-tealmed-600/15">{{ $doctor->initials() }}</span>
                             @endif
-                        </div>
-                        <div class="px-5 pb-6 pt-4">
-                            <h3 class="font-bold text-slate-900">{{ $doctor->name }}</h3>
-                            <p class="text-sm font-semibold text-tealmed-600">{{ $doctor->specialization }}</p>
-                            <p class="mt-1 text-xs text-slate-500">{{ $doctor->qualifications }}</p>
-                            <div class="mt-3 flex items-center justify-center gap-2">
+                            <h3 class="mt-5 font-display text-[22px] font-semibold leading-tight">{{ $doctor->name }}</h3>
+                            <p class="mt-1 text-sm font-semibold text-tealmed-600">{{ $doctor->specialization }}</p>
+                            <p class="mt-1.5 text-sm text-slate-500">{{ $doctor->qualifications }}@if($doctor->experience_years) • {{ $doctor->experience_years }} yrs @endif</p>
+                            <div class="mt-3 flex flex-wrap gap-2">
                                 @if($doctor->department)
-                                    <span class="badge bg-medical-50 text-medical-700">{{ $doctor->department->name }}</span>
+                                    <span class="badge bg-navy-50 text-navy-700">{{ $doctor->department->name }}</span>
                                 @endif
                                 <span class="badge {{ $doctor->is_available ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $doctor->is_available ? 'Available' : 'On Leave' }}</span>
                             </div>
-                            <p class="mt-3 text-sm text-slate-600">{{ $doctor->experience_years }}+ years experience</p>
+                            <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                                <span class="font-display text-lg font-semibold">Rs {{ number_format($doctor->consultation_fee) }}</span>
+                                <span class="text-xs text-slate-400">Consultation</span>
+                            </div>
                             <a href="#appointment" class="btn-primary mt-4 w-full">Book Appointment</a>
                         </div>
-                    </div>
-                @endforeach
-            </div>
-        @else
-            <div class="card mx-auto mt-10 max-w-xl p-10 text-center">
-                <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600"><x-icon name="stethoscope" class="h-7 w-7" /></span>
-                <h3 class="mt-4 text-lg font-bold text-slate-900">Doctor profiles coming soon</h3>
-                <p class="mt-2 text-sm text-slate-600">Our specialist directory is being updated. Please call {{ \App\Models\Setting::get('phone') }} for doctor information.</p>
-            </div>
-        @endif
+                    @endforeach
+                </div>
+            @else
+                <div class="mt-12 rounded-3xl border border-white/15 bg-white/5 p-10 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-tealmed-300"><x-icon name="stethoscope" class="h-7 w-7" /></span>
+                    <h3 class="mt-4 font-display text-2xl font-semibold text-white">Doctor profiles coming soon</h3>
+                    <p class="mx-auto mt-2 max-w-md text-sm text-slate-300">Our specialist directory is being updated. Please call {{ \App\Models\Setting::get('phone') }} for doctor information.</p>
+                </div>
+            @endif
+        </div>
     </section>
 
-    {{-- Why choose us / About --}}
-    <section id="about" class="bg-gradient-to-br from-slate-900 to-medical-900 py-16 text-white lg:py-20">
-        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
+    {{-- Why choose us + Patient journey --}}
+    <section id="about" class="py-20">
+        <div class="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-2">
             <div>
-                <span class="badge bg-white/10 text-tealmed-200 ring-1 ring-white/20">Why Choose Us</span>
-                <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Care You Can Trust,<br>Technology You Can Rely On</h2>
-                <p class="mt-4 leading-relaxed text-slate-300">{{ \App\Models\Setting::get('about_text') }}</p>
-                <div class="mt-8 space-y-4">
+                <p class="eyebrow">Why {{ \App\Models\Setting::get('hospital_name') }}</p>
+                <h2 class="mt-3 font-display text-4xl font-semibold leading-tight text-navy-900 sm:text-[46px]">A hospital families<br>trust — day &amp; night.</h2>
+                <div class="teal-rule"></div>
+                <p class="mt-6 leading-relaxed text-slate-600">{{ \App\Models\Setting::get('about_text') }}</p>
+                <div class="mt-9 grid gap-6 sm:grid-cols-2">
                     @foreach([
-                        ['shield-check', 'Safe & Confidential', 'Your medical records are protected with strict access control and audit trails.'],
-                        ['award', 'Expert Specialists', 'Consultants across every major specialty, available when you need them.'],
-                        ['clock', 'Round-the-Clock Care', 'Emergency, pharmacy and laboratory services operate 24/7.'],
-                    ] as [$icon, $title, $text])
-                        <div class="flex gap-4">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tealmed-600/20 text-tealmed-300 ring-1 ring-tealmed-400/30"><x-icon :name="$icon" class="h-5 w-5" /></span>
-                            <div>
-                                <p class="font-bold">{{ $title }}</p>
-                                <p class="text-sm text-slate-300">{{ $text }}</p>
-                            </div>
+                        ['24/7 Emergency', 'Trained emergency team, always ready.'],
+                        ['Modern Diagnostics', 'Lab & radiology under one roof.'],
+                        [$stats['doctors'].'+ Specialists', 'Experienced consultants across every department.'],
+                        ['Family Care', 'From pediatrics to geriatrics, all ages welcome.'],
+                    ] as [$title, $text])
+                        <div class="border-l-2 border-tealmed-600 pl-4">
+                            <p class="font-display text-[22px] font-semibold text-navy-900">{{ $title }}</p>
+                            <p class="mt-1 text-sm text-slate-500">{{ $text }}</p>
                         </div>
                     @endforeach
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-4">
-                @foreach([['24/7', 'Emergency Services'], [$stats['departments'].'+', 'Departments'], [$stats['doctors'].'+', 'Specialist Doctors'], ['100%', 'Patient-First Care']] as [$big, $small])
-                    <div class="rounded-3xl bg-white/5 p-6 text-center ring-1 ring-white/10">
-                        <p class="text-3xl font-extrabold text-tealmed-300">{{ $big }}</p>
-                        <p class="mt-1 text-sm text-slate-300">{{ $small }}</p>
+
+            <div class="rounded-[28px] border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-8">
+                <p class="eyebrow">Patient Journey</p>
+                @foreach([
+                    ['01', 'Book Appointment', 'Choose doctor & time — online or by phone.'],
+                    ['02', 'Consult & Diagnose', 'Specialist consultation with lab & radiology support.'],
+                    ['03', 'Treat & Recover', 'Compassionate inpatient & follow-up care.'],
+                ] as [$no, $title, $text])
+                    <div class="mt-7 flex gap-5">
+                        <span class="font-display text-3xl font-semibold text-tealmed-600">{{ $no }}</span>
+                        <div>
+                            <p class="font-semibold text-navy-900">{{ $title }}</p>
+                            <p class="mt-0.5 text-sm text-slate-500">{{ $text }}</p>
+                        </div>
                     </div>
                 @endforeach
+                <div class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-navy-900 p-5 text-white">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-eyebrow text-tealmed-300">Emergency?</p>
+                        <p class="font-display text-2xl">Call {{ \App\Models\Setting::get('emergency_phone') }} now</p>
+                    </div>
+                    <a href="tel:{{ \App\Models\Setting::get('emergency_phone') }}" class="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy-900 transition hover:bg-navy-50">Get Help</a>
+                </div>
             </div>
         </div>
     </section>
 
     {{-- Appointment CTA --}}
-    <section id="appointment" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
-        <div class="overflow-hidden rounded-3xl bg-gradient-to-r from-medical-600 to-tealmed-600 shadow-soft">
-            <div class="grid items-center gap-8 p-8 text-white sm:p-12 lg:grid-cols-2">
-                <div>
-                    <h2 class="text-3xl font-extrabold">Book Your Appointment Today</h2>
-                    <p class="mt-3 max-w-lg text-medical-100">Choose your doctor and department, and our team will confirm your visit. Online booking opens with the Patient Portal — for now, call us or visit the reception desk.</p>
-                    <div class="mt-6 flex flex-wrap gap-3">
-                        <a href="tel:{{ \App\Models\Setting::get('phone') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-medical-700 transition hover:bg-medical-50"><x-icon name="phone" class="h-5 w-5" /> {{ \App\Models\Setting::get('phone') }}</a>
-                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/40 transition hover:bg-white/20">Patient / Staff Login</a>
-                    </div>
-                </div>
-                <div class="rounded-2xl bg-white/10 p-6 ring-1 ring-white/20 backdrop-blur">
-                    <p class="flex items-center gap-2 font-bold"><x-icon name="clock" class="h-5 w-5" /> OPD Timings</p>
-                    <p class="mt-2 text-medical-100">{{ \App\Models\Setting::get('opd_timings') }}</p>
-                    <p class="mt-4 flex items-center gap-2 font-bold"><x-icon name="map-pin" class="h-5 w-5" /> Visit Us</p>
-                    <p class="mt-2 text-medical-100">{{ \App\Models\Setting::get('address') }}</p>
-                </div>
+    <section id="appointment" class="bg-navy-900 text-white">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-4 py-16 sm:px-6">
+            <div>
+                <p class="eyebrow !text-tealmed-300">Appointments Open</p>
+                <h2 class="mt-3 font-display text-4xl font-semibold leading-tight text-white sm:text-[42px]">Your health deserves<br>a specialist's time.</h2>
+                <p class="mt-3 text-slate-300">OPD {{ \App\Models\Setting::get('opd_timings') }} • Emergency 24/7 • Call {{ \App\Models\Setting::get('emergency_phone') }}</p>
+                <p class="mt-2 max-w-lg text-sm text-slate-400">Online booking opens with the Patient Portal — for now, call us or visit the reception desk.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="tel:{{ \App\Models\Setting::get('phone') }}" class="btn-teal !px-6 !py-3"><x-icon name="phone" class="h-4 w-4" /> {{ \App\Models\Setting::get('phone') }}</a>
+                <a href="{{ route('login') }}" class="inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">Patient / Staff Login</a>
             </div>
         </div>
     </section>
