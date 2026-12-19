@@ -1,11 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
         <nav class="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Home</span> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="text-medical-600">Dashboard</span>
+            <span>Home</span> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="font-semibold text-tealmed-600">Dashboard</span>
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Hospital Dashboard</h1>
+                <p class="eyebrow">Overview</p>
+                <h1 class="mt-1 font-display text-3xl font-semibold text-navy-900 dark:text-white">Hospital Dashboard</h1>
+                <div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Welcome back, {{ auth()->user()->name }} · {{ now()->format(\App\Models\Setting::get('date_format', 'd-m-Y')) }}</p>
             </div>
             <span class="badge bg-tealmed-50 px-3 py-1.5 text-tealmed-700 ring-1 ring-tealmed-100 dark:bg-tealmed-950/50 dark:ring-tealmed-900">
@@ -26,13 +28,13 @@
         <div class="card p-6 lg:col-span-2">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold text-slate-900 dark:text-white">Daily Revenue (Last 7 Days)</h2>
-                <span class="badge bg-slate-100 text-slate-500 dark:bg-slate-800">Billing · Phase 5</span>
+                <span class="badge bg-navy-50 text-navy-600 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700">Billing · Phase 5</span>
             </div>
             <div class="relative mt-4 h-64">
                 <canvas data-chart-config='{!! $charts['revenue'] !!}'></canvas>
                 @if($charts['revenue_empty'])
                     <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <p class="rounded-full bg-white/80 px-4 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900/80 dark:ring-slate-700">No revenue data yet — billing starts in Phase 5</p>
+                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">No revenue data yet — billing starts in Phase 5</p>
                     </div>
                 @endif
             </div>
@@ -41,13 +43,13 @@
         <div class="card p-6">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold text-slate-900 dark:text-white">Bed Occupancy</h2>
-                <span class="badge bg-slate-100 text-slate-500 dark:bg-slate-800">Phase 3</span>
+                <span class="badge bg-navy-50 text-navy-600 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700">Phase 3</span>
             </div>
             <div class="relative mt-4 h-64">
                 <canvas data-chart-config='{!! $charts['beds'] !!}'></canvas>
                 @if($charts['beds_empty'])
                     <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <p class="rounded-full bg-white/80 px-4 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900/80 dark:ring-slate-700">Wards & beds arrive in Phase 3</p>
+                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">Wards & beds arrive in Phase 3</p>
                     </div>
                 @endif
             </div>
@@ -61,7 +63,7 @@
                 <canvas data-chart-config='{!! $charts['registrations'] !!}'></canvas>
                 @if($charts['registrations_empty'])
                     <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <p class="rounded-full bg-white/80 px-4 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900/80 dark:ring-slate-700">Patients module · Phase 2</p>
+                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">Patients module · Phase 2</p>
                     </div>
                 @endif
             </div>
@@ -81,7 +83,7 @@
             </div>
             <div class="mt-4 space-y-3">
                 @forelse($notifications as $n)
-                    <div class="flex gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-100 dark:bg-slate-800/60 dark:ring-slate-800">
+                    <div class="flex gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $n->type === 'warning' ? 'bg-amber-100 text-amber-600' : ($n->type === 'success' ? 'bg-emerald-100 text-emerald-600' : 'bg-medical-100 text-medical-600') }}">
                             <x-icon name="bell" class="h-4 w-4" />
                         </span>
@@ -92,7 +94,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">
+                    <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-navy-700">
                         No notifications yet. System alerts will appear here.
                     </div>
                 @endforelse
@@ -104,16 +106,16 @@
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <div class="card p-6">
             <h2 class="font-bold text-slate-900 dark:text-white">Recent Appointments</h2>
-            <div class="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
-                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-slate-800"><x-icon name="calendar-days" class="h-6 w-6" /></span>
+            <div class="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-navy-700">
+                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="calendar-days" class="h-6 w-6" /></span>
                 <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">Appointments module — Phase 2</p>
                 <p class="mt-1 text-xs text-slate-500">Today's appointments will appear here once scheduling is live.</p>
             </div>
         </div>
         <div class="card p-6">
             <h2 class="font-bold text-slate-900 dark:text-white">Recent Admissions</h2>
-            <div class="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
-                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tealmed-50 text-tealmed-600 dark:bg-slate-800"><x-icon name="bed-double" class="h-6 w-6" /></span>
+            <div class="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-navy-700">
+                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tealmed-50 text-tealmed-600 dark:bg-navy-800"><x-icon name="bed-double" class="h-6 w-6" /></span>
                 <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">IPD module — Phase 3</p>
                 <p class="mt-1 text-xs text-slate-500">Admissions and discharges will appear here.</p>
             </div>
@@ -138,7 +140,7 @@
                         <span class="badge {{ $doctor->is_available ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $doctor->is_available ? 'Available' : 'On Leave' }}</span>
                     </div>
                 @empty
-                    <p class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">No doctors yet. Add doctors from the Doctors page.</p>
+                    <p class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-navy-700">No doctors yet. Add doctors from the Doctors page.</p>
                 @endforelse
             </div>
         </div>

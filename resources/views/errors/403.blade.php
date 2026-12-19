@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('title', 'Access Denied')
+@section('code', 'Error 403')
+@section('heading', 'Access denied')
+@section('message', 'You do not have permission to view this page. If you believe this is a mistake, please contact the hospital administrator.')

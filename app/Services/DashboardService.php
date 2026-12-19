@@ -54,7 +54,7 @@ class DashboardService
         ]);
 
         return [
-            'revenue' => $line('Revenue (Rs)', array_fill(0, 7, 0), '#2563eb', 'rgba(37,99,235,0.12)'),
+            'revenue' => $line('Revenue (Rs)', array_fill(0, 7, 0), '#0d9488', 'rgba(13,148,136,0.12)'),
             'revenue_empty' => true,
             'registrations' => json_encode([
                 'type' => 'bar',
@@ -64,13 +64,13 @@ class DashboardService
             'registrations_empty' => true,
             'beds' => json_encode([
                 'type' => 'doughnut',
-                'data' => ['labels' => ['Available', 'Occupied', 'Reserved', 'Cleaning'], 'datasets' => [['data' => [0, 0, 0, 0], 'backgroundColor' => ['#0d9488', '#2563eb', '#f59e0b', '#94a3b8']]]],
+                'data' => ['labels' => ['Available', 'Occupied', 'Reserved', 'Cleaning'], 'datasets' => [['data' => [0, 0, 0, 0], 'backgroundColor' => ['#0d9488', '#0F2A4A', '#f59e0b', '#94a3b8']]]],
                 'options' => ['responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['position' => 'bottom']]],
             ]),
             'beds_empty' => true,
             'departments' => json_encode([
                 'type' => 'bar',
-                'data' => ['labels' => $deptLabels, 'datasets' => [['label' => 'Doctors', 'data' => $deptData, 'backgroundColor' => '#2563eb', 'borderRadius' => 6]]],
+                'data' => ['labels' => $deptLabels, 'datasets' => [['label' => 'Doctors', 'data' => $deptData, 'backgroundColor' => '#0d9488', 'borderRadius' => 6]]],
                 'options' => ['indexAxis' => 'y', 'responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['display' => false]], 'scales' => ['x' => ['ticks' => ['stepSize' => 1]]]],
             ]),
         ];

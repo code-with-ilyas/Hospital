@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
         <nav class="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <a href="{{ route('dashboard') }}" class="hover:text-medical-600">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="text-medical-600">Notifications</span>
+            <a href="{{ route('dashboard') }}" class="hover:text-navy-900 dark:hover:text-white">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="font-semibold text-tealmed-600">Notifications</span>
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Notifications</h1>
+                <h1 class="font-display text-3xl font-semibold text-navy-900 dark:text-white">Notifications</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">System alerts for appointments, admissions, lab results, stock and payments.</p>
             </div>
             @can('notifications.update')
@@ -20,7 +20,7 @@
     <div class="space-y-3">
         @forelse($notifications as $notification)
             <div class="card flex items-start gap-4 p-5 {{ $notification->read_at ? 'opacity-70' : '' }}">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl {{ $notification->type === 'warning' ? 'bg-amber-50 text-amber-600' : ($notification->type === 'success' ? 'bg-emerald-50 text-emerald-600' : ($notification->type === 'critical' ? 'bg-red-50 text-red-600' : 'bg-medical-50 text-medical-600')) }} dark:bg-slate-800">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl {{ $notification->type === 'warning' ? 'bg-amber-50 text-amber-600' : ($notification->type === 'success' ? 'bg-emerald-50 text-emerald-600' : ($notification->type === 'critical' ? 'bg-red-50 text-red-600' : 'bg-medical-50 text-medical-600')) }} dark:bg-navy-800">
                     <x-icon name="bell" class="h-5 w-5" />
                 </span>
                 <div class="min-w-0 flex-1">
@@ -36,12 +36,12 @@
                         </form>
                     @endcan
                 @else
-                    <span class="badge bg-slate-100 text-slate-500 dark:bg-slate-800">Read</span>
+                    <span class="badge bg-slate-100 text-slate-500 dark:bg-navy-800">Read</span>
                 @endif
             </div>
         @empty
             <div class="card p-12 text-center">
-                <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-slate-800"><x-icon name="bell" class="h-7 w-7" /></span>
+                <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="bell" class="h-7 w-7" /></span>
                 <p class="mt-4 font-bold text-slate-900 dark:text-white">No notifications yet</p>
                 <p class="mt-1 text-sm text-slate-500">Alerts about appointments, lab results, low stock and payments will appear here.</p>
             </div>

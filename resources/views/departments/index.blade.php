@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
         <nav class="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <a href="{{ route('dashboard') }}" class="hover:text-medical-600">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="text-medical-600">Departments</span>
+            <a href="{{ route('dashboard') }}" class="hover:text-navy-900 dark:hover:text-white">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="font-semibold text-tealmed-600">Departments</span>
         </nav>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Departments</h1>
+                <h1 class="font-display text-3xl font-semibold text-navy-900 dark:text-white">Departments</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Hospital departments shown on the home page and used across clinical modules.</p>
             </div>
             @can('departments.create')
@@ -34,7 +34,7 @@
                             <tr>
                                 <td>
                                     <div class="flex items-center gap-3">
-                                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-medical-50 text-medical-600 dark:bg-slate-800"><x-icon :name="$department->icon" class="h-5 w-5" /></span>
+                                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon :name="$department->icon" class="h-5 w-5" /></span>
                                         <span class="font-semibold text-slate-800 dark:text-slate-100">{{ $department->name }}</span>
                                     </div>
                                 </td>
@@ -45,7 +45,7 @@
                                     <div class="inline-flex gap-1">
                                         @can('departments.update')
                                             <button @click="modal = true; editing = {{ $department->id }}; form = { name: @js($department->name), icon: @js($department->icon), description: @js($department->description), is_active: {{ $department->is_active ? 'true' : 'false' }} }"
-                                                    class="rounded-lg p-2 text-medical-600 hover:bg-medical-50 dark:hover:bg-slate-800" title="Edit"><x-icon name="pencil" class="h-4 w-4" /></button>
+                                                    class="rounded-lg p-2 text-medical-600 hover:bg-medical-50 dark:hover:bg-navy-800" title="Edit"><x-icon name="pencil" class="h-4 w-4" /></button>
                                         @endcan
                                         @can('departments.delete')
                                             <form method="POST" action="{{ route('departments.destroy', $department) }}" onsubmit="return confirm('Delete this department?')">
@@ -62,7 +62,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="border-t border-slate-100 px-4 py-3 dark:border-slate-800">{{ $departments->links() }}</div>
+            <div class="border-t border-slate-100 px-4 py-3 dark:border-navy-800">{{ $departments->links() }}</div>
         </div>
 
         {{-- Modal --}}
@@ -71,7 +71,7 @@
             <div class="card relative w-full max-w-lg p-6">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white" x-text="editing ? 'Edit Department' : 'Add Department'"></h2>
-                    <button @click="modal = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><x-icon name="x" class="h-5 w-5" /></button>
+                    <button @click="modal = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-navy-800"><x-icon name="x" class="h-5 w-5" /></button>
                 </div>
                 <form method="POST" :action="editing ? `/departments/${editing}` : '{{ route('departments.store') }}'" class="mt-5 space-y-4">
                     @csrf

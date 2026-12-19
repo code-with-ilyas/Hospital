@@ -12,25 +12,25 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F8FAFC] font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body class="bg-[#FBFCFE] font-sans text-slate-700 antialiased dark:bg-[#081A30] dark:text-slate-100" data-design="white-premium-navy">
 <div x-data="{ sidebarOpen: false, sidebarCollapsed: false }" class="flex min-h-screen">
 
     {{-- Sidebar --}}
-    <aside class="fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-slate-900 text-slate-200 shadow-xl transition-all duration-300 lg:static lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-100 bg-white text-slate-700 shadow-xl transition-all duration-300 dark:border-navy-800 dark:bg-navy-950 lg:static lg:shadow-none lg:translate-x-0"
            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
-        <div class="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-5 dark:border-navy-800">
             @if(\App\Models\Setting::logoUrl())
                 <img src="{{ \App\Models\Setting::logoUrl() }}" alt="Logo" class="h-11 w-11 rounded-xl object-cover">
             @else
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-medical-600 to-tealmed-600 text-white">
+                <span class="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 text-white dark:bg-white dark:text-navy-900">
                     <x-icon name="cross" class="h-6 w-6" />
                 </span>
             @endif
             <div class="min-w-0">
-                <p class="truncate text-base font-bold leading-tight text-white">{{ \App\Models\Setting::get('hospital_name') }}</p>
-                <p class="text-xs text-slate-400">Hospital Management System</p>
+                <p class="truncate font-display text-lg font-semibold leading-tight text-navy-900 dark:text-white">{{ \App\Models\Setting::get('hospital_name') }}</p>
+                <p class="text-[11px] font-medium uppercase tracking-eyebrow text-slate-400">Hospital Management</p>
             </div>
-            <button @click="sidebarOpen = false" class="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-white/10 lg:hidden">
+            <button @click="sidebarOpen = false" class="ml-auto rounded-full p-1.5 text-slate-400 hover:bg-navy-50 hover:text-navy-900 dark:hover:bg-navy-800 dark:hover:text-white lg:hidden">
                 <x-icon name="x" class="h-5 w-5" />
             </button>
         </div>
@@ -40,16 +40,16 @@
                 @php $visible = collect($items)->filter(fn ($i) => !isset($i['permission']) || auth()->user()->can($i['permission'])); @endphp
                 @if($visible->isNotEmpty())
                     <div>
-                        <p class="px-3 pb-2 text-[11px] font-bold uppercase tracking-widest text-slate-500">{{ $group }}</p>
+                        <p class="side-group-label">{{ $group }}</p>
                         <div class="space-y-1">
                             @foreach($visible as $item)
                                 @php $active = request()->routeIs($item['route']); @endphp
                                 <a href="{{ route($item['route']) }}"
-                                   class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $active ? 'bg-gradient-to-r from-medical-600 to-tealmed-600 text-white shadow-soft' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                                   class="side-link {{ $active ? 'side-link-active' : '' }}">
                                     <x-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />
                                     <span class="flex-1 truncate">{{ $item['label'] }}</span>
                                     @isset($item['phase'])
-                                        <span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-300">P{{ $item['phase'] }}</span>
+                                        <span class="rounded-full bg-navy-50 px-2 py-0.5 text-[10px] font-semibold text-navy-600 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700">P{{ $item['phase'] }}</span>
                                     @endisset
                                 </a>
                             @endforeach
@@ -59,15 +59,15 @@
             @endforeach
         </nav>
 
-        <div class="border-t border-white/10 px-5 py-4">
+        <div class="border-t border-slate-100 px-5 py-4 dark:border-navy-800">
             <div class="flex items-center gap-3">
                 @if(auth()->user()->photoUrl())
                     <img src="{{ auth()->user()->photoUrl() }}" class="h-10 w-10 rounded-full object-cover" alt="">
                 @else
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-medical-600 text-sm font-bold text-white">{{ auth()->user()->initials() }}</span>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-navy-900 text-sm font-bold text-white dark:bg-white dark:text-navy-900">{{ auth()->user()->initials() }}</span>
                 @endif
                 <div class="min-w-0">
-                    <p class="truncate text-sm font-semibold text-white">{{ auth()->user()->name }}</p>
+                    <p class="truncate text-sm font-semibold text-navy-900 dark:text-white">{{ auth()->user()->name }}</p>
                     <p class="truncate text-xs text-slate-400">{{ auth()->user()->primaryRole() }}</p>
                 </div>
             </div>
@@ -75,14 +75,14 @@
     </aside>
 
     {{-- Mobile backdrop --}}
-    <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-slate-950/50 lg:hidden"></div>
+    <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-navy-950/50 lg:hidden"></div>
 
     {{-- Main column --}}
     <div class="flex min-w-0 flex-1 flex-col">
         {{-- Topbar --}}
-        <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+        <header class="sticky top-0 z-20 border-b border-slate-100 bg-white/95 backdrop-blur dark:border-navy-800 dark:bg-navy-950/90">
             <div class="flex items-center gap-3 px-4 py-3 sm:px-6">
-                <button @click="sidebarOpen = true" class="rounded-xl p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden">
+                <button @click="sidebarOpen = true" class="rounded-full p-2 text-navy-900 hover:bg-navy-50 dark:text-slate-200 dark:hover:bg-navy-800 lg:hidden">
                     <x-icon name="menu" class="h-6 w-6" />
                 </button>
 
@@ -94,12 +94,12 @@
                     <input x-model="q" @input.debounce.250ms="fetchResults()" @focus="open = results.length > 0"
                            type="text" placeholder="Search doctors, departments, staff…"
                            class="hms-input pl-10 pr-4">
-                    <div x-show="open" x-cloak class="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+                    <div x-show="open" x-cloak class="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lift dark:border-navy-800 dark:bg-navy-900">
                         <template x-if="loading"><p class="px-4 py-3 text-sm text-slate-500">Searching…</p></template>
                         <template x-if="!loading && results.length === 0"><p class="px-4 py-3 text-sm text-slate-500">No results found.</p></template>
                         <template x-for="r in results" :key="r.url + r.title">
-                            <a :href="r.url" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-medical-50 dark:hover:bg-slate-800">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-medical-50 text-medical-600 dark:bg-slate-800">
+                            <a :href="r.url" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-navy-50 dark:hover:bg-navy-800">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-navy-50 text-navy-900 dark:bg-navy-800 dark:text-tealmed-300">
                                     <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                                 </span>
                                 <span class="min-w-0">
@@ -114,27 +114,27 @@
                 <div class="ml-auto flex items-center gap-2">
                     {{-- Dark mode --}}
                     <button @click="document.documentElement.classList.toggle('dark'); localStorage.setItem('hms-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light')"
-                            class="rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" title="Toggle dark mode">
+                            class="rounded-full p-2.5 text-navy-900 transition hover:bg-navy-50 dark:text-slate-200 dark:hover:bg-navy-800" title="Toggle dark mode">
                         <span class="dark:hidden"><x-icon name="moon" class="h-5 w-5" /></span>
                         <span class="hidden dark:inline"><x-icon name="sun" class="h-5 w-5" /></span>
                     </button>
 
                     {{-- Notifications --}}
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                        <button @click="open = !open" class="relative rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                        <button @click="open = !open" class="relative rounded-full p-2.5 text-navy-900 transition hover:bg-navy-50 dark:text-slate-200 dark:hover:bg-navy-800">
                             <x-icon name="bell" class="h-5 w-5" />
                             @php $unread = auth()->user()->unreadNotificationsCount(); @endphp
                             @if($unread > 0)
                                 <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{{ $unread > 9 ? '9+' : $unread }}</span>
                             @endif
                         </button>
-                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-80 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
-                            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
-                                <p class="text-sm font-bold">Notifications</p>
-                                <a href="{{ route('notifications.index') }}" class="text-xs font-semibold text-medical-600 hover:underline">View all</a>
+                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lift dark:border-navy-800 dark:bg-navy-900">
+                            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-navy-800">
+                                <p class="font-display text-base font-semibold text-navy-900 dark:text-white">Notifications</p>
+                                <a href="{{ route('notifications.index') }}" class="text-xs font-semibold text-tealmed-600 hover:underline">View all</a>
                             </div>
                             @forelse(\App\Models\AppNotification::visibleTo(auth()->user())->latest()->limit(5)->get() as $n)
-                                <div class="border-b border-slate-50 px-4 py-3 last:border-0 dark:border-slate-800/60">
+                                <div class="border-b border-slate-50 px-4 py-3 last:border-0 dark:border-navy-800/60">
                                     <p class="text-sm font-semibold {{ $n->read_at ? 'text-slate-500' : 'text-slate-800 dark:text-slate-100' }}">{{ $n->title }}</p>
                                     <p class="mt-0.5 line-clamp-2 text-xs text-slate-500">{{ $n->message }}</p>
                                     <p class="mt-1 text-[11px] text-slate-400">{{ $n->created_at->diffForHumans() }}</p>
@@ -147,11 +147,11 @@
 
                     {{-- Profile --}}
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                        <button @click="open = !open" class="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <button @click="open = !open" class="flex items-center gap-2 rounded-full p-1.5 transition hover:bg-navy-50 dark:hover:bg-navy-800">
                             @if(auth()->user()->photoUrl())
                                 <img src="{{ auth()->user()->photoUrl() }}" class="h-9 w-9 rounded-full object-cover" alt="">
                             @else
-                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-medical-600 to-tealmed-600 text-xs font-bold text-white">{{ auth()->user()->initials() }}</span>
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-white dark:bg-white dark:text-navy-900">{{ auth()->user()->initials() }}</span>
                             @endif
                             <span class="hidden text-left sm:block">
                                 <span class="block max-w-32 truncate text-sm font-semibold">{{ auth()->user()->name }}</span>
@@ -159,12 +159,12 @@
                             </span>
                             <x-icon name="chevron-down" class="h-4 w-4 text-slate-400" />
                         </button>
-                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-2xl bg-white py-1 shadow-xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
-                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm hover:bg-medical-50 dark:hover:bg-slate-800">My Profile</a>
+                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-100 bg-white py-1 shadow-lift dark:border-navy-800 dark:bg-navy-900">
+                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm hover:bg-navy-50 dark:hover:bg-navy-800">My Profile</a>
                             @can('settings.view')
-                                <a href="{{ route('settings.index') }}" class="block px-4 py-2.5 text-sm hover:bg-medical-50 dark:hover:bg-slate-800">Settings</a>
+                                <a href="{{ route('settings.index') }}" class="block px-4 py-2.5 text-sm hover:bg-navy-50 dark:hover:bg-navy-800">Settings</a>
                             @endcan
-                            <a href="{{ route('home') }}" class="block px-4 py-2.5 text-sm hover:bg-medical-50 dark:hover:bg-slate-800">View Website</a>
+                            <a href="{{ route('home') }}" class="block px-4 py-2.5 text-sm hover:bg-navy-50 dark:hover:bg-navy-800">View Website</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button class="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
@@ -198,7 +198,7 @@
             {{ $slot }}
         </main>
 
-        <footer class="border-t border-slate-200 px-6 py-4 text-center text-xs text-slate-500 dark:border-slate-800">
+        <footer class="border-t border-slate-100 px-6 py-4 text-center text-xs text-slate-400 dark:border-navy-800">
             {{ \App\Models\Setting::get('hospital_name') }} — Hospital Management System · Phase 1 Foundation
         </footer>
     </div>
