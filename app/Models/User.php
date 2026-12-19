@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Support\PublicImage;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -56,7 +57,7 @@ class User extends Authenticatable
 
     public function photoUrl(): ?string
     {
-        return $this->photo ? asset('storage/'.$this->photo) : null;
+        return PublicImage::url($this->photo);
     }
 
     public function initials(): string

@@ -12,6 +12,18 @@ beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
     $this->seed(SettingsSeeder::class);
     Storage::fake('public');
+
+    // Uploads now land in public/uploads (Jalil pattern) — remember what
+    // was already there so afterEach can remove only this test's files.
+    $this->uploadsBefore = collect(glob(public_path('uploads/*/*')) ?: [])->all();
+});
+
+afterEach(function () {
+    foreach (glob(public_path('uploads/*/*')) ?: [] as $file) {
+        if (! in_array($file, $this->uploadsBefore ?? [], true)) {
+            @unlink($file);
+        }
+    }
 });
 
 function brandingUser(string $role): User
@@ -61,10 +73,11 @@ test('admin can upload a logo and it renders on the home page', function () {
 
     $logoPath = Setting::get('logo_path');
     expect($logoPath)->not->toBeNull();
-    Storage::disk('public')->assertExists($logoPath);
+    expect($logoPath)->toStartWith('uploads/hospital/logo-')
+        ->and(is_file(public_path($logoPath)))->toBeTrue();
 
-    $this->get('/')->assertOk()->assertSee('storage/'.$logoPath, false);
-    $this->actingAs($admin)->get('/settings')->assertOk()->assertSee('storage/'.$logoPath, false);
+    $this->get('/')->assertOk()->assertSee($logoPath, false);
+    $this->actingAs($admin)->get('/settings')->assertOk()->assertSee($logoPath, false);
 });
 
 test('replacing the logo deletes the old file and removing it falls back to the default mark', function () {
@@ -80,9 +93,9 @@ test('replacing the logo deletes the old file and removing it falls back to the 
     ]));
     $secondPath = Setting::get('logo_path');
 
-    expect($secondPath)->not->toBe($firstPath);
-    Storage::disk('public')->assertMissing($firstPath);
-    Storage::disk('public')->assertExists($secondPath);
+    expect($secondPath)->not->toBe($firstPath)
+        ->and(is_file(public_path($firstPath)))->toBeFalse()
+        ->and(is_file(public_path($secondPath)))->toBeTrue();
 
     $this->actingAs($admin)->put(route('settings.update'), brandingSettingsPayload([
         'remove_logo' => '1',
@@ -90,8 +103,8 @@ test('replacing the logo deletes the old file and removing it falls back to the 
 
     expect(Setting::get('logo_path'))->toBeNull()
         ->and(Setting::logoUrl())->toBeNull();
-    Storage::disk('public')->assertMissing($secondPath);
-    $this->get('/')->assertOk()->assertDontSee('storage/'.$secondPath, false);
+    expect(is_file(public_path($secondPath)))->toBeFalse();
+    $this->get('/')->assertOk()->assertDontSee($secondPath, false);
 });
 
 test('admin can upload a png favicon and the link tag appears on dashboard and login', function () {
@@ -104,17 +117,17 @@ test('admin can upload a png favicon and the link tag appears on dashboard and l
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
-    expect(Setting::get('favicon_path'))->not->toBeNull();
-    Storage::disk('public')->assertExists(Setting::get('favicon_path'));
+    expect(Setting::get('favicon_path'))->not->toBeNull()
+        ->and(is_file(public_path(Setting::get('favicon_path'))))->toBeTrue();
 
     if (extension_loaded('gd')) {
         expect(Setting::get('favicon_32_path'))->not->toBeNull()
             ->and(Setting::get('apple_touch_icon_path'))->not->toBeNull();
-        Storage::disk('public')->assertExists(Setting::get('favicon_32_path'));
-        Storage::disk('public')->assertExists(Setting::get('apple_touch_icon_path'));
+        expect(is_file(public_path(Setting::get('favicon_32_path'))))->toBeTrue()
+            ->and(is_file(public_path(Setting::get('apple_touch_icon_path'))))->toBeTrue();
 
-        $size32 = getimagesize(Storage::disk('public')->path(Setting::get('favicon_32_path')));
-        $size180 = getimagesize(Storage::disk('public')->path(Setting::get('apple_touch_icon_path')));
+        $size32 = getimagesize(public_path(Setting::get('favicon_32_path')));
+        $size180 = getimagesize(public_path(Setting::get('apple_touch_icon_path')));
         expect([$size32[0], $size32[1]])->toBe([32, 32])
             ->and([$size180[0], $size180[1]])->toBe([180, 180]);
     }
@@ -122,14 +135,14 @@ test('admin can upload a png favicon and the link tag appears on dashboard and l
     $this->actingAs($admin)->get('/dashboard')
         ->assertOk()
         ->assertSee('rel="icon"', false)
-        ->assertSee('storage/'.Setting::get('favicon_32_path'), false)
+        ->assertSee(Setting::get('favicon_32_path'), false)
         ->assertSee('apple-touch-icon', false);
 
     auth()->logout();
     $this->get('/login')
         ->assertOk()
         ->assertSee('rel="icon"', false)
-        ->assertSee('storage/'.Setting::get('favicon_32_path'), false);
+        ->assertSee(Setting::get('favicon_32_path'), false);
 });
 
 test('svg favicon upload works without generated variants and removal restores the default', function () {
@@ -195,15 +208,16 @@ test('user can upload and remove a profile photo', function () {
 
     $user->refresh();
     expect($user->photo)->not->toBeNull();
-    Storage::disk('public')->assertExists($user->photo);
+    expect($user->photo)->toStartWith('uploads/avatars/')
+        ->and(is_file(public_path($user->photo)))->toBeTrue();
 
     if (extension_loaded('gd')) {
-        $size = getimagesize(Storage::disk('public')->path($user->photo));
+        $size = getimagesize(public_path($user->photo));
         expect([$size[0], $size[1]])->toBe([256, 256]);
     }
 
-    $this->actingAs($user)->get('/profile')->assertOk()->assertSee('storage/'.$user->photo, false);
-    $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('storage/'.$user->photo, false);
+    $this->actingAs($user)->get('/profile')->assertOk()->assertSee($user->photo, false);
+    $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee($user->photo, false);
 
     $photoPath = $user->photo;
 
