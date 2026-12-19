@@ -105,11 +105,26 @@
     {{-- Recent lists --}}
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <div class="card p-6">
-            <h2 class="font-bold text-slate-900 dark:text-white">Recent Appointments</h2>
-            <div class="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-navy-700">
-                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="calendar-days" class="h-6 w-6" /></span>
-                <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">Appointments module — Phase 2</p>
-                <p class="mt-1 text-xs text-slate-500">Today's appointments will appear here once scheduling is live.</p>
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-slate-900 dark:text-white">Today's Appointments</h2>
+                <a href="{{ route('appointments.index') }}" class="text-xs font-semibold text-medical-600 hover:underline">View all</a>
+            </div>
+            <div class="relative mx-auto mt-2 h-36 max-w-[220px]">
+                <canvas data-chart-config='{!! $charts['appointments_status'] !!}'></canvas>
+                @if($charts['appointments_status_empty'])
+                    <div class="pointer-events-none absolute inset-0 flex items-center justify-center"><p class="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">No appointments today yet</p></div>
+                @endif
+            </div>
+            <div class="mt-3 space-y-2">
+                @forelse($todayAppointments as $appointment)
+                    <a href="{{ route('appointments.index', ['date' => $appointment->date->toDateString()]) }}" class="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2 text-sm ring-1 ring-slate-100 transition hover:bg-navy-50 dark:bg-navy-800/60 dark:ring-navy-800 dark:hover:bg-navy-800">
+                        <span class="shrink-0 font-bold text-tealmed-600">{{ \Illuminate\Support\Carbon::parse($appointment->slot_start)->format('g:i A') }}</span>
+                        <span class="min-w-0 flex-1"><span class="block truncate font-semibold">{{ $appointment->patient->full_name }}</span><span class="block truncate text-xs text-slate-400">{{ $appointment->doctor->name }}</span></span>
+                        <span class="badge shrink-0 ring-1 {{ $appointment->status === 'completed' ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : ($appointment->status === 'checked_in' ? 'bg-amber-50 text-amber-700 ring-amber-100' : 'bg-navy-50 text-navy-700 ring-navy-100') }}">{{ $appointment->statusLabel() }}</span>
+                    </a>
+                @empty
+                    <p class="rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500 dark:border-navy-700">No appointments booked for today. <a href="{{ route('appointments.create') }}" class="font-semibold text-tealmed-600 hover:underline">Book one</a>.</p>
+                @endforelse
             </div>
         </div>
         <div class="card p-6">

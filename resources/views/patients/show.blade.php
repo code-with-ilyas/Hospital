@@ -134,23 +134,55 @@
             </div>
         </div>
 
-        {{-- Visit history (fills in Phase 2B OPD) --}}
+        {{-- Visit history (Phase 2B OPD) --}}
         <div x-show="tab === 'visits'" x-cloak class="mt-4">
-            <div class="card p-10 text-center">
-                <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="clipboard-list" class="h-7 w-7" /></span>
-                <p class="mt-4 font-bold text-slate-900 dark:text-white">No visits yet</p>
-                <p class="mt-1 text-sm text-slate-500">OPD visits will appear here when the OPD module starts in Phase 2B.</p>
-            </div>
+            @if($visits->isNotEmpty())
+                <div class="table-wrap"><div class="table-scroll"><table class="hms-table">
+                    <thead><tr><th>Date</th><th>Doctor</th><th>Diagnosis</th><th>Status</th><th class="text-right">Prescription</th></tr></thead>
+                    <tbody>
+                        @foreach($visits as $visit)
+                            <tr>
+                                <td class="whitespace-nowrap font-semibold">{{ $visit->visit_date->format('d-m-Y') }}<span class="block text-xs font-normal text-slate-400">Token {{ $visit->token }}</span></td>
+                                <td>{{ $visit->doctor->name }}</td>
+                                <td class="max-w-[260px] truncate" title="{{ $visit->diagnosis }}">{{ $visit->diagnosis ?: '—' }}</td>
+                                <td><span class="badge ring-1 {{ $visit->status === 'completed' ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : ($visit->status === 'cancelled' ? 'bg-red-50 text-red-700 ring-red-100' : 'bg-amber-50 text-amber-700 ring-amber-100') }}">{{ $visit->statusLabel() }}</span></td>
+                                <td class="text-right">
+                                    @if($visit->prescription)
+                                        <a href="{{ route('opd.prescription.print', $visit) }}" target="_blank" class="rounded-full bg-tealmed-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-tealmed-500">View Rx</a>
+                                    @else
+                                        <span class="text-xs text-slate-400">—</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table></div></div>
+            @else
+                <div class="card p-10 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="clipboard-list" class="h-7 w-7" /></span>
+                    <p class="mt-4 font-bold text-slate-900 dark:text-white">No visits yet</p>
+                    <p class="mt-1 text-sm text-slate-500">Completed OPD visits with diagnosis and prescriptions will appear here.</p>
+                </div>
+            @endif
         </div>
 
-        {{-- Appointments (fills in Phase 2B) --}}
+        {{-- Appointments (Phase 2B) --}}
         <div x-show="tab === 'appointments'" x-cloak class="mt-4">
+            <div class="mb-3 flex justify-end">
+                @can('appointments.create')<a href="{{ route('appointments.create', ['patient_id' => $patient->id]) }}" class="btn-teal !px-4 !py-2 text-xs"><x-icon name="plus" class="h-4 w-4" /> Book Appointment</a>@endcan
+            </div>
             @if($hasAppointmentsTable && $appointments->isNotEmpty())
                 <div class="table-wrap"><div class="table-scroll"><table class="hms-table">
-                    <thead><tr><th>Appointment</th><th>Status</th></tr></thead>
+                    <thead><tr><th>Date &amp; Slot</th><th>Doctor</th><th>Type</th><th>Fee</th><th>Status</th></tr></thead>
                     <tbody>
                         @foreach($appointments as $appointment)
-                            <tr><td>#{{ $appointment->id }}</td><td>{{ $appointment->status ?? '—' }}</td></tr>
+                            <tr>
+                                <td class="whitespace-nowrap font-semibold">{{ $appointment->date->format('d-m-Y') }}<span class="block text-xs font-normal text-slate-400">{{ $appointment->slotLabel() }}</span></td>
+                                <td>{{ $appointment->doctor->name }}<span class="block text-xs text-slate-400">{{ $appointment->department?->name }}</span></td>
+                                <td>{{ \App\Models\Appointment::TYPES[$appointment->type] ?? $appointment->type }}</td>
+                                <td class="whitespace-nowrap">Rs {{ number_format($appointment->fee) }}</td>
+                                <td><span class="badge ring-1 {{ ['scheduled'=>'bg-navy-50 text-navy-700 ring-navy-100','confirmed'=>'bg-tealmed-50 text-tealmed-700 ring-tealmed-100','checked_in'=>'bg-amber-50 text-amber-700 ring-amber-100','completed'=>'bg-emerald-50 text-emerald-700 ring-emerald-100','cancelled'=>'bg-red-50 text-red-700 ring-red-100','no_show'=>'bg-slate-100 text-slate-500 ring-slate-200'][$appointment->status] ?? 'bg-slate-100 text-slate-500' }}">{{ $appointment->statusLabel() }}</span></td>
+                            </tr>
                         @endforeach
                     </tbody>
                 </table></div></div>
@@ -158,7 +190,7 @@
                 <div class="card p-10 text-center">
                     <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="calendar-days" class="h-7 w-7" /></span>
                     <p class="mt-4 font-bold text-slate-900 dark:text-white">No appointments yet</p>
-                    <p class="mt-1 text-sm text-slate-500">Appointments will appear here when booking starts in Phase 2B.</p>
+                    <p class="mt-1 text-sm text-slate-500">Book this patient's first appointment from the button above.</p>
                 </div>
             @endif
         </div>

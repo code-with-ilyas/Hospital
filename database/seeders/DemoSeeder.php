@@ -152,6 +152,135 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // ---- Phase 2B demo: today's appointments + OPD queue ----
+        if (\Illuminate\Support\Facades\Schema::hasTable('appointments')) {
+            $today = now()->toDateString();
+            $todayDow = now()->dayOfWeek;
+
+            // Make sure demo doctors have a clinic today (even on Sunday).
+            foreach (Doctor::all() as $doctor) {
+                DoctorSchedule::firstOrCreate(
+                    ['doctor_id' => $doctor->id, 'day_of_week' => $todayDow, 'start_time' => '09:00'],
+                    ['end_time' => '13:00', 'slot_duration_minutes' => 15, 'is_active' => true]
+                );
+            }
+
+            $demoDoctors = Doctor::orderBy('id')->take(3)->get();
+            $demoPatients = Patient::orderBy('id')->get();
+            $reception = User::where('email', 'receptionist@hospital.local')->first();
+            $doctorUser2 = User::where('email', 'doctor@hospital.local')->first();
+
+            $book = function (Doctor $doctor, Patient $patient, string $start, string $status = 'scheduled', ?string $type = 'consultation') use ($today, $reception) {
+                $end = \Illuminate\Support\Carbon::parse($start)->addMinutes(15)->format('H:i');
+                return \App\Models\Appointment::firstOrCreate(
+                    ['doctor_id' => $doctor->id, 'date' => $today, 'slot_start' => $start, 'patient_id' => $patient->id],
+                    [
+                        'department_id' => $doctor->department_id,
+                        'slot_end' => $end,
+                        'type' => $type,
+                        'fee' => $doctor->consultation_fee,
+                        'status' => $status,
+                        'notes' => 'Demo booking (Phase 2B)',
+                        'created_by' => $reception?->id,
+                    ]
+                );
+            };
+
+            if ($demoDoctors->count() >= 2 && $demoPatients->count() >= 6) {
+                $d1 = $demoDoctors[0]; // Dr. Ahmed Raza (Cardiology) — linked doctor user
+                $d2 = $demoDoctors[1];
+
+                // Doctor 1: one completed (prescription + paid bill), one in
+                // consultation, one waiting, plus two upcoming.
+                $completedAppt = $book($d1, $demoPatients[0], '09:00', 'completed');
+                $inConsultAppt = $book($d1, $demoPatients[1], '09:15', 'checked_in');
+                $waitingAppt = $book($d1, $demoPatients[2], '09:30', 'checked_in');
+                $book($d1, $demoPatients[3], '09:45', 'confirmed');
+                $book($d1, $demoPatients[4], '10:00', 'scheduled', 'follow_up');
+
+                $makeVisit = function (\App\Models\Appointment $appt, string $status) {
+                    $visit = \App\Models\OpdVisit::firstOrCreate(
+                        ['appointment_id' => $appt->id],
+                        [
+                            'patient_id' => $appt->patient_id,
+                            'doctor_id' => $appt->doctor_id,
+                            'visit_date' => $appt->date->toDateString(),
+                            'token_number' => 0, // replaced below on create
+                            'token' => 'TMP',
+                            'source' => 'appointment',
+                            'status' => $status,
+                            'checked_in_at' => now()->subMinutes(30),
+                        ]
+                    );
+                    if ($visit->token === 'TMP') {
+                        $next = (int) \App\Models\OpdVisit::where('doctor_id', $appt->doctor_id)
+                            ->whereDate('visit_date', $appt->date->toDateString())->max('token_number') + 1;
+                        $prefix = $appt->doctor->department ? strtoupper(mb_substr($appt->doctor->department->name, 0, 1)) : 'O';
+                        $visit->update(['token_number' => $next, 'token' => $prefix.'-'.str_pad((string) $next, 2, '0', STR_PAD_LEFT)]);
+                    }
+                    return $visit;
+                };
+
+                $completedVisit = $makeVisit($completedAppt, 'completed');
+                $completedVisit->update([
+                    'started_at' => now()->subMinutes(25),
+                    'completed_at' => now()->subMinutes(10),
+                    'chief_complaint' => 'Chest discomfort on exertion',
+                    'symptoms' => 'Mild chest tightness while climbing stairs, no radiation.',
+                    'bp_systolic' => 130, 'bp_diastolic' => 85, 'temperature' => 98.4,
+                    'pulse' => 78, 'weight' => 72.5, 'height' => 170, 'spo2' => 98, 'respiratory_rate' => 16,
+                    'diagnosis' => 'Stable angina — for further cardiac workup',
+                    'clinical_notes' => 'Advised low-salt diet, daily walk 30 minutes. ECG and lipid profile requested.',
+                    'follow_up_date' => now()->addDays(14)->toDateString(),
+                ]);
+                if (! $completedVisit->prescription()->exists()) {
+                    $rx = \App\Models\Prescription::create([
+                        'opd_visit_id' => $completedVisit->id,
+                        'patient_id' => $completedVisit->patient_id,
+                        'doctor_id' => $completedVisit->doctor_id,
+                        'created_by' => $doctorUser2?->id,
+                    ]);
+                    foreach ([
+                        ['Aspirin 75mg', '1 tablet', '1+0+0', 30, 'After breakfast'],
+                        ['Atorvastatin 20mg', '1 tablet', '0+0+1', 30, 'At bedtime'],
+                        ['Metoprolol 50mg', '1 tablet', '1+0+1', 30, 'After food'],
+                    ] as $i => [$med, $dose, $freq, $days, $inst]) {
+                        $rx->items()->create(['medicine_name' => $med, 'dosage' => $dose, 'frequency' => $freq, 'duration_days' => $days, 'instructions' => $inst, 'sort_order' => $i]);
+                    }
+                    $completedVisit->requests()->create(['type' => 'lab', 'test_name' => 'Lipid Profile', 'status' => 'pending', 'created_by' => $doctorUser2?->id]);
+                    $completedVisit->requests()->create(['type' => 'radiology', 'test_name' => 'ECG', 'status' => 'pending', 'created_by' => $doctorUser2?->id]);
+                }
+                $bill = $completedVisit->ensureBill();
+                if ($bill->status !== 'paid') {
+                    $bill->update(['paid' => $bill->total, 'status' => 'paid', 'payment_method' => 'cash', 'paid_at' => now()->subMinutes(8), 'collected_by' => $reception?->id]);
+                }
+
+                $inConsultVisit = $makeVisit($inConsultAppt, 'in_consultation');
+                $inConsultVisit->update([
+                    'started_at' => now()->subMinutes(5),
+                    'chief_complaint' => 'High blood pressure follow-up',
+                    'bp_systolic' => 150, 'bp_diastolic' => 95, 'pulse' => 82, 'temperature' => 98.2,
+                    'weight' => 68.0, 'height' => 162, 'spo2' => 97, 'respiratory_rate' => 17,
+                ]);
+
+                $waitingVisit = $makeVisit($waitingAppt, 'waiting');
+                $waitingVisit->update(['chief_complaint' => 'Palpitations since morning']);
+
+                // Doctor 2: two upcoming + one cancelled (frees the slot).
+                $book($d2, $demoPatients[5], '09:00', 'confirmed');
+                $cancelled = $book($d2, $demoPatients[0], '09:15', 'scheduled');
+                if ($cancelled->status === 'scheduled') {
+                    $cancelled->update(['status' => 'cancelled', 'cancelled_reason' => 'Patient requested another day (demo)']);
+                }
+
+                // Waiting-list entry for the freed doctor-2 slot.
+                \App\Models\AppointmentWaitlist::firstOrCreate(
+                    ['patient_id' => $demoPatients[1]->id, 'doctor_id' => $d2->id, 'preferred_date' => $today],
+                    ['department_id' => $d2->department_id, 'preferred_slot_start' => '09:15', 'note' => 'Waiting for a morning slot (demo)', 'status' => 'waiting', 'created_by' => $reception?->id]
+                );
+            }
+        }
+
         $notifications = [
             ['info', 'Welcome to the Hospital Management System', 'Phase 1 foundation is live: roles, settings, home page, login and dashboard.'],
             ['warning', 'Low stock alert (demo)', 'Paracetamol 500mg stock is below the minimum level. Pharmacy module arrives in Phase 4.'],
