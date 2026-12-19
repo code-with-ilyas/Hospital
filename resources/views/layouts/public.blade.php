@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ \App\Models\Setting::get('hospital_name') }} — {{ \App\Models\Setting::get('tagline') }}</title>
+    @include('partials.favicon')
     <meta name="description" content="{{ \App\Models\Setting::get('about_text') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

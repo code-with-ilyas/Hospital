@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? \App\Models\Setting::get('hospital_name') }} — HMS</title>
+    @include('partials.favicon')
     <script>
         if (localStorage.getItem('hms-theme') === 'dark' || (!localStorage.getItem('hms-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
@@ -159,7 +160,19 @@
                             </span>
                             <x-icon name="chevron-down" class="h-4 w-4 text-slate-400" />
                         </button>
-                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-navy-200/80 bg-white py-1 shadow-lift dark:border-navy-800 dark:bg-navy-900">
+                        <div x-show="open" x-cloak class="absolute right-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-2xl border border-navy-200/80 bg-white py-1 shadow-lift dark:border-navy-800 dark:bg-navy-900">
+                            <div class="flex items-center gap-3 border-b border-navy-100 px-4 py-3 dark:border-navy-800">
+                                @if(auth()->user()->photoUrl())
+                                    <img src="{{ auth()->user()->photoUrl() }}" class="h-11 w-11 shrink-0 rounded-full object-cover" alt="">
+                                @else
+                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-900 text-sm font-bold text-white dark:bg-white dark:text-navy-900">{{ auth()->user()->initials() }}</span>
+                                @endif
+                                <span class="min-w-0">
+                                    <span class="block truncate text-sm font-semibold text-navy-900 dark:text-white">{{ auth()->user()->name }}</span>
+                                    <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ auth()->user()->email }}</span>
+                                    <span class="mt-0.5 block text-[11px] font-semibold uppercase tracking-eyebrow text-tealmed-600">{{ auth()->user()->primaryRole() }}</span>
+                                </span>
+                            </div>
                             <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm hover:bg-navy-50 dark:hover:bg-navy-800">My Profile</a>
                             @can('settings.view')
                                 <a href="{{ route('settings.index') }}" class="block px-4 py-2.5 text-sm hover:bg-navy-50 dark:hover:bg-navy-800">Settings</a>

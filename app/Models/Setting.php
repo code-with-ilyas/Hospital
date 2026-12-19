@@ -15,6 +15,9 @@ class Setting extends Model
             'hospital_name' => 'City Care Hospital',
             'tagline' => 'Compassionate Care, Advanced Medicine',
             'logo_path' => null,
+            'favicon_path' => null,
+            'favicon_32_path' => null,
+            'apple_touch_icon_path' => null,
             'address' => 'Main Boulevard, Lahore, Pakistan',
             'phone' => '+92 42 3577 0000',
             'emergency_phone' => '1122',
@@ -48,6 +51,44 @@ class Setting extends Model
     public static function logoUrl(): ?string
     {
         $path = static::get('logo_path');
+
+        return $path ? asset('storage/'.$path) : null;
+    }
+
+    /**
+     * Browser favicon URL: the generated 32x32 PNG when available, else the
+     * uploaded favicon itself, else the built-in default mark.
+     */
+    public static function faviconUrl(): string
+    {
+        $path = static::get('favicon_32_path') ?: static::get('favicon_path');
+
+        return $path ? asset('storage/'.$path) : asset('favicon.svg');
+    }
+
+    public static function faviconType(): string
+    {
+        $path = static::get('favicon_32_path') ?: static::get('favicon_path');
+
+        return match (strtolower(pathinfo((string) $path, PATHINFO_EXTENSION))) {
+            'png' => 'image/png',
+            'ico' => 'image/x-icon',
+            'svg' => 'image/svg+xml',
+            default => 'image/svg+xml',
+        };
+    }
+
+    public static function appleTouchIconUrl(): ?string
+    {
+        $path = static::get('apple_touch_icon_path');
+
+        return $path ? asset('storage/'.$path) : null;
+    }
+
+    /** URL of the uploaded favicon file itself (for the Settings preview). */
+    public static function uploadedFaviconUrl(): ?string
+    {
+        $path = static::get('favicon_path');
 
         return $path ? asset('storage/'.$path) : null;
     }
