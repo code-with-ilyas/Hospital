@@ -534,6 +534,226 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // ---- Phase 4A demo: pharmacy stock + lab orders in every state ----
+        if (\Illuminate\Support\Facades\Schema::hasTable('medicines')) {
+            $pharmacist = User::where('email', 'pharmacist@hospital.local')->first();
+            $labTech = User::where('email', 'laboratory-technician@hospital.local')->first();
+            $pathologist = User::where('email', 'pathologist@hospital.local')->first();
+
+            $medicineDefs = [
+                // name, generic, form, strength, unit, category, sale Rs, reorder, allergy group
+                ['Panadol', 'Paracetamol', 'Tablet', '500mg', 'tablet', 'Analgesic', 15, 100, null],
+                ['Amoxil', 'Amoxicillin', 'Capsule', '250mg', 'capsule', 'Antibiotic', 25, 50, 'penicillin'],
+                ['Cefspan', 'Cefixime', 'Capsule', '200mg', 'capsule', 'Antibiotic', 92, 50, 'cephalosporin'],
+                ['Lantus', 'Insulin Glargine', 'Injection', '100 units/ml', 'vial', 'Antidiabetic', 650, 20, null],
+                ['Disprin', 'Aspirin', 'Tablet', '75mg', 'tablet', 'Antiplatelet', 5, 100, 'nsaid'],
+                ['Lipiget', 'Atorvastatin', 'Tablet', '20mg', 'tablet', 'Statin', 30, 100, null],
+                ['Lopressor', 'Metoprolol', 'Tablet', '50mg', 'tablet', 'Beta Blocker', 20, 100, null],
+                ['Rocephin', 'Ceftriaxone', 'Injection', '1g', 'vial', 'Antibiotic', 450, 30, 'cephalosporin'],
+                ['ORS', 'Oral Rehydration Salts', 'Sachet', '20.5g', 'sachet', 'Electrolyte', 40, 50, null],
+                ['Cough Relief', 'Dextromethorphan', 'Syrup', '120ml', 'bottle', 'Antitussive', 240, 20, null],
+            ];
+            $medicines = [];
+            foreach ($medicineDefs as [$name, $generic, $form, $strength, $unit, $category, $price, $reorder, $group]) {
+                $medicines[$generic] = \App\Models\Medicine::firstOrCreate(
+                    ['name' => $name, 'generic_name' => $generic],
+                    [
+                        'form' => $form, 'strength' => $strength, 'unit' => $unit, 'category' => $category,
+                        'sale_price_paisa' => $price * 100, 'reorder_level' => $reorder,
+                        'allergy_group' => $group, 'is_active' => true,
+                    ]
+                );
+            }
+
+            $batchDefs = [
+                // generic, batch, expiry offset days, qty, purchase Rs, supplier
+                ['Paracetamol', 'PCM-118', 43, 240, 8, 'ABC Pharma'],
+                ['Paracetamol', 'PCM-131', 255, 1000, 8, 'ABC Pharma'],
+                ['Amoxicillin', 'AMX-221', -19, 40, 12, 'MediSupply'],
+                ['Cefixime', 'CFX-077', 27, 85, 55, 'MediSupply'],
+                ['Insulin Glargine', 'INS-042', 193, 12, 480, 'ColdChain Ltd'],
+                ['Aspirin', 'ASP-310', 300, 600, 2, 'ABC Pharma'],
+                ['Atorvastatin', 'ATV-205', 280, 400, 18, 'ABC Pharma'],
+                ['Metoprolol', 'MET-090', 240, 350, 11, 'MediSupply'],
+                ['Ceftriaxone', 'CEF-511', 180, 120, 300, 'ColdChain Ltd'],
+                ['Oral Rehydration Salts', 'ORS-118', 120, 28, 22, 'ABC Pharma'],
+                ['Dextromethorphan', 'CRF-190', 377, 60, 140, 'MediSupply'],
+            ];
+            foreach ($batchDefs as [$generic, $batchNo, $offset, $qty, $purchase, $supplier]) {
+                \App\Models\MedicineBatch::firstOrCreate(
+                    ['medicine_id' => $medicines[$generic]->id, 'batch_number' => $batchNo],
+                    [
+                        'expiry_date' => now()->addDays($offset)->toDateString(),
+                        'quantity' => $qty, 'initial_quantity' => $qty,
+                        'purchase_price_paisa' => $purchase * 100,
+                        'supplier' => $supplier,
+                        'received_at' => now()->subDays(20)->toDateString(),
+                        'status' => 'active',
+                    ]
+                );
+            }
+
+            // OPD prescription for the penicillin-allergy demo patient:
+            // Paracetamol (safe) + Amoxicillin (allergy alert in the queue).
+            $allergyPatient = Patient::where('full_name', 'Muhammad Ahmad')->first();
+            $demoDoctor = Doctor::orderBy('id')->first();
+            if ($allergyPatient && $demoDoctor && ! \App\Models\Prescription::where('patient_id', $allergyPatient->id)->whereHas('items', fn ($q) => $q->where('medicine_name', 'like', '%Amoxicillin%'))->exists()) {
+                $visit = \App\Models\OpdVisit::createWithToken([
+                    'patient_id' => $allergyPatient->id,
+                    'doctor_id' => $demoDoctor->id,
+                    'visit_date' => now()->toDateString(),
+                    'source' => 'walk_in',
+                    'status' => 'completed',
+                    'chief_complaint' => 'Fever and throat pain',
+                    'diagnosis' => 'Acute pharyngitis',
+                    'completed_at' => now()->subMinutes(20),
+                ]);
+                $rx = \App\Models\Prescription::create([
+                    'opd_visit_id' => $visit->id, 'patient_id' => $allergyPatient->id,
+                    'doctor_id' => $demoDoctor->id, 'created_by' => $doctorUser2?->id,
+                ]);
+                $rx->items()->create(['medicine_name' => 'Paracetamol 500mg', 'medicine_id' => $medicines['Paracetamol']->id, 'quantity' => 12, 'dosage' => '1 tablet', 'frequency' => '1+1+1', 'duration_days' => 4, 'instructions' => 'After food', 'sort_order' => 0]);
+                $rx->items()->create(['medicine_name' => 'Amoxicillin 250mg', 'medicine_id' => $medicines['Amoxicillin']->id, 'quantity' => 15, 'dosage' => '1 capsule', 'frequency' => '1+1+1', 'duration_days' => 5, 'instructions' => 'Complete the course', 'sort_order' => 1]);
+                $visit->ensureBill();
+            }
+
+            // One partial dispense so the queue shows a partial state.
+            if ($pharmacist && ! \App\Models\Dispensation::exists()) {
+                \Illuminate\Support\Facades\Auth::login($pharmacist);
+                $item = \App\Models\PrescriptionItem::where('medicine_name', 'like', '%Paracetamol%')
+                    ->where('dispense_status', 'pending')->first();
+                if ($item) {
+                    try {
+                        app(\App\Services\PharmacyService::class)->dispense(
+                            medicine: $medicines['Paracetamol'],
+                            quantity: 6,
+                            patient: $item->prescription->patient,
+                            prescriptionItem: $item,
+                        );
+                    } catch (\Throwable) {
+                        // Demo seeding must never fail the whole seed run.
+                    }
+                }
+                \Illuminate\Support\Facades\Auth::logout();
+            }
+
+            // Lab catalog: CBC, Lipid Profile, LFTs, Blood Sugar (Fasting), CRP.
+            $labDefs = [
+                ['Complete Blood Count', 'CBC', 'Haematology', 'Blood', 800, 4, [
+                    ['Haemoglobin (Hb)', 'g/dL', 12.0, 15.5, 'female', 7.0, 20.0],
+                    ['WBC Count', '×10⁹/L', 4.0, 11.0, 'any', 2.0, 30.0],
+                    ['Platelets', '×10⁹/L', 150, 400, 'any', 50, 1000],
+                    ['ESR', 'mm/hr', 0, 20, 'any', null, null],
+                    ['RBC Count', '×10¹²/L', 3.8, 5.2, 'any', null, null],
+                ]],
+                ['Lipid Profile', 'LIPID', 'Biochemistry', 'Blood', 1800, 6, [
+                    ['Total Cholesterol', 'mg/dL', 0, 200, 'any', null, 300],
+                    ['Triglycerides', 'mg/dL', 0, 150, 'any', null, 500],
+                    ['HDL Cholesterol', 'mg/dL', 40, 60, 'any', null, null],
+                    ['LDL Cholesterol', 'mg/dL', 0, 130, 'any', null, null],
+                ]],
+                ['Liver Function Tests', 'LFT', 'Biochemistry', 'Blood', 1900, 6, [
+                    ['ALT (SGPT)', 'U/L', 7, 56, 'any', null, 1000],
+                    ['AST (SGOT)', 'U/L', 10, 40, 'any', null, 1000],
+                    ['Total Bilirubin', 'mg/dL', 0.1, 1.2, 'any', null, 15],
+                ]],
+                ['Blood Sugar (Fasting)', 'BSF', 'Biochemistry', 'Blood', 400, 2, [
+                    ['Glucose (Fasting)', 'mg/dL', 70, 99, 'any', 40, 400],
+                ]],
+                ['C-Reactive Protein', 'CRP', 'Serology', 'Blood', 1200, 4, [
+                    ['CRP', 'mg/L', 0, 10, 'any', null, 200],
+                ]],
+            ];
+            $labTests = [];
+            foreach ($labDefs as [$name, $code, $category, $sample, $price, $turnaround, $params]) {
+                $test = \App\Models\LabTest::firstOrCreate(['code' => $code], [
+                    'name' => $name, 'category' => $category, 'sample_type' => $sample,
+                    'price_paisa' => $price * 100, 'turnaround_hours' => $turnaround, 'is_active' => true,
+                ]);
+                $labTests[$code] = $test;
+                if ($test->parameters()->count() === 0) {
+                    foreach ($params as $i => [$pname, $unit, $min, $max, $gender, $critLow, $critHigh]) {
+                        $parameter = $test->parameters()->create([
+                            'name' => $pname, 'unit' => $unit, 'is_numeric' => true,
+                            'critical_low' => $critLow, 'critical_high' => $critHigh, 'sort_order' => $i,
+                        ]);
+                        $parameter->ranges()->create(['gender' => $gender, 'min_value' => $min, 'max_value' => $max, 'unit' => $unit]);
+                        // Haemoglobin also gets the male range (gender-specific flagging demo).
+                        if (str_contains($pname, 'Haemoglobin')) {
+                            $parameter->ranges()->create(['gender' => 'male', 'min_value' => 13.0, 'max_value' => 17.0, 'unit' => $unit]);
+                        }
+                    }
+                }
+            }
+
+            // Lab orders in every workflow state.
+            if ($labTech && $pathologist && \App\Models\LabOrder::count() === 0) {
+                $labService = app(\App\Services\LabService::class);
+                $fatima = Patient::where('full_name', 'Fatima Bibi')->first();
+                $ayesha = Patient::where('full_name', 'Ayesha Khan')->first();
+                $ali = Patient::where('full_name', 'Ali Hassan')->first();
+
+                // 1) CBC with abnormal results — awaiting Pathologist verification.
+                if ($fatima) {
+                    \Illuminate\Support\Facades\Auth::login($labTech);
+                    $order = $labService->createOrder($fatima, [$labTests['CBC']->id], $demoDoctor, 'ipd', null, $fatima->activeAdmission?->id);
+                    $item = $order->items->first();
+                    $labService->collectSample($item);
+                    $values = [];
+                    foreach ($item->test->parameters as $p) {
+                        $values[$p->id] = match (true) {
+                            str_contains($p->name, 'Haemoglobin') => '9.2',
+                            str_contains($p->name, 'WBC') => '14.5',
+                            str_contains($p->name, 'Platelets') => '245',
+                            str_contains($p->name, 'ESR') => '48',
+                            str_contains($p->name, 'RBC') => '4.1',
+                            default => '10',
+                        };
+                    }
+                    $labService->enterResults($item, $values);
+                    \Illuminate\Support\Facades\Auth::logout();
+                }
+
+                // 2) Urgent fasting sugar — sample pending.
+                if ($ayesha) {
+                    \Illuminate\Support\Facades\Auth::login($labTech);
+                    $labService->createOrder($ayesha, [$labTests['BSF']->id], $demoDoctor, 'ipd', null, $ayesha->activeAdmission?->id, 'urgent');
+                    \Illuminate\Support\Facades\Auth::logout();
+                }
+
+                // 3) Verified LFTs — visible to the doctor.
+                if ($allergyPatient) {
+                    \Illuminate\Support\Facades\Auth::login($labTech);
+                    $order = $labService->createOrder($allergyPatient, [$labTests['LFT']->id], $demoDoctor, 'opd');
+                    $item = $order->items->first();
+                    $labService->collectSample($item);
+                    $values = [];
+                    foreach ($item->test->parameters as $p) {
+                        $values[$p->id] = match (true) {
+                            str_contains($p->name, 'ALT') => '32',
+                            str_contains($p->name, 'AST') => '28',
+                            str_contains($p->name, 'Bilirubin') => '0.8',
+                            default => '10',
+                        };
+                    }
+                    $labService->enterResults($item, $values);
+                    \Illuminate\Support\Facades\Auth::login($pathologist);
+                    $labService->verify($item->fresh());
+                    \Illuminate\Support\Facades\Auth::logout();
+                }
+
+                // 4) CRP in processing.
+                if ($ali) {
+                    \Illuminate\Support\Facades\Auth::login($labTech);
+                    $order = $labService->createOrder($ali, [$labTests['CRP']->id], $demoDoctor, 'opd');
+                    $item = $order->items->first();
+                    $labService->collectSample($item);
+                    $labService->startProcessing($item->fresh());
+                    \Illuminate\Support\Facades\Auth::logout();
+                }
+            }
+        }
+
         $notifications = [
             ['info', 'Welcome to the Hospital Management System', 'Phase 1 foundation is live: roles, settings, home page, login and dashboard.'],
             ['warning', 'Low stock alert (demo)', 'Paracetamol 500mg stock is below the minimum level. Pharmacy module arrives in Phase 4.'],

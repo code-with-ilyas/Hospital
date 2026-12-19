@@ -113,6 +113,20 @@ class PatientController extends Controller
             $activeAdmission = $admissions->firstWhere(fn ($a) => $a->isActive());
         }
 
+        // Phase 4A: lab history (verified reports only — unverified results
+        // never appear on the patient record) + pharmacy dispensing history.
+        $labHistory = collect();
+        $pendingLabCount = 0;
+        $dispensations = collect();
+        if (Schema::hasTable('lab_order_items')) {
+            $labHistory = app(\App\Services\LabService::class)->verifiedItemsForPatient($patient, 15);
+            $pendingLabCount = \App\Models\LabOrderItem::whereHas('order', fn ($q) => $q->where('patient_id', $patient->id))
+                ->where('status', '!=', 'verified')->count();
+        }
+        if (Schema::hasTable('dispensations')) {
+            $dispensations = $patient->dispensations()->with(['medicine', 'batch', 'dispenser', 'bill'])->limit(20)->get();
+        }
+
         return view('patients.show', [
             'patient' => $patient,
             'visits' => $visits,
@@ -120,6 +134,9 @@ class PatientController extends Controller
             'hasAppointmentsTable' => Schema::hasTable('appointments'),
             'admissions' => $admissions,
             'activeAdmission' => $activeAdmission,
+            'labHistory' => $labHistory,
+            'pendingLabCount' => $pendingLabCount,
+            'dispensations' => $dispensations,
         ]);
     }
 

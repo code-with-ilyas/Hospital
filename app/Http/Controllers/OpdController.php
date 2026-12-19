@@ -121,10 +121,25 @@ class OpdController extends Controller
             ->whereKeyNot($visit->id)
             ->latest('visit_date')->limit(5)->get();
 
+        // Phase 4A: verified lab results for this patient (unverified ones
+        // never reach the doctor) + catalog names for the form datalists.
+        $verifiedLabItems = \Illuminate\Support\Facades\Schema::hasTable('lab_order_items')
+            ? app(\App\Services\LabService::class)->verifiedItemsForPatient($visit->patient, 5)
+            : collect();
+        $medicineNames = \Illuminate\Support\Facades\Schema::hasTable('medicines')
+            ? \App\Models\Medicine::active()->orderBy('name')->get()->map(fn ($m) => $m->generic_name ? $m->generic_name.' '.$m->strength : $m->name)->unique()->values()
+            : collect();
+        $labTestNames = \Illuminate\Support\Facades\Schema::hasTable('lab_tests')
+            ? \App\Models\LabTest::active()->orderBy('name')->pluck('name')
+            : collect();
+
         return view('opd.consultation', [
             'visit' => $visit,
             'history' => $history,
             'canConsult' => $this->canConsult($visit),
+            'verifiedLabItems' => $verifiedLabItems,
+            'medicineNames' => $medicineNames,
+            'labTestNames' => $labTestNames,
         ]);
     }
 
@@ -171,6 +186,7 @@ class OpdController extends Controller
             'medicines.*.frequency' => ['nullable', 'string', 'max:100'],
             'medicines.*.duration_days' => ['nullable', 'integer', 'min:1', 'max:365'],
             'medicines.*.instructions' => ['nullable', 'string', 'max:500'],
+            'medicines.*.quantity' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'requests' => ['nullable', 'array', 'max:10'],
             'requests.*.type' => ['nullable', 'in:lab,radiology'],
             'requests.*.test_name' => ['nullable', 'string', 'max:200'],
@@ -203,8 +219,15 @@ class OpdController extends Controller
                     'created_by' => auth()->id(),
                 ]);
                 foreach ($medicines as $i => $m) {
+                    // Phase 4A: link the row to the pharmacy catalog when the
+                    // name matches, so it lands in the dispensing queue ready.
+                    $catalogMedicine = \Illuminate\Support\Facades\Schema::hasTable('medicines')
+                        ? \App\Models\Medicine::matchByName(trim($m['medicine_name']))
+                        : null;
                     $prescription->items()->create([
                         'medicine_name' => trim($m['medicine_name']),
+                        'medicine_id' => $catalogMedicine?->id,
+                        'quantity' => $m['quantity'] ?? null,
                         'dosage' => $m['dosage'] ?? null,
                         'frequency' => $m['frequency'] ?? null,
                         'duration_days' => $m['duration_days'] ?? null,
@@ -215,13 +238,31 @@ class OpdController extends Controller
             }
 
             foreach (collect($data['requests'] ?? [])->filter(fn ($r) => ! empty(trim($r['test_name'] ?? ''))) as $r) {
-                $visit->requests()->create([
+                $opdRequest = $visit->requests()->create([
                     'type' => $r['type'] ?? 'lab',
                     'test_name' => trim($r['test_name']),
                     'notes' => $r['notes'] ?? null,
                     'status' => 'pending',
                     'created_by' => auth()->id(),
                 ]);
+
+                // Phase 4A: a lab request that matches the test catalog
+                // becomes a real lab order immediately; unmatched names stay
+                // pending in the lab inbox for manual conversion.
+                if (($r['type'] ?? 'lab') === 'lab' && \Illuminate\Support\Facades\Schema::hasTable('lab_orders')) {
+                    $labTest = \App\Models\LabTest::matchByName(trim($r['test_name']));
+                    if ($labTest) {
+                        app(\App\Services\LabService::class)->createOrder(
+                            patient: $visit->patient,
+                            testIds: [$labTest->id],
+                            doctor: $visit->doctor,
+                            source: 'opd',
+                            opdVisitId: $visit->id,
+                            notes: $r['notes'] ?? null,
+                            opdRequest: $opdRequest,
+                        );
+                    }
+                }
             }
 
             if (! empty($data['follow_up_date'])) {

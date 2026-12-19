@@ -21,8 +21,11 @@ class AccessControl
             'emergency' => ['view', 'create', 'update', 'disposition'],
             'nursing' => ['view', 'record'],
             'orders' => ['view', 'create', 'update'],
-            'pharmacy' => ['view', 'create', 'update', 'delete'],
-            'lab' => ['view', 'create', 'update', 'delete'],
+            // Phase 4A: pharmacy.dispense / pharmacy.adjust are separate so
+            // stock viewing (doctors) never implies dispensing; lab.verify is
+            // Pathologist-only (Laboratory Technician collects + enters).
+            'pharmacy' => ['view', 'create', 'update', 'delete', 'dispense', 'adjust'],
+            'lab' => ['view', 'create', 'update', 'delete', 'collect', 'results', 'verify'],
             'radiology' => ['view', 'create', 'update', 'delete'],
             'ot' => ['view', 'create', 'update', 'delete'],
             'billing' => ['view', 'create', 'update', 'delete'],
@@ -65,6 +68,7 @@ class AccessControl
             'Patient',
             'Pharmacist',
             'Laboratory Technician',
+            'Pathologist',
             'Radiologist',
             'Accountant',
             'Cashier',
@@ -82,7 +86,9 @@ class AccessControl
     {
         // Phase 3A: doctors transfer + discharge (own patients — enforced in
         // the controller) and see the bed board.
-        $clinical = ['patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'emergency.disposition', 'nursing.view', 'orders.view', 'orders.create', 'orders.update', 'lab.view', 'radiology.view', 'reports.view', 'notifications.*'];
+        // Phase 4A: doctors view pharmacy stock (never dispense) and order
+        // lab tests; lab results reach them only after Pathologist verify.
+        $clinical = ['patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'emergency.disposition', 'nursing.view', 'orders.view', 'orders.create', 'orders.update', 'pharmacy.view', 'lab.view', 'lab.create', 'radiology.view', 'reports.view', 'notifications.*'];
         $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'nursing.*', 'orders.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.view', 'hr.view', 'inventory.view', 'ambulance.view', 'insurance.view', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
 
         return [
@@ -97,8 +103,11 @@ class AccessControl
             // billing.update lets reception collect OPD payments at the desk (Phase 2B).
             'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'billing.view', 'billing.update', 'notifications.*'],
             'Patient' => ['portal.view'],
-            'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'billing.view', 'reports.view', 'notifications.*'],
-            'Laboratory Technician' => ['lab.*', 'patients.view', 'reports.view', 'notifications.*'],
+            'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'ipd.view', 'orders.view', 'billing.view', 'reports.view', 'notifications.*'],
+            // Technician collects + enters results but can NEVER verify —
+            // lab.verify belongs to the Pathologist (Lab Incharge) only.
+            'Laboratory Technician' => ['lab.view', 'lab.create', 'lab.update', 'lab.collect', 'lab.results', 'patients.view', 'reports.view', 'notifications.*'],
+            'Pathologist' => ['lab.*', 'patients.view', 'reports.view', 'notifications.*'],
             'Radiologist' => ['radiology.*', 'patients.view', 'reports.view', 'notifications.*'],
             'Accountant' => ['billing.*', 'insurance.view', 'reports.*', 'patients.view', 'notifications.*'],
             // Phase 2B: Cashier sees the OPD queue to collect OPD payments.

@@ -25,8 +25,8 @@ class Menu
                 ['label' => 'Wards & Beds', 'icon' => 'bed', 'route' => 'wards.index', 'permission' => 'wards.view'],
                 ['label' => 'Emergency', 'icon' => 'siren', 'route' => 'emergency.index', 'permission' => 'emergency.view'],
                 ['label' => 'Nursing', 'icon' => 'heart-pulse', 'route' => 'nursing.ward', 'permission' => 'nursing.view'],
-                ['label' => 'Pharmacy', 'icon' => 'pill', 'route' => 'module.pharmacy', 'permission' => 'pharmacy.view', 'phase' => 4],
-                ['label' => 'Laboratory', 'icon' => 'flask-conical', 'route' => 'module.lab', 'permission' => 'lab.view', 'phase' => 4],
+                ['label' => 'Pharmacy', 'icon' => 'pill', 'route' => 'pharmacy.index', 'permission' => 'pharmacy.view'],
+                ['label' => 'Laboratory', 'icon' => 'flask-conical', 'route' => 'lab.index', 'permission' => 'lab.view'],
                 ['label' => 'Radiology', 'icon' => 'scan', 'route' => 'module.radiology', 'permission' => 'radiology.view', 'phase' => 4],
                 ['label' => 'Operation Theatre', 'icon' => 'scissors', 'route' => 'module.ot', 'permission' => 'ot.view', 'phase' => 4],
             ],
@@ -55,8 +55,7 @@ class Menu
             // appointments + opd shipped in Phase 2B; ipd + wards shipped in
             // Phase 3A — real routes, no placeholders.
             'emergency' => ['Emergency', 3, 'Emergency registration, triage, vitals, treatment notes and emergency billing.', 'siren'],
-            'pharmacy' => ['Pharmacy', 4, 'Medicine inventory by batch and expiry, prescription dispensing, sales, returns and low-stock alerts.', 'pill'],
-            'lab' => ['Laboratory', 4, 'Test orders, sample tracking, result entry and verification, and PDF lab reports.', 'flask-conical'],
+            // pharmacy + lab shipped in Phase 4A — real routes, no placeholders.
             'radiology' => ['Radiology', 4, 'X-Ray, Ultrasound, CT and MRI requests, radiologist reporting and PDF reports.', 'scan'],
             'ot' => ['Operation Theatre', 4, 'Theatre scheduling, surgical teams, pre/post-operative notes and OT billing.', 'scissors'],
             'billing' => ['Billing & Accounts', 5, 'OPD/IPD/pharmacy/lab billing, advances, partial payments, refunds, receipts and financial reports.', 'receipt'],

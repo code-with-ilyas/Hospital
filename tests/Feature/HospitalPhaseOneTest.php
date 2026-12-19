@@ -88,13 +88,14 @@ test('patient role is redirected to the portal', function () {
     $this->actingAs($patient)->get('/portal')->assertOk()->assertSee('Patient Portal');
 });
 
-test('all 19 roles and the permission matrix are seeded', function () {
-    // 88 permissions since Phase 3B added emergency.disposition, nursing.* and orders.* (82 after Phase 3A).
-    expect(Role::count())->toBe(19)
-        ->and(Permission::count())->toBe(88);
+test('all 20 roles and the permission matrix are seeded', function () {
+    // 93 permissions since Phase 4A added pharmacy.dispense/adjust and
+    // lab.collect/results/verify, plus the Pathologist role (88 after 3B).
+    expect(Role::count())->toBe(20)
+        ->and(Permission::count())->toBe(93);
 
     $superAdmin = Role::findByName('Super Admin');
-    expect($superAdmin->permissions)->toHaveCount(88);
+    expect($superAdmin->permissions)->toHaveCount(93);
 
     $receptionist = Role::findByName('Receptionist');
     expect($receptionist->hasPermissionTo('patients.create'))->toBeTrue()
@@ -112,7 +113,10 @@ test('permissions are enforced on backend routes', function () {
     $this->actingAs($receptionist)->get('/settings')->assertForbidden();
     $this->actingAs($receptionist)->put('/settings', ['hospital_name' => 'Hacked'])->assertForbidden();
     $this->actingAs($receptionist)->get('/users')->assertForbidden();
-    $this->actingAs($receptionist)->get('/modules/pharmacy')->assertForbidden();
+    // Pharmacy shipped in Phase 4A — the real module answers, and the
+    // receptionist still has no pharmacy access.
+    $this->actingAs($receptionist)->get('/pharmacy')->assertForbidden();
+    $this->actingAs($receptionist)->get('/modules/pharmacy')->assertNotFound();
     // Patients shipped in Phase 2A — the placeholder route is gone, the real module answers.
     $this->actingAs($receptionist)->get('/patients')->assertOk();
     $this->actingAs($receptionist)->get('/modules/patients')->assertNotFound();
@@ -227,7 +231,10 @@ test('demo seeder does not run in production or without the flag', function () {
 test('placeholder module pages render with their phase', function () {
     $admin = makeUser('Super Admin');
 
-    $this->actingAs($admin)->get('/modules/pharmacy')->assertOk()->assertSee('Phase 4');
+    // Pharmacy + Lab shipped in Phase 4A; Radiology is still a Phase 4 placeholder.
+    $this->actingAs($admin)->get('/pharmacy')->assertOk()->assertSee('Pharmacy — Dispensing');
+    $this->actingAs($admin)->get('/lab')->assertOk()->assertSee('Laboratory');
+    $this->actingAs($admin)->get('/modules/radiology')->assertOk()->assertSee('Phase 4');
     $this->actingAs($admin)->get('/modules/billing')->assertOk()->assertSee('Phase 5');
     $this->actingAs($admin)->get('/modules/unknown')->assertNotFound();
 });

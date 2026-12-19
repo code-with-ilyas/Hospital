@@ -166,12 +166,32 @@ class AdmissionController extends Controller
             ],
         ]);
 
+        // Phase 4A: lab orders for this admission (verified results only
+        // carry values; pending orders show status, never unverified data).
+        $labOrders = collect();
+        $verifiedLabItems = collect();
+        $labTests = collect();
+        $medicineNames = collect();
+        if (\Illuminate\Support\Facades\Schema::hasTable('lab_orders')) {
+            $labOrders = $admission->labOrders()->with(['items.test', 'doctor'])->limit(10)->get();
+            $verifiedLabItems = app(\App\Services\LabService::class)->verifiedItemsForPatient($admission->patient, 5);
+            $labTests = \App\Models\LabTest::active()->orderBy('name')->get();
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('medicines')) {
+            $medicineNames = \App\Models\Medicine::active()->orderBy('name')->get()
+                ->map(fn ($m) => $m->generic_name ? $m->generic_name.' '.$m->strength : $m->name)->unique()->values();
+        }
+
         return view('admissions.show', [
             'admission' => $admission,
             'canDischarge' => $this->canDischarge($admission),
             'vitalsChart' => $vitalsChart,
             'vitalsOverdue' => \App\Models\NursingVital::isOverdueFor($admission),
             'ioTotals' => \App\Models\IntakeOutputRecord::dailyTotals($admission->id),
+            'labOrders' => $labOrders,
+            'verifiedLabItems' => $verifiedLabItems,
+            'labTests' => $labTests,
+            'medicineNames' => $medicineNames,
         ]);
     }
 

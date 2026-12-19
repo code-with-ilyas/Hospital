@@ -95,6 +95,75 @@
             </div>
 
             @include('admissions._nursing')
+
+            {{-- Phase 4A: Laboratory — verified results + order a test --}}
+            <div class="card p-6" id="lab">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-bold text-slate-900 dark:text-white">Laboratory</h2>
+                    @can('lab.view')<a href="{{ route('lab.index') }}" class="btn-ghost !px-3 !py-1.5 text-xs">Lab Board</a>@endcan
+                </div>
+                <div class="teal-rule !mt-2"></div>
+                <p class="mt-2 text-xs text-slate-500">Results appear here only after Pathologist verification. Pending orders show status only.</p>
+
+                @if(($verifiedLabItems ?? collect())->isNotEmpty())
+                    <div class="mt-4 space-y-3">
+                        @foreach($verifiedLabItems as $labItem)
+                            <div class="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white">{{ $labItem->test->name }}</p>
+                                    <span class="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">Verified {{ $labItem->verified_at->format('d-m-Y g:i A') }}</span>
+                                    @if($labItem->has_critical)<span class="badge bg-red-600 text-white ring-red-600">CRITICAL</span>@endif
+                                    <a href="{{ route('lab.orders.report', $labItem->order) }}" target="_blank" class="ml-auto btn-ghost !px-3 !py-1.5 text-xs"><x-icon name="printer" class="h-3.5 w-3.5" /> Report</a>
+                                </div>
+                                <div class="mt-2 flex flex-wrap gap-1.5">
+                                    @foreach($labItem->results as $result)
+                                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold ring-1 {{ $result->flagBadgeClasses() }}">{{ $result->parameter_name }}: {{ $result->value }}{{ $result->unit ? ' '.$result->unit : '' }}@if($result->isAbnormal()) {{ $result->flagLabel() }}@endif</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if(($labOrders ?? collect())->isNotEmpty())
+                    <div class="mt-4 space-y-2">
+                        @foreach($labOrders as $labOrder)
+                            <div class="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-4 py-2.5 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
+                                <span class="text-sm font-semibold">{{ $labOrder->order_number }}</span>
+                                <span class="text-xs text-slate-500">{{ $labOrder->items->map(fn ($i) => $i->test->name)->implode(', ') }}</span>
+                                <span class="badge ring-1 {{ $labOrder->statusBadgeClasses() }}">{{ $labOrder->statusLabel() }}</span>
+                                @can('lab.view')<a href="{{ route('lab.orders.show', $labOrder) }}" class="ml-auto text-xs font-semibold text-tealmed-700 hover:underline">Open</a>@endcan
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="mt-3 text-sm text-slate-500">No lab orders for this admission yet.</p>
+                @endif
+
+                @if($admission->isActive())
+                    @can('lab.create')
+                        <form method="POST" action="{{ route('lab.orders.store') }}" class="mt-5 border-t border-slate-100 pt-5 dark:border-navy-800">
+                            @csrf
+                            <input type="hidden" name="patient_id" value="{{ $admission->patient_id }}">
+                            <input type="hidden" name="admission_id" value="{{ $admission->id }}">
+                            <input type="hidden" name="doctor_id" value="{{ $admission->doctor_id }}">
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Order Lab Test</h3>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-3">
+                                <div class="sm:col-span-2"><label class="hms-label">Tests *</label>
+                                    <select name="test_ids[]" multiple required class="hms-input" size="4">
+                                        @foreach($labTests ?? [] as $t)<option value="{{ $t->id }}">{{ $t->name }} — {{ $t->priceLabel() }}</option>@endforeach
+                                    </select>
+                                    <p class="mt-1 text-xs text-slate-400">Hold Ctrl/Cmd to select multiple tests.</p>
+                                </div>
+                                <div><label class="hms-label">Priority</label>
+                                    <select name="priority" class="hms-input"><option value="routine">Routine</option><option value="urgent">Urgent</option></select>
+                                    <button class="btn-teal mt-3 w-full justify-center">Order Test</button>
+                                </div>
+                            </div>
+                        </form>
+                    @endcan
+                @endif
+            </div>
         </div>
 
         <div class="space-y-6">

@@ -139,15 +139,24 @@ class NursingController extends Controller
             'frequency' => ['required', Rule::in(array_keys(DoctorOrder::FREQUENCIES))],
             'instructions' => ['nullable', 'string', 'max:1000'],
             'start_at' => ['nullable', 'date'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:10000'],
         ]);
 
         $user = auth()->user();
         $doctor = Doctor::where('user_id', $user->id)->first() ?? $admission->doctor;
 
+        // Phase 4A: link to the pharmacy catalog so the order joins the
+        // dispensing queue; quantity blank = one unit per MAR dose.
+        $catalogMedicine = \Illuminate\Support\Facades\Schema::hasTable('medicines')
+            ? \App\Models\Medicine::matchByName($data['medicine'])
+            : null;
+
         $order = DoctorOrder::create([
             'admission_id' => $admission->id,
             'doctor_id' => $doctor?->id,
             'medicine' => $data['medicine'],
+            'medicine_id' => $catalogMedicine?->id,
+            'quantity' => $data['quantity'] ?? null,
             'dose' => $data['dose'],
             'frequency' => $data['frequency'],
             'instructions' => $data['instructions'] ?? null,

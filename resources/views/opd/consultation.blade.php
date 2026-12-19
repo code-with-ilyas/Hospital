@@ -104,11 +104,12 @@
                     <div class="mt-4 space-y-3">
                         <template x-for="(row, i) in medicines" :key="i">
                             <div class="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
-                                <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                                    <div class="lg:col-span-2"><label class="hms-label">Medicine</label><input :name="`medicines[${i}][medicine_name]`" x-model="row.medicine_name" class="hms-input" placeholder="e.g. Paracetamol 500mg"></div>
+                                <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+                                    <div class="lg:col-span-2"><label class="hms-label">Medicine</label><input :name="`medicines[${i}][medicine_name]`" x-model="row.medicine_name" list="medicine-names" class="hms-input" placeholder="e.g. Paracetamol 500mg"></div>
                                     <div><label class="hms-label">Dosage</label><input :name="`medicines[${i}][dosage]`" x-model="row.dosage" class="hms-input" placeholder="1 tablet"></div>
                                     <div><label class="hms-label">Frequency</label><input :name="`medicines[${i}][frequency]`" x-model="row.frequency" class="hms-input" placeholder="1+0+1"></div>
                                     <div><label class="hms-label">Days</label><input :name="`medicines[${i}][duration_days]`" x-model="row.duration_days" type="number" min="1" class="hms-input" placeholder="5"></div>
+                                    <div><label class="hms-label">Qty (pharmacy)</label><input :name="`medicines[${i}][quantity]`" x-model="row.quantity" type="number" min="1" class="hms-input" placeholder="Auto"></div>
                                 </div>
                                 <div class="mt-2 flex gap-2">
                                     <input :name="`medicines[${i}][instructions]`" x-model="row.instructions" class="hms-input" placeholder="Instructions: after food, at bedtime…">
@@ -116,7 +117,9 @@
                                 </div>
                             </div>
                         </template>
-                        <button type="button" @click="medicines.push({ medicine_name: '', dosage: '', frequency: '', duration_days: '', instructions: '' })" class="btn-ghost w-full"><x-icon name="plus" class="h-4 w-4" /> Add Medicine</button>
+                        <button type="button" @click="medicines.push({ medicine_name: '', dosage: '', frequency: '', duration_days: '', quantity: '', instructions: '' })" class="btn-ghost w-full"><x-icon name="plus" class="h-4 w-4" /> Add Medicine</button>
+                        <datalist id="medicine-names">@foreach($medicineNames ?? [] as $name)<option value="{{ $name }}">@endforeach</datalist>
+                        <p class="text-xs text-slate-400">Medicines matching the pharmacy catalog go straight to the dispensing queue. Qty blank = frequency × days.</p>
                     </div>
 
                     <h3 class="mt-8 font-bold text-slate-900 dark:text-white">Lab / Radiology Requests</h3><div class="teal-rule !mt-2"></div>
@@ -124,13 +127,14 @@
                         <template x-for="(row, i) in requests" :key="i">
                             <div class="flex flex-wrap gap-2">
                                 <select :name="`requests[${i}][type]`" x-model="row.type" class="hms-input w-auto"><option value="lab">Laboratory</option><option value="radiology">Radiology</option></select>
-                                <input :name="`requests[${i}][test_name]`" x-model="row.test_name" class="hms-input min-w-[180px] flex-1" placeholder="Test name: CBC, Chest X-Ray…">
+                                <input :name="`requests[${i}][test_name]`" x-model="row.test_name" list="lab-test-names" class="hms-input min-w-[180px] flex-1" placeholder="Test name: CBC, Chest X-Ray…">
                                 <input :name="`requests[${i}][notes]`" x-model="row.notes" class="hms-input min-w-[140px] flex-1" placeholder="Notes (optional)">
                                 <button type="button" @click="requests.splice(i, 1)" class="shrink-0 rounded-xl px-3 text-red-600 ring-1 ring-red-100 hover:bg-red-50 dark:ring-red-900" title="Remove"><x-icon name="trash-2" class="h-4 w-4" /></button>
                             </div>
                         </template>
                         <button type="button" @click="requests.push({ type: 'lab', test_name: '', notes: '' })" class="btn-ghost w-full"><x-icon name="plus" class="h-4 w-4" /> Add Test Request</button>
-                        <p class="text-xs text-slate-400">Requests are saved as pending — the Lab &amp; Radiology modules process them in Phase 4.</p>
+                        <datalist id="lab-test-names">@foreach($labTestNames ?? [] as $name)<option value="{{ $name }}">@endforeach</datalist>
+                        <p class="text-xs text-slate-400">Lab tests matching the catalog become lab orders immediately. Results appear here after Pathologist verification.</p>
                     </div>
 
                     <div class="mt-6 max-w-xs">
@@ -165,10 +169,12 @@
                     </div>
                     <div class="teal-rule !mt-2"></div>
                     <div class="mt-4 overflow-x-auto"><table class="hms-table">
-                        <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Days</th><th>Instructions</th></tr></thead>
+                        <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Days</th><th>Pharmacy</th><th>Instructions</th></tr></thead>
                         <tbody>
                             @foreach($visit->prescription->items as $item)
-                                <tr><td class="font-semibold">{{ $item->medicine_name }}</td><td>{{ $item->dosage ?: '—' }}</td><td>{{ $item->frequency ?: '—' }}</td><td>{{ $item->duration_days ?: '—' }}</td><td>{{ $item->instructions ?: '—' }}</td></tr>
+                                <tr><td class="font-semibold">{{ $item->medicine_name }}</td><td>{{ $item->dosage ?: '—' }}</td><td>{{ $item->frequency ?: '—' }}</td><td>{{ $item->duration_days ?: '—' }}</td>
+                                <td><span class="badge ring-1 {{ $item->dispense_status === 'dispensed' ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : ($item->dispense_status === 'partial' ? 'bg-amber-50 text-amber-700 ring-amber-100' : 'bg-slate-100 text-slate-500 ring-slate-200') }}">{{ $item->dispenseStatusLabel() }}@if($item->dispense_status === 'partial') ({{ $item->dispensed_quantity }}/{{ $item->prescribedQuantity() }})@endif</span></td>
+                                <td>{{ $item->instructions ?: '—' }}</td></tr>
                             @endforeach
                         </tbody>
                     </table></div>
@@ -184,6 +190,32 @@
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon :name="$req->type === 'lab' ? 'flask-conical' : 'scan'" class="h-5 w-5" /></span>
                                 <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">{{ $req->test_name }}</p><p class="text-xs text-slate-500">{{ \App\Models\OpdRequest::TYPES[$req->type] ?? $req->type }}@if($req->notes) · {{ $req->notes }}@endif</p></div>
                                 <span class="badge bg-amber-50 text-amber-700 ring-1 ring-amber-100">{{ ucfirst($req->status) }}</span>
+                                @if($req->lab_order_id)<a href="{{ route('lab.orders.show', $req->lab_order_id) }}" class="btn-ghost !px-3 !py-1.5 text-xs">Lab Order</a>@endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            {{-- Phase 4A: verified lab results (unverified never shown to doctors) --}}
+            @if(($verifiedLabItems ?? collect())->isNotEmpty())
+                <div class="card p-6">
+                    <h2 class="font-bold text-slate-900 dark:text-white">Verified Lab Results</h2><div class="teal-rule !mt-2"></div>
+                    <p class="mt-2 text-xs text-slate-500">Only Pathologist-verified reports appear here.</p>
+                    <div class="mt-4 space-y-3">
+                        @foreach($verifiedLabItems as $labItem)
+                            <div class="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white">{{ $labItem->test->name }}</p>
+                                    <span class="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">Verified {{ $labItem->verified_at->format('d-m-Y g:i A') }}</span>
+                                    @if($labItem->has_critical)<span class="badge bg-red-600 text-white ring-red-600">CRITICAL</span>@endif
+                                    <a href="{{ route('lab.orders.report', $labItem->order) }}" target="_blank" class="ml-auto btn-ghost !px-3 !py-1.5 text-xs"><x-icon name="printer" class="h-3.5 w-3.5" /> Report</a>
+                                </div>
+                                <div class="mt-2 flex flex-wrap gap-1.5">
+                                    @foreach($labItem->results as $result)
+                                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold ring-1 {{ $result->flagBadgeClasses() }}">{{ $result->parameter_name }}: {{ $result->value }}{{ $result->unit ? ' '.$result->unit : '' }}@if($result->isAbnormal()) {{ $result->flagLabel() }}@endif</span>
+                                    @endforeach
+                                </div>
                             </div>
                         @endforeach
                     </div>
