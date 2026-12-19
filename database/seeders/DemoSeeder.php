@@ -1031,6 +1031,72 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // ---- Phase 5B demo: HR/payroll + general inventory ----
+        if (\Illuminate\Support\Facades\Schema::hasTable('hr_employees') && ! \App\Models\HrEmployee::exists()) {
+            $hrUser = User::where('email', 'hr-manager@hospital.local')->first();
+            $invUser = User::where('email', 'inventory-manager@hospital.local')->first();
+            $adminUser = User::where('email', 'hospital-administrator@hospital.local')->first();
+            $shift = \App\Models\HrShift::where('name', 'Morning')->first();
+            $demoDoctors = Doctor::orderBy('id')->take(2)->get();
+            foreach ($demoDoctors as $i => $demoDoctor) {
+                $demoDoctor->update(['commission_percent' => $i === 0 ? 20 : 10]);
+                \App\Models\HrEmployee::create([
+                    'name' => $demoDoctor->name, 'doctor_id' => $demoDoctor->id, 'user_id' => $demoDoctor->user_id,
+                    'department_id' => $demoDoctor->department_id, 'designation' => $i === 0 ? 'Consultant' : 'Medical Officer',
+                    'joining_date' => now()->subMonths(8)->toDateString(), 'shift_id' => $shift?->id,
+                    'basic_salary_paisa' => $i === 0 ? 18000000 : 12000000, 'house_allowance_paisa' => 2000000,
+                    'bank_name' => 'Demo Bank', 'bank_account_title' => $demoDoctor->name, 'bank_account_number' => '000111222333',
+                    'is_active' => true, 'created_by' => $hrUser?->id,
+                ]);
+            }
+            foreach ([
+                ['Nurse Ayesha Raza', 'Staff Nurse', 'Nursing', 6500000],
+                ['Ali Hamza', 'Cashier', 'Accounts', 5500000],
+                ['Fatima Noor', 'Lab Technician', 'Laboratory', 5800000],
+                ['Ward Boy Imran', 'Ward Boy', 'Wards', 4000000],
+            ] as [$name, $designation, $dept, $basic]) {
+                \App\Models\HrEmployee::create([
+                    'name' => $name, 'designation' => $designation, 'department_text' => $dept,
+                    'joining_date' => now()->subMonths(5)->toDateString(), 'shift_id' => $shift?->id,
+                    'basic_salary_paisa' => $basic, 'medical_allowance_paisa' => 500000,
+                    'is_active' => true, 'created_by' => $hrUser?->id,
+                ]);
+            }
+            if ($hrUser) {
+                $rows = [];
+                foreach (\App\Models\HrEmployee::all() as $emp) {
+                    $rows[$emp->id] = ['status' => $emp->name === 'Ward Boy Imran' ? 'absent' : 'present'];
+                }
+                app(\App\Services\HrService::class)->markAttendance(now()->toDateString(), $rows, $hrUser);
+                $nurseEmp = \App\Models\HrEmployee::where('name', 'Nurse Ayesha Raza')->first();
+                if ($nurseEmp) {
+                    app(\App\Services\HrService::class)->requestLeave($nurseEmp, 'casual', now()->addDays(3)->toDateString(), now()->addDays(4)->toDateString(), 'Family work (demo)', $hrUser);
+                }
+                app(\App\Services\PayrollService::class)->generate(now()->year, now()->month, $hrUser);
+            }
+            if ($invUser) {
+                $supplier = \App\Models\InvSupplier::create(['name' => 'MedSupply Ltd', 'contact_person' => 'Bilal Ahmed', 'phone' => '0300-1112223', 'is_active' => true]);
+                \App\Models\InvSupplier::create(['name' => 'BioTech PK', 'phone' => '0321-4445556', 'is_active' => true]);
+                $mainStore = \App\Models\InvStore::where('name', 'Main Store')->first();
+                $inventory = app(\App\Services\InventoryService::class);
+                $gloves = \App\Models\InvItem::create(['code' => 'SG-M-001', 'name' => 'Surgical Gloves (M)', 'category' => 'Surgical', 'unit' => 'pairs', 'reorder_level' => 200, 'is_active' => true]);
+                $cannula = \App\Models\InvItem::create(['code' => 'IV-20G', 'name' => 'IV Cannula 20G', 'category' => 'Surgical', 'unit' => 'pcs', 'reorder_level' => 100, 'is_active' => true]);
+                $paper = \App\Models\InvItem::create(['code' => 'ST-A4', 'name' => 'A4 Paper (Ream)', 'category' => 'Stationery', 'unit' => 'ream', 'reorder_level' => 10, 'is_active' => true]);
+                if ($mainStore) {
+                    $inventory->openingStock($gloves, $mainStore->id, 40, 45000, 'Demo opening count', $invUser);
+                    $inventory->openingStock($cannula, $mainStore->id, 320, 12000, 'Demo opening count', $invUser);
+                    $inventory->openingStock($paper, $mainStore->id, 48, 95000, 'Demo opening count', $invUser);
+                    $po = \App\Models\InvPurchaseOrder::create(['supplier_id' => $supplier->id, 'status' => 'draft', 'order_date' => now()->toDateString(), 'created_by' => $invUser->id]);
+                    $po->items()->create(['item_id' => $gloves->id, 'quantity' => 500, 'rate_paisa' => 45000]);
+                    $po->recalculateTotal();
+                    $inventory->submitPo($po, $invUser);
+                    if ($adminUser) {
+                        $inventory->approvePo($po->fresh(), $adminUser);
+                    }
+                }
+            }
+        }
+
         $notifications = [
             ['info', 'Welcome to the Hospital Management System', 'Phase 1 foundation is live: roles, settings, home page, login and dashboard.'],
             ['warning', 'Low stock alert (demo)', 'Paracetamol 500mg stock is below the minimum level. Pharmacy module arrives in Phase 4.'],

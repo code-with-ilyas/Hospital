@@ -17,7 +17,7 @@
         @endif
     </div>
     <p class="kpi-value mt-4">
-        @if(!empty($kpi['money'])) Rs {{ number_format($kpi['value']) }} @else {{ number_format($kpi['value']) }} @endif
+        @if(!empty($kpi['money'])) Rs {{ number_format($kpi['value']) }} @elseif(is_numeric($kpi['value'])) {{ number_format($kpi['value']) }} @else {{ $kpi['value'] }} @endif
     </p>
     <p class="mt-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ $kpi['label'] }}</p>
     <div class="teal-rule !mt-3 !w-8"></div>

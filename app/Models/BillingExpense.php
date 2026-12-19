@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Hospital expense. Receipt files live on the private disk only. */
 class BillingExpense extends Model
 {
-    public const CATEGORIES = ['Utilities', 'Medical Supplies', 'Office', 'Fuel', 'Maintenance', 'Salaries', 'Other'];
+    public const CATEGORIES = ['Utilities', 'Medical Supplies', 'Inventory Purchases', 'Office', 'Fuel', 'Maintenance', 'Salaries', 'Other'];
 
     public const METHODS = ['cash' => 'Cash', 'card' => 'Card', 'bank' => 'Bank Transfer', 'online' => 'Online'];
 

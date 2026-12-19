@@ -25,6 +25,7 @@ class StoreDoctorRequest extends FormRequest
             'qualifications' => ['nullable', 'string', 'max:200'],
             'photo' => ['nullable', 'image', 'max:2048'],
             'consultation_fee' => ['nullable', 'numeric', 'min:0'],
+            'commission_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'experience_years' => ['nullable', 'integer', 'min:0', 'max:60'],
             'bio' => ['nullable', 'string', 'max:1000'],
             'is_featured' => ['nullable', 'boolean'],
@@ -40,6 +41,7 @@ class StoreDoctorRequest extends FormRequest
             'is_available' => $this->boolean('is_available'),
             'is_active' => $this->boolean('is_active'),
             'consultation_fee' => $this->input('consultation_fee') ?: 0,
+            'commission_percent' => $this->input('commission_percent') ?: 0,
             'experience_years' => $this->input('experience_years') ?: 0,
         ]);
     }

@@ -33,8 +33,11 @@ class Menu
             'Operations' => [
                 ['label' => 'Billing', 'icon' => 'receipt', 'route' => 'billing.index', 'permission' => 'billing.view'],
                 ['label' => 'Accounts', 'icon' => 'banknote', 'route' => 'accounts.index', 'permission_any' => ['billing.collect', 'billing.manage']],
-                ['label' => 'HR & Staff', 'icon' => 'briefcase', 'route' => 'module.hr', 'permission' => 'hr.view', 'phase' => 5],
-                ['label' => 'Inventory', 'icon' => 'package', 'route' => 'module.inventory', 'permission' => 'inventory.view', 'phase' => 5],
+                ['label' => 'HR & Staff', 'icon' => 'briefcase', 'route' => 'hr.index', 'permission' => 'hr.view'],
+                ['label' => 'Payroll', 'icon' => 'wallet', 'route' => 'hr.payroll.index', 'permission' => 'hr.payroll'],
+                ['label' => 'My Payslips', 'icon' => 'receipt', 'route' => 'hr.my-payslips', 'doctor_only' => true],
+                ['label' => 'Inventory', 'icon' => 'package', 'route' => 'inventory.index', 'permission' => 'inventory.view'],
+                ['label' => 'Purchase Orders', 'icon' => 'clipboard-list', 'route' => 'inventory.purchase-orders.index', 'permission' => 'inventory.view'],
                 ['label' => 'Ambulance', 'icon' => 'ambulance', 'route' => 'module.ambulance', 'permission' => 'ambulance.view', 'phase' => 6],
                 ['label' => 'Insurance', 'icon' => 'shield-check', 'route' => 'module.insurance', 'permission' => 'insurance.view', 'phase' => 6],
                 ['label' => 'Reports & Analytics', 'icon' => 'bar-chart-3', 'route' => 'module.reports', 'permission' => 'reports.view', 'phase' => 7],
@@ -58,9 +61,8 @@ class Menu
             'emergency' => ['Emergency', 3, 'Emergency registration, triage, vitals, treatment notes and emergency billing.', 'siren'],
             // pharmacy + lab shipped in Phase 4A, radiology + OT in Phase 4B
             // — real routes, no placeholders.
-            // billing + accounts shipped in Phase 5A — real routes, no placeholder.
-            'hr' => ['HR & Staff', 5, 'Employee records, attendance, shifts, leave, payroll and salary slips.', 'briefcase'],
-            'inventory' => ['Inventory & Procurement', 5, 'Medical equipment, supplies, purchase orders, goods receiving and stock valuation.', 'package'],
+            // billing + accounts shipped in Phase 5A; hr/payroll + inventory
+            // shipped in Phase 5B — real routes, no placeholders.
             'ambulance' => ['Ambulance', 6, 'Ambulance fleet, drivers, dispatch records, trip history and charges.', 'ambulance'],
             'insurance' => ['Insurance', 6, 'Insurance companies, patient policies, claims and outstanding claim reports.', 'shield-check'],
             'reports' => ['Reports & Analytics', 7, 'Department-wise reports with date filters, PDF/Excel export and print.', 'bar-chart-3'],

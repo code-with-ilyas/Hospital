@@ -18,7 +18,7 @@
     </x-slot>
 
     <div x-data="{ modal: false, editing: null, form: {} }"
-         @open-doctor-modal.window="modal = true; editing = null; form = { name:'', specialization:'', department_id:'', user_id:'', qualifications:'', consultation_fee:0, experience_years:0, bio:'', is_featured:false, is_available:true, is_active:true }">
+         @open-doctor-modal.window="modal = true; editing = null; form = { name:'', specialization:'', department_id:'', user_id:'', qualifications:'', consultation_fee:0, commission_percent:0, experience_years:0, bio:'', is_featured:false, is_available:true, is_active:true }">
 
         <form method="GET" class="mb-4 flex flex-wrap gap-2">
             <div class="relative w-full max-w-sm">
@@ -60,7 +60,7 @@
                         <span class="inline-flex gap-1">
                             <a href="{{ route('doctors.show', $doctor) }}" title="View profile, schedule & leave" class="rounded-lg p-2 text-tealmed-600 hover:bg-tealmed-50 dark:hover:bg-navy-800"><x-icon name="eye" class="h-4 w-4" /></a>
                             @can('doctors.update')
-                                <button @click="modal = true; editing = {{ $doctor->id }}; form = @js($doctor->only(['name','specialization','department_id','user_id','qualifications','consultation_fee','experience_years','bio','is_featured','is_available','is_active']))"
+                                <button @click="modal = true; editing = {{ $doctor->id }}; form = @js($doctor->only(['name','specialization','department_id','user_id','qualifications','consultation_fee','commission_percent','experience_years','bio','is_featured','is_available','is_active']))"
                                         class="rounded-lg p-2 text-medical-600 hover:bg-medical-50 dark:hover:bg-navy-800"><x-icon name="pencil" class="h-4 w-4" /></button>
                             @endcan
                             @can('doctors.delete')
@@ -127,6 +127,11 @@
                     <div>
                         <label class="hms-label">Consultation Fee (Rs)</label>
                         <input name="consultation_fee" type="number" step="0.01" min="0" x-model="form.consultation_fee" class="hms-input">
+                    </div>
+                    <div>
+                        <label class="hms-label">Commission % (on collected billing)</label>
+                        <input name="commission_percent" type="number" step="0.01" min="0" max="100" x-model="form.commission_percent" class="hms-input">
+                        <p class="mt-1 text-xs text-slate-400">Payroll commission is calculated only on amounts actually collected (baqaya earns nothing). 0 = salary only.</p>
                     </div>
                     <div>
                         <label class="hms-label">Experience (years)</label>

@@ -30,6 +30,10 @@ use App\Http\Controllers\RadiologyController;
 use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BillingServiceController;
+use App\Http\Controllers\HrController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PurchaseOrderController;
 use App\Support\Menu;
 use Illuminate\Support\Facades\Route;
 
@@ -502,6 +506,84 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:billing.manage')->name('accounts.expenses.receipt');
         Route::post('/accounts/opening-balances', [AccountsController::class, 'storeOpening'])->name('accounts.opening.store');
         Route::post('/accounts/closings', [AccountsController::class, 'storeClosing'])->name('accounts.closing.store');
+    });
+
+    // HR & Staff (Phase 5B): salary/bank data needs hr.salary_view; payroll
+    // finalize is HR/Admin, unlock is Admin-only. Doctors reach only their
+    // own payslips/performance (controller-scoped, no hr.* permission).
+    Route::middleware('permission:hr.view')->group(function () {
+        Route::get('/hr', [HrController::class, 'index'])->name('hr.index');
+        Route::get('/hr/employees/create', [HrController::class, 'create'])->middleware('permission:hr.create')->name('hr.employees.create');
+        Route::post('/hr/employees', [HrController::class, 'store'])->middleware('permission:hr.create')->name('hr.employees.store');
+        Route::get('/hr/employees/{employee}', [HrController::class, 'show'])->name('hr.employees.show');
+        Route::get('/hr/employees/{employee}/edit', [HrController::class, 'edit'])->middleware('permission:hr.update')->name('hr.employees.edit');
+        Route::put('/hr/employees/{employee}', [HrController::class, 'update'])->middleware('permission:hr.update')->name('hr.employees.update');
+        Route::delete('/hr/employees/{employee}', [HrController::class, 'destroy'])->middleware('permission:hr.delete')->name('hr.employees.destroy');
+        Route::get('/hr/shifts', [HrController::class, 'shifts'])->name('hr.shifts');
+        Route::post('/hr/shifts', [HrController::class, 'storeShift'])->middleware('permission:hr.create')->name('hr.shifts.store');
+        Route::put('/hr/shifts/{shift}', [HrController::class, 'updateShift'])->middleware('permission:hr.update')->name('hr.shifts.update');
+        Route::get('/hr/attendance', [HrController::class, 'attendance'])->middleware('permission:hr.attendance')->name('hr.attendance');
+        Route::post('/hr/attendance', [HrController::class, 'storeAttendance'])->middleware('permission:hr.attendance')->name('hr.attendance.store');
+        Route::get('/hr/leaves', [HrController::class, 'leaves'])->name('hr.leaves');
+        Route::post('/hr/leaves', [HrController::class, 'storeLeave'])->middleware('permission:hr.create')->name('hr.leaves.store');
+        Route::post('/hr/leaves/{leave}/approve', [HrController::class, 'approveLeave'])->middleware('permission:hr.leave_approve')->name('hr.leaves.approve');
+        Route::post('/hr/leaves/{leave}/reject', [HrController::class, 'rejectLeave'])->middleware('permission:hr.leave_approve')->name('hr.leaves.reject');
+        Route::post('/hr/leaves/{leave}/cancel', [HrController::class, 'cancelLeave'])->middleware('permission:hr.leave_approve')->name('hr.leaves.cancel');
+    });
+    Route::middleware('permission:hr.payroll')->group(function () {
+        Route::get('/hr/payroll', [PayrollController::class, 'index'])->name('hr.payroll.index');
+        Route::post('/hr/payroll/generate', [PayrollController::class, 'generate'])->name('hr.payroll.generate');
+        Route::get('/hr/payroll/{payroll}', [PayrollController::class, 'show'])->name('hr.payroll.show');
+        Route::post('/hr/payroll/{payroll}/regenerate', [PayrollController::class, 'regenerate'])->name('hr.payroll.regenerate');
+        Route::post('/hr/payroll/{payroll}/adjustments', [PayrollController::class, 'storeAdjustment'])->name('hr.payroll.adjustments.store');
+        Route::delete('/hr/payroll/{payroll}/adjustments/{adjustment}', [PayrollController::class, 'destroyAdjustment'])->name('hr.payroll.adjustments.destroy');
+        Route::post('/hr/payroll/{payroll}/finalize', [PayrollController::class, 'finalize'])->middleware('permission:hr.payroll_finalize')->name('hr.payroll.finalize');
+        Route::post('/hr/payroll/{payroll}/unlock', [PayrollController::class, 'unlock'])->middleware('permission:hr.payroll_unlock')->name('hr.payroll.unlock');
+        Route::post('/hr/payslips/{payslip}/pay', [PayrollController::class, 'pay'])->middleware('permission:hr.payroll_pay')->name('hr.payslips.pay');
+        Route::post('/hr/advances', [PayrollController::class, 'storeAdvance'])->middleware('permission:hr.advance')->name('hr.advances.store');
+    });
+    // Payslip print/PDF + own views: HR/Admin via permission, doctors own-only (controller checks).
+    Route::get('/hr/payslips/{payslip}/print', [PayrollController::class, 'payslipPrint'])->name('hr.payslips.print');
+    Route::get('/hr/payslips/{payslip}/pdf', [PayrollController::class, 'payslipPdf'])->name('hr.payslips.pdf');
+    Route::get('/hr/my-payslips', [PayrollController::class, 'myPayslips'])->name('hr.my-payslips');
+    Route::get('/hr/doctor-performance', [PayrollController::class, 'doctorPerformance'])->name('hr.doctor-performance');
+
+    // General Inventory (Phase 5B): PO approval, GRN receiving, issuing and
+    // adjustments are separate permissions; stock never goes negative.
+    Route::middleware('permission:inventory.view')->group(function () {
+        Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
+        Route::get('/inventory/report', [InventoryController::class, 'report'])->name('inventory.report');
+        Route::get('/inventory/items/create', [InventoryController::class, 'createItem'])->middleware('permission:inventory.create')->name('inventory.items.create');
+        Route::post('/inventory/items', [InventoryController::class, 'storeItem'])->middleware('permission:inventory.create')->name('inventory.items.store');
+        Route::get('/inventory/items/{item}', [InventoryController::class, 'showItem'])->name('inventory.items.show');
+        Route::get('/inventory/items/{item}/edit', [InventoryController::class, 'editItem'])->middleware('permission:inventory.update')->name('inventory.items.edit');
+        Route::put('/inventory/items/{item}', [InventoryController::class, 'updateItem'])->middleware('permission:inventory.update')->name('inventory.items.update');
+        Route::delete('/inventory/items/{item}', [InventoryController::class, 'destroyItem'])->middleware('permission:inventory.delete')->name('inventory.items.destroy');
+        Route::post('/inventory/items/{item}/opening-stock', [InventoryController::class, 'openingStock'])->middleware('permission:inventory.adjust')->name('inventory.items.opening');
+        Route::post('/inventory/items/{item}/adjust', [InventoryController::class, 'adjustStock'])->middleware('permission:inventory.adjust')->name('inventory.items.adjust');
+        Route::get('/inventory/suppliers', [InventoryController::class, 'suppliers'])->name('inventory.suppliers');
+        Route::post('/inventory/suppliers', [InventoryController::class, 'storeSupplier'])->middleware('permission:inventory.create')->name('inventory.suppliers.store');
+        Route::put('/inventory/suppliers/{supplier}', [InventoryController::class, 'updateSupplier'])->middleware('permission:inventory.update')->name('inventory.suppliers.update');
+        Route::delete('/inventory/suppliers/{supplier}', [InventoryController::class, 'destroySupplier'])->middleware('permission:inventory.delete')->name('inventory.suppliers.destroy');
+        Route::get('/inventory/stores', [InventoryController::class, 'stores'])->name('inventory.stores');
+        Route::post('/inventory/stores', [InventoryController::class, 'storeStore'])->middleware('permission:inventory.create')->name('inventory.stores.store');
+        Route::put('/inventory/stores/{store}', [InventoryController::class, 'updateStore'])->middleware('permission:inventory.update')->name('inventory.stores.update');
+        Route::get('/inventory/issues', [InventoryController::class, 'issues'])->name('inventory.issues');
+        Route::post('/inventory/issues', [InventoryController::class, 'storeIssue'])->middleware('permission:inventory.issue')->name('inventory.issues.store');
+        Route::get('/inventory/issues/{issue}', [InventoryController::class, 'showIssue'])->name('inventory.issues.show');
+        Route::post('/inventory/issue-items/{issueItem}/return', [InventoryController::class, 'returnIssueItem'])->middleware('permission:inventory.issue')->name('inventory.issues.return');
+        Route::get('/inventory/purchase-orders', [PurchaseOrderController::class, 'index'])->name('inventory.purchase-orders.index');
+        Route::get('/inventory/purchase-orders/create', [PurchaseOrderController::class, 'create'])->middleware('permission:inventory.create')->name('inventory.purchase-orders.create');
+        Route::post('/inventory/purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('permission:inventory.create')->name('inventory.purchase-orders.store');
+        Route::get('/inventory/purchase-orders/{order}', [PurchaseOrderController::class, 'show'])->name('inventory.purchase-orders.show');
+        Route::get('/inventory/purchase-orders/{order}/edit', [PurchaseOrderController::class, 'edit'])->middleware('permission:inventory.update')->name('inventory.purchase-orders.edit');
+        Route::put('/inventory/purchase-orders/{order}', [PurchaseOrderController::class, 'update'])->middleware('permission:inventory.update')->name('inventory.purchase-orders.update');
+        Route::post('/inventory/purchase-orders/{order}/submit', [PurchaseOrderController::class, 'submit'])->middleware('permission:inventory.update')->name('inventory.purchase-orders.submit');
+        Route::post('/inventory/purchase-orders/{order}/approve', [PurchaseOrderController::class, 'approve'])->middleware('permission:inventory.approve')->name('inventory.purchase-orders.approve');
+        Route::post('/inventory/purchase-orders/{order}/cancel', [PurchaseOrderController::class, 'cancel'])->middleware('permission:inventory.approve')->name('inventory.purchase-orders.cancel');
+        Route::post('/inventory/purchase-orders/{order}/receive', [PurchaseOrderController::class, 'receive'])->middleware('permission:inventory.receive')->name('inventory.purchase-orders.receive');
+        Route::get('/inventory/purchase-orders/{order}/print', [PurchaseOrderController::class, 'print'])->name('inventory.purchase-orders.print');
+        Route::get('/inventory/purchase-orders/{order}/pdf', [PurchaseOrderController::class, 'pdf'])->name('inventory.purchase-orders.pdf');
     });
 
     // Users & roles
