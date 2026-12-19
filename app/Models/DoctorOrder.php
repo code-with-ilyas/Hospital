@@ -37,6 +37,8 @@ class DoctorOrder extends Model
     protected $fillable = [
         'admission_id', 'doctor_id', 'ordered_by', 'medicine', 'dose', 'frequency',
         'instructions', 'start_at', 'end_at', 'status',
+        // Phase 4A pharmacy link + partial-dispense tracking
+        'medicine_id', 'quantity', 'dispensed_quantity', 'dispense_status',
     ];
 
     protected function casts(): array
@@ -110,5 +112,53 @@ class DoctorOrder extends Model
     public function administrations(): HasMany
     {
         return $this->hasMany(MedicationAdministration::class)->orderBy('scheduled_at')->orderBy('id');
+    }
+
+    public function catalogMedicine(): BelongsTo
+    {
+        return $this->belongsTo(Medicine::class, 'medicine_id');
+    }
+
+    public function dispensations(): HasMany
+    {
+        return $this->hasMany(Dispensation::class)->latest('dispensed_at')->latest('id');
+    }
+
+    /** Catalog medicine: the linked one, else a name match (free-text orders). */
+    public function medicineModel(): ?Medicine
+    {
+        return $this->catalogMedicine ?? Medicine::matchByName($this->medicine);
+    }
+
+    /**
+     * Quantity pharmacy should supply: the explicit quantity when set,
+     * else one unit per scheduled MAR dose.
+     */
+    public function prescribedQuantity(): int
+    {
+        if ($this->quantity) {
+            return (int) $this->quantity;
+        }
+
+        $doses = $this->relationLoaded('administrations')
+            ? $this->administrations->count()
+            : $this->administrations()->count();
+
+        return max(1, $doses);
+    }
+
+    public function pendingQuantity(): int
+    {
+        return max(0, $this->prescribedQuantity() - (int) $this->dispensed_quantity);
+    }
+
+    public function refreshDispenseStatus(): void
+    {
+        $this->dispense_status = match (true) {
+            $this->dispensed_quantity <= 0 => 'pending',
+            $this->dispensed_quantity >= $this->prescribedQuantity() => 'dispensed',
+            default => 'partial',
+        };
+        $this->save();
     }
 }

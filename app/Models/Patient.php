@@ -137,6 +137,18 @@ class Patient extends Model
             ->first(fn (self $p) => substr(preg_replace('/\D+/', '', $p->phone), -10) === $tail);
     }
 
+    /** Phase 4A: pharmacy dispensing history for this patient. */
+    public function dispensations(): HasMany
+    {
+        return $this->hasMany(Dispensation::class)->latest('dispensed_at')->latest('id');
+    }
+
+    /** Phase 4A: laboratory orders for this patient. */
+    public function labOrders(): HasMany
+    {
+        return $this->hasMany(LabOrder::class)->latest('ordered_at')->latest('id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

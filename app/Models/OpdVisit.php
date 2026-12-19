@@ -127,6 +127,12 @@ class OpdVisit extends Model
         return $this->hasOne(Admission::class, 'opd_visit_id');
     }
 
+    /** Phase 4A: lab orders created from this visit's requests. */
+    public function labOrders(): HasMany
+    {
+        return $this->hasMany(LabOrder::class)->latest('ordered_at')->latest('id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

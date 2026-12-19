@@ -63,6 +63,31 @@ class DashboardService
             $vitalsOverdue = \App\Models\NursingVital::overdueAdmissions()->count();
         }
 
+        // Phase 4A: real pharmacy + lab counts.
+        $pharmacyWaiting = 0;
+        $pharmacySalesToday = 0;
+        $lowStockCount = 0;
+        $labOrdersToday = 0;
+        $labAwaitingSample = 0;
+        $labPendingVerification = 0;
+        if (Schema::hasTable('prescription_items')) {
+            $pharmacyWaiting += \App\Models\PrescriptionItem::whereIn('dispense_status', ['pending', 'partial'])->count();
+        }
+        if (Schema::hasTable('doctor_orders')) {
+            $pharmacyWaiting += \App\Models\DoctorOrder::where('status', 'active')->whereIn('dispense_status', ['pending', 'partial'])->count();
+        }
+        if (Schema::hasTable('pharmacy_bills')) {
+            $pharmacySalesToday = (int) round(\App\Models\PharmacyBill::whereDate('created_at', now()->toDateString())->sum('total_paisa') / 100);
+        }
+        if (Schema::hasTable('medicines')) {
+            $lowStockCount = \App\Models\Medicine::active()->with('batches')->get()->filter(fn ($m) => $m->isLowStock())->count();
+        }
+        if (Schema::hasTable('lab_orders')) {
+            $labOrdersToday = \App\Models\LabOrder::whereDate('ordered_at', now()->toDateString())->count();
+            $labAwaitingSample = \App\Models\LabOrderItem::where('status', 'ordered')->count();
+            $labPendingVerification = \App\Models\LabOrderItem::where('status', 'result_entered')->count();
+        }
+
         return [
             ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
             ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
@@ -81,9 +106,12 @@ class DashboardService
             ['key' => 'revenue_today', 'label' => "Today's Revenue", 'value' => 0, 'money' => true, 'icon' => 'banknote', 'tone' => 'teal', 'phase' => 5],
             ['key' => 'revenue_month', 'label' => 'Monthly Revenue', 'value' => 0, 'money' => true, 'icon' => 'trending-up', 'tone' => 'blue', 'phase' => 5],
             ['key' => 'pending_payments', 'label' => 'Pending Payments', 'value' => 0, 'money' => true, 'icon' => 'clock', 'tone' => 'amber', 'phase' => 5],
-            ['key' => 'pharmacy_sales', 'label' => 'Pharmacy Sales', 'value' => 0, 'money' => true, 'icon' => 'pill', 'tone' => 'teal', 'phase' => 4],
-            ['key' => 'lab_tests', 'label' => 'Laboratory Tests', 'value' => $this->countIfExists('lab_orders'), 'icon' => 'flask-conical', 'tone' => 'blue', 'phase' => 4],
-            ['key' => 'lab_pending', 'label' => 'Pending Lab Reports', 'value' => 0, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4],
+            ['key' => 'pharmacy_waiting', 'label' => 'Prescriptions Waiting', 'value' => $pharmacyWaiting, 'icon' => 'pill', 'tone' => 'amber', 'phase' => 4],
+            ['key' => 'pharmacy_sales', 'label' => 'Pharmacy Sales Today', 'value' => $pharmacySalesToday, 'money' => true, 'icon' => 'pill', 'tone' => 'teal', 'phase' => 4],
+            ['key' => 'low_stock', 'label' => 'Low Stock Alerts', 'value' => $lowStockCount, 'icon' => 'package', 'tone' => 'red', 'phase' => 4],
+            ['key' => 'lab_tests', 'label' => 'Lab Orders Today', 'value' => $labOrdersToday, 'icon' => 'flask-conical', 'tone' => 'blue', 'phase' => 4],
+            ['key' => 'lab_awaiting_sample', 'label' => 'Lab Awaiting Sample', 'value' => $labAwaitingSample, 'icon' => 'droplet', 'tone' => 'amber', 'phase' => 4],
+            ['key' => 'lab_pending', 'label' => 'Lab Pending Verification', 'value' => $labPendingVerification, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4],
             ['key' => 'ot_schedule', 'label' => 'OT Schedule Today', 'value' => $this->countIfExists('operations'), 'icon' => 'scissors', 'tone' => 'blue', 'phase' => 4],
             ['key' => 'departments', 'label' => 'Departments', 'value' => Department::where('is_active', true)->count(), 'icon' => 'building-2', 'tone' => 'blue', 'phase' => 1],
             ['key' => 'staff_total', 'label' => 'Total Staff Users', 'value' => User::where('is_active', true)->count(), 'icon' => 'user-cog', 'tone' => 'teal', 'phase' => 1],

@@ -225,6 +225,12 @@ class Admission extends Model
         return $this->hasMany(ShiftHandover::class)->orderByDesc('recorded_at')->orderByDesc('id');
     }
 
+    /** Phase 4A: lab orders placed during this admission. */
+    public function labOrders(): HasMany
+    {
+        return $this->hasMany(LabOrder::class)->latest('ordered_at')->latest('id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

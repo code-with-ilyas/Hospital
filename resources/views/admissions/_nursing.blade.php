@@ -108,7 +108,7 @@
 {{-- Doctor orders --}}
 <div class="card p-6" id="orders">
     <h2 class="font-bold text-slate-900 dark:text-white">Doctor Orders</h2><div class="teal-rule !mt-2"></div>
-    <p class="mt-2 text-xs text-slate-400">Free-text medicines for now — the pharmacy link arrives in Phase 4. Each order creates scheduled MAR doses below.</p>
+    <p class="mt-2 text-xs text-slate-400">Each order creates scheduled MAR doses below and joins the pharmacy dispensing queue. Pharmacy dispenses FEFO stock to the ward.</p>
     <div class="mt-4 space-y-3">
         @forelse($admission->orders as $order)
             <div class="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-700">
@@ -116,6 +116,7 @@
                     <p class="font-bold text-slate-900 dark:text-white">{{ $order->medicine }} <span class="font-semibold text-slate-600 dark:text-slate-300">{{ $order->dose }}</span></p>
                     <span class="badge bg-navy-50 text-navy-700 ring-navy-100 dark:bg-navy-800 dark:text-slate-200 dark:ring-navy-700">{{ $order->frequencyLabel() }}</span>
                     <span class="badge {{ $order->status === 'active' ? 'bg-emerald-50 text-emerald-700 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900' : 'bg-slate-100 text-slate-500 ring-slate-200 dark:bg-navy-800 dark:text-slate-400 dark:ring-navy-700' }}">{{ $order->statusLabel() }}</span>
+                    <span class="badge ring-1 {{ ($order->dispense_status ?? 'pending') === 'dispensed' ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : (($order->dispense_status ?? 'pending') === 'partial' ? 'bg-amber-50 text-amber-700 ring-amber-100' : 'bg-slate-100 text-slate-500 ring-slate-200') }}">Pharmacy: {{ ucfirst($order->dispense_status ?? 'pending') }}@if(($order->dispense_status ?? 'pending') === 'partial') ({{ $order->dispensed_quantity }}/{{ $order->prescribedQuantity() }})@endif</span>
                     @if($order->status === 'active' && $admission->isActive())
                         @can('orders.update')
                             <form method="POST" action="{{ route('orders.stop', $order) }}" class="ml-auto" onsubmit="return confirm('Stop this order? Future scheduled doses will be removed.')">@csrf<button class="text-xs font-semibold text-red-600 hover:underline">Stop order</button></form>
@@ -135,11 +136,13 @@
             <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">New Order</h3>
             @if($admission->patient->allergies)<p class="mt-2 rounded-2xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-800 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-300">ALLERGY: {{ $admission->patient->allergies }} — do not order this medicine.</p>@endif
             <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                <div><label class="hms-label">Medicine *</label><input name="medicine" required class="hms-input" placeholder="e.g. Paracetamol"></div>
+                <div><label class="hms-label">Medicine *</label><input name="medicine" required list="ipd-medicine-names" class="hms-input" placeholder="e.g. Paracetamol"></div>
                 <div><label class="hms-label">Dose *</label><input name="dose" required class="hms-input" placeholder="e.g. 500mg, 1 tab"></div>
                 <div><label class="hms-label">Frequency *</label><select name="frequency" required class="hms-input">@foreach(\App\Models\DoctorOrder::FREQUENCIES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></div>
-                <div><label class="hms-label">Instructions</label><input name="instructions" class="hms-input" placeholder="e.g. after food"></div>
+                <div><label class="hms-label">Qty for pharmacy (blank = per dose)</label><input name="quantity" type="number" min="1" class="hms-input" placeholder="Auto"></div>
+                <div class="sm:col-span-2"><label class="hms-label">Instructions</label><input name="instructions" class="hms-input" placeholder="e.g. after food"></div>
             </div>
+            <datalist id="ipd-medicine-names">@foreach($medicineNames ?? [] as $name)<option value="{{ $name }}">@endforeach</datalist>
             <button class="btn-teal mt-4">Save Order + Schedule Doses</button>
         </form>
         @endcan

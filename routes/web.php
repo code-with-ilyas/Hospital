@@ -23,6 +23,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\WardController;
 use App\Http\Controllers\EmergencyController;
 use App\Http\Controllers\NursingController;
+use App\Http\Controllers\PharmacyController;
+use App\Http\Controllers\LabController;
 use App\Support\Menu;
 use Illuminate\Support\Facades\Route;
 
@@ -273,6 +275,86 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:orders.update')->name('orders.stop');
         Route::post('/admissions/{admission}/progress-notes', [NursingController::class, 'storeProgressNote'])
             ->middleware('permission:orders.create')->name('orders.progressNotes.store');
+    });
+
+    // Pharmacy (Phase 4A) — FEFO dispensing, expired batches blocked,
+    // allergy gate, stock adjustments. Doctors view stock only
+    // (pharmacy.view); dispensing needs pharmacy.dispense.
+    Route::middleware('permission:pharmacy.view')->group(function () {
+        Route::get('/pharmacy', [PharmacyController::class, 'index'])->name('pharmacy.index');
+        Route::get('/pharmacy/medicines', [PharmacyController::class, 'medicines'])->name('pharmacy.medicines');
+        Route::post('/pharmacy/medicines', [PharmacyController::class, 'storeMedicine'])
+            ->middleware('permission:pharmacy.create')->name('pharmacy.medicines.store');
+        Route::put('/pharmacy/medicines/{medicine}', [PharmacyController::class, 'updateMedicine'])
+            ->middleware('permission:pharmacy.update')->name('pharmacy.medicines.update');
+        Route::delete('/pharmacy/medicines/{medicine}', [PharmacyController::class, 'destroyMedicine'])
+            ->middleware('permission:pharmacy.delete')->name('pharmacy.medicines.destroy');
+        Route::get('/pharmacy/stock', [PharmacyController::class, 'stock'])->name('pharmacy.stock');
+        Route::post('/pharmacy/stock', [PharmacyController::class, 'storeBatch'])
+            ->middleware('permission:pharmacy.create')->name('pharmacy.stock.store');
+        Route::post('/pharmacy/stock/{batch}/adjust', [PharmacyController::class, 'adjustBatch'])
+            ->middleware('permission:pharmacy.adjust')->name('pharmacy.stock.adjust');
+        Route::get('/pharmacy/dispense/rx/{item}', [PharmacyController::class, 'dispenseRxForm'])
+            ->middleware('permission:pharmacy.dispense')->name('pharmacy.dispense.rx');
+        Route::post('/pharmacy/dispense/rx/{item}', [PharmacyController::class, 'dispenseRx'])
+            ->middleware('permission:pharmacy.dispense')->name('pharmacy.dispense.rx.store');
+        Route::get('/pharmacy/dispense/order/{order}', [PharmacyController::class, 'dispenseOrderForm'])
+            ->middleware('permission:pharmacy.dispense')->name('pharmacy.dispense.order');
+        Route::post('/pharmacy/dispense/order/{order}', [PharmacyController::class, 'dispenseOrder'])
+            ->middleware('permission:pharmacy.dispense')->name('pharmacy.dispense.order.store');
+        Route::get('/pharmacy/walk-in', [PharmacyController::class, 'walkInForm'])
+            ->middleware('permission:pharmacy.dispense')->name('pharmacy.walkIn');
+        Route::post('/pharmacy/walk-in', [PharmacyController::class, 'walkInStore'])
+            ->middleware('permission:pharmacy.dispense')->name('pharmacy.walkIn.store');
+        Route::get('/pharmacy/patient-search', [PharmacyController::class, 'patientSearch'])->name('pharmacy.patientSearch');
+        Route::get('/pharmacy/bills/{bill}', [PharmacyController::class, 'billShow'])->name('pharmacy.bills.show');
+        Route::get('/pharmacy/bills/{bill}/label', [PharmacyController::class, 'billLabel'])->name('pharmacy.bills.label');
+    });
+
+    // Laboratory (Phase 4A) — orders → sample → results → Pathologist
+    // verification. lab.verify is Pathologist-only; unverified results are
+    // invisible to doctors at query level.
+    Route::middleware('permission:lab.view')->group(function () {
+        Route::get('/lab', [LabController::class, 'index'])->name('lab.index');
+        Route::get('/lab/orders/create', [LabController::class, 'createOrder'])
+            ->middleware('permission:lab.create')->name('lab.orders.create');
+        Route::post('/lab/orders', [LabController::class, 'storeOrder'])
+            ->middleware('permission:lab.create')->name('lab.orders.store');
+        Route::post('/lab/requests/{opdRequest}/convert', [LabController::class, 'convertOpdRequest'])
+            ->middleware('permission:lab.create')->name('lab.requests.convert');
+        Route::get('/lab/orders/{order}', [LabController::class, 'showOrder'])->name('lab.orders.show');
+        Route::post('/lab/orders/{order}/items/{item}/collect', [LabController::class, 'collect'])
+            ->middleware('permission:lab.collect')->name('lab.items.collect');
+        Route::post('/lab/orders/{order}/items/{item}/process', [LabController::class, 'process'])
+            ->middleware('permission:lab.collect')->name('lab.items.process');
+        Route::post('/lab/orders/{order}/items/{item}/results', [LabController::class, 'enterResults'])
+            ->middleware('permission:lab.results')->name('lab.items.results');
+        Route::post('/lab/orders/{order}/items/{item}/verify', [LabController::class, 'verify'])
+            ->middleware('permission:lab.verify')->name('lab.items.verify');
+        Route::post('/lab/orders/{order}/items/{item}/send-back', [LabController::class, 'sendBack'])
+            ->middleware('permission:lab.verify')->name('lab.items.sendBack');
+        Route::get('/lab/items/{item}/label', [LabController::class, 'label'])
+            ->middleware('permission:lab.collect')->name('lab.items.label');
+        Route::get('/lab/orders/{order}/report', [LabController::class, 'report'])->name('lab.orders.report');
+        Route::get('/lab/orders/{order}/report/pdf', [LabController::class, 'reportPdf'])->name('lab.orders.report.pdf');
+        // Test catalog + reference ranges
+        Route::get('/lab/tests', [LabController::class, 'tests'])->name('lab.tests');
+        Route::post('/lab/tests', [LabController::class, 'storeTest'])
+            ->middleware('permission:lab.create')->name('lab.tests.store');
+        Route::get('/lab/tests/{test}/edit', [LabController::class, 'editTest'])
+            ->middleware('permission:lab.update')->name('lab.tests.edit');
+        Route::put('/lab/tests/{test}', [LabController::class, 'updateTest'])
+            ->middleware('permission:lab.update')->name('lab.tests.update');
+        Route::delete('/lab/tests/{test}', [LabController::class, 'destroyTest'])
+            ->middleware('permission:lab.delete')->name('lab.tests.destroy');
+        Route::post('/lab/tests/{test}/parameters', [LabController::class, 'storeParameter'])
+            ->middleware('permission:lab.update')->name('lab.tests.parameters.store');
+        Route::delete('/lab/tests/{test}/parameters/{parameter}', [LabController::class, 'destroyParameter'])
+            ->middleware('permission:lab.update')->name('lab.tests.parameters.destroy');
+        Route::post('/lab/tests/{test}/parameters/{parameter}/ranges', [LabController::class, 'storeRange'])
+            ->middleware('permission:lab.update')->name('lab.tests.ranges.store');
+        Route::delete('/lab/tests/{test}/parameters/{parameter}/ranges/{range}', [LabController::class, 'destroyRange'])
+            ->middleware('permission:lab.update')->name('lab.tests.ranges.destroy');
     });
 
     // Users & roles

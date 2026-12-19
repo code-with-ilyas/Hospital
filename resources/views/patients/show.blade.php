@@ -40,7 +40,7 @@
 
     <div x-data="{ tab: 'overview' }" class="mt-6">
         <div class="flex flex-wrap gap-2">
-            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments', 'admissions' => 'Admissions (IPD)'] as $key => $label)
+            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments', 'admissions' => 'Admissions (IPD)', 'lab' => 'Lab History', 'pharmacy' => 'Pharmacy'] as $key => $label)
                 <button @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'bg-navy-900 text-white dark:bg-white dark:text-navy-900' : 'bg-white text-navy-900 ring-1 ring-navy-200 hover:bg-navy-50 dark:bg-navy-900 dark:text-slate-100 dark:ring-navy-700'"
                         class="rounded-full px-4 py-2 text-sm font-semibold transition">{{ $label }}@if($key === 'documents') ({{ $patient->documents->count() }})@endif @if($key === 'admissions' && ($admissions ?? collect())->isNotEmpty()) ({{ $admissions->count() }})@endif</button>
             @endforeach
@@ -230,6 +230,70 @@
                     <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="bed-double" class="h-7 w-7" /></span>
                     <p class="mt-4 font-bold text-slate-900 dark:text-white">No admissions yet</p>
                     <p class="mt-1 text-sm text-slate-500">IPD admissions with ward, bed, doctor and discharge summaries will appear here.</p>
+                </div>
+            @endif
+        </div>
+
+        {{-- Lab history (Phase 4A) — verified reports only --}}
+        <div x-show="tab === 'lab'" x-cloak class="mt-4">
+            @if(($pendingLabCount ?? 0) > 0)
+                <p class="mb-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-300">{{ $pendingLabCount }} lab test(s) are in process. Results appear here only after Pathologist verification.</p>
+            @endif
+            @if(($labHistory ?? collect())->isNotEmpty())
+                <div class="space-y-3">
+                    @foreach($labHistory as $labItem)
+                        <div class="card p-5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="flask-conical" class="h-5 w-5" /></span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-bold text-slate-900 dark:text-white">{{ $labItem->test->name }}</p>
+                                    <p class="text-xs text-slate-500">{{ $labItem->order->order_number }} · Sample {{ $labItem->sample_id }} · Verified {{ $labItem->verified_at->format('d-m-Y g:i A') }} by {{ $labItem->verifier?->name }}</p>
+                                </div>
+                                @if($labItem->has_critical)<span class="badge bg-red-600 text-white ring-red-600">CRITICAL</span>@endif
+                                <a href="{{ route('lab.orders.report', $labItem->order) }}" target="_blank" class="btn-ghost !px-3 !py-2 text-xs"><x-icon name="printer" class="h-4 w-4" /> Report</a>
+                                <a href="{{ route('lab.orders.report.pdf', $labItem->order) }}" class="btn-ghost !px-3 !py-2 text-xs"><x-icon name="download" class="h-4 w-4" /> PDF</a>
+                            </div>
+                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                @foreach($labItem->results as $result)
+                                    <span class="rounded-full px-2.5 py-1 text-xs font-semibold ring-1 {{ $result->flagBadgeClasses() }}">{{ $result->parameter_name }}: {{ $result->value }}{{ $result->unit ? ' '.$result->unit : '' }}@if($result->isAbnormal()) {{ $result->flagLabel() }}@endif</span>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="card p-10 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="flask-conical" class="h-7 w-7" /></span>
+                    <p class="mt-4 font-bold text-slate-900 dark:text-white">No verified lab reports yet</p>
+                    <p class="mt-1 text-sm text-slate-500">Verified laboratory reports will appear here with their results.</p>
+                </div>
+            @endif
+        </div>
+
+        {{-- Pharmacy dispensing history (Phase 4A) --}}
+        <div x-show="tab === 'pharmacy'" x-cloak class="mt-4">
+            @if(($dispensations ?? collect())->isNotEmpty())
+                <div class="table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+                    <thead><tr><th>Dispensed</th><th>Medicine</th><th class="hidden sm:table-cell">Batch</th><th>Qty</th><th>Amount</th><th class="hidden md:table-cell">Source</th><th class="text-right">Bill</th></tr></thead>
+                    <tbody>
+                        @foreach($dispensations as $d)
+                            <tr>
+                                <td class="whitespace-nowrap font-semibold">{{ $d->dispensed_at->format('d-m-Y') }}<span class="block text-xs font-normal text-slate-400">{{ $d->dispensed_at->format('g:i A') }} · {{ $d->dispenser?->name }}</span></td>
+                                <td class="font-semibold">{{ $d->medicine->displayName() }}@if($d->allergy_warning)<span class="badge ml-1 bg-red-600 text-white ring-red-600">Allergy override</span>@endif</td>
+                                <td class="hidden sm:table-cell">{{ $d->batch->batch_number }}<span class="block text-xs text-slate-400">Exp {{ $d->batch->expiry_date->format('d-m-Y') }}</span></td>
+                                <td>{{ $d->quantity }}</td>
+                                <td class="whitespace-nowrap">{{ $d->totalLabel() }}</td>
+                                <td class="hidden md:table-cell">{{ $d->sourceLabel() }}</td>
+                                <td class="text-right">@if($d->bill)<a href="{{ route('pharmacy.bills.show', $d->bill) }}" class="rounded-full bg-tealmed-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-tealmed-500">{{ $d->bill->bill_number }}</a>@endif</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table></div></div>
+            @else
+                <div class="card p-10 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="pill" class="h-7 w-7" /></span>
+                    <p class="mt-4 font-bold text-slate-900 dark:text-white">No medicines dispensed yet</p>
+                    <p class="mt-1 text-sm text-slate-500">Pharmacy dispensing history for this patient will appear here.</p>
                 </div>
             @endif
         </div>
