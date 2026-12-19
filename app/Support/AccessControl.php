@@ -87,14 +87,18 @@ class AccessControl
             'Medical Director' => array_merge($clinical, ['doctors.view', 'departments.view', 'ipd.update', 'ot.view', 'reports.export', 'audit.view']),
             'Doctor' => $clinical,
             'Consultant' => array_merge($clinical, ['ipd.update', 'ot.view']),
-            'Nurse' => ['patients.view', 'patients.update', 'appointments.view', 'opd.view', 'ipd.view', 'ipd.update', 'wards.view', 'emergency.view', 'emergency.update', 'notifications.*'],
-            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'emergency.view', 'emergency.create', 'billing.view', 'notifications.*'],
+            // Phase 2B: Nurse enters OPD vitals (opd.update); Receptionist runs
+            // appointments + OPD registration/check-in (opd.view + opd.create).
+            'Nurse' => ['patients.view', 'patients.update', 'appointments.view', 'opd.view', 'opd.update', 'ipd.view', 'ipd.update', 'wards.view', 'emergency.view', 'emergency.update', 'notifications.*'],
+            // billing.update lets reception collect OPD payments at the desk (Phase 2B).
+            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'emergency.view', 'emergency.create', 'billing.view', 'billing.update', 'notifications.*'],
             'Patient' => ['portal.view'],
             'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'billing.view', 'reports.view', 'notifications.*'],
             'Laboratory Technician' => ['lab.*', 'patients.view', 'reports.view', 'notifications.*'],
             'Radiologist' => ['radiology.*', 'patients.view', 'reports.view', 'notifications.*'],
             'Accountant' => ['billing.*', 'insurance.view', 'reports.*', 'patients.view', 'notifications.*'],
-            'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'patients.view', 'notifications.*'],
+            // Phase 2B: Cashier sees the OPD queue to collect OPD payments.
+            'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'opd.view', 'appointments.view', 'patients.view', 'notifications.*'],
             'HR Manager' => ['hr.*', 'users.view', 'reports.view', 'notifications.*'],
             'Inventory Manager' => ['inventory.*', 'pharmacy.view', 'reports.view', 'notifications.*'],
             'Ward Manager' => ['wards.*', 'ipd.view', 'ipd.update', 'patients.view', 'notifications.*'],

@@ -82,6 +82,16 @@ class Patient extends Model
         return $this->hasMany(PatientDocument::class)->latest();
     }
 
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class)->latest('date')->latest('slot_start');
+    }
+
+    public function opdVisits(): HasMany
+    {
+        return $this->hasMany(OpdVisit::class)->latest('visit_date')->latest('id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

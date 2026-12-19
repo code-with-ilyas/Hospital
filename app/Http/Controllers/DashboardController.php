@@ -14,6 +14,9 @@ class DashboardController extends Controller
             'charts' => $dashboard->charts(),
             'notifications' => $dashboard->recentNotifications(auth()->user()),
             'recentDoctors' => \App\Models\Doctor::active()->with('department')->latest()->limit(5)->get(),
+            'todayAppointments' => \Illuminate\Support\Facades\Schema::hasTable('appointments')
+                ? \App\Models\Appointment::with(['patient', 'doctor'])->forDate(now())->orderBy('slot_start')->limit(6)->get()
+                : collect(),
         ]);
     }
 }
