@@ -99,6 +99,17 @@ class BillingInvoice extends Model
         return $this->hasMany(BillingDiscountRequest::class)->latest('id');
     }
 
+    public function insuranceClaims(): HasMany
+    {
+        return $this->hasMany(InsuranceClaim::class)->latest('id');
+    }
+
+    /** The invoice's single active insurance claim, if any (Phase 6A). */
+    public function insuranceClaimActive(): HasMany
+    {
+        return $this->hasMany(InsuranceClaim::class)->whereNotNull('active_invoice_key');
+    }
+
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);

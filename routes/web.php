@@ -34,6 +34,8 @@ use App\Http\Controllers\HrController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\AmbulanceController;
+use App\Http\Controllers\InsuranceController;
 use App\Support\Menu;
 use Illuminate\Support\Facades\Route;
 
@@ -617,6 +619,72 @@ Route::middleware('auth')->group(function () {
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings', [SettingsController::class, 'update'])
             ->middleware('permission:settings.update')->name('settings.update');
+    });
+
+    // Ambulance (Phase 6A) — fleet, dispatch, trip lifecycle, charges to
+    // the Phase 5 bill. dispatch takes calls/assigns; trip.update moves
+    // trips; manage runs fleet/rates/maintenance-fit.
+    Route::middleware('permission:ambulance.view')->group(function () {
+        Route::get('/ambulance', [AmbulanceController::class, 'index'])->name('ambulance.index');
+        Route::get('/ambulance/trips/{trip}', [AmbulanceController::class, 'show'])->name('ambulance.trips.show');
+        Route::post('/ambulance', [AmbulanceController::class, 'storeAmbulance'])
+            ->middleware('permission:ambulance.manage')->name('ambulance.store');
+        Route::put('/ambulance/{ambulance}', [AmbulanceController::class, 'updateAmbulance'])
+            ->middleware('permission:ambulance.manage')->name('ambulance.update');
+        Route::post('/ambulance/rates', [AmbulanceController::class, 'updateRates'])
+            ->middleware('permission:ambulance.manage')->name('ambulance.rates.update');
+        Route::post('/ambulance/trips', [AmbulanceController::class, 'storeTrip'])
+            ->middleware('permission:ambulance.dispatch')->name('ambulance.trips.store');
+        Route::post('/ambulance/trips/{trip}/dispatch', [AmbulanceController::class, 'dispatch'])
+            ->middleware('permission:ambulance.dispatch')->name('ambulance.trips.dispatch');
+        Route::post('/ambulance/trips/{trip}/progress', [AmbulanceController::class, 'progress'])
+            ->middleware('permission:ambulance.trip.update')->name('ambulance.trips.progress');
+        Route::post('/ambulance/trips/{trip}/cancel', [AmbulanceController::class, 'cancel'])
+            ->middleware('permission:ambulance.dispatch|ambulance.trip.update')->name('ambulance.trips.cancel');
+        Route::post('/ambulance/trips/{trip}/attach-patient', [AmbulanceController::class, 'attachPatient'])
+            ->middleware('permission:ambulance.dispatch|ambulance.trip.update')->name('ambulance.trips.attachPatient');
+        Route::post('/ambulance/trips/{trip}/waive-charge', [AmbulanceController::class, 'waiveCharge'])
+            ->middleware('permission:billing.collect|billing.manage')->name('ambulance.trips.waiveCharge');
+        Route::post('/ambulance/maintenance', [AmbulanceController::class, 'storeMaintenance'])
+            ->middleware('permission:ambulance.manage|ambulance.trip.update')->name('ambulance.maintenance.store');
+        Route::post('/ambulance/maintenance/{maintenance}/fit', [AmbulanceController::class, 'markFit'])
+            ->middleware('permission:ambulance.manage')->name('ambulance.maintenance.fit');
+        Route::post('/ambulance/fuel', [AmbulanceController::class, 'storeFuel'])
+            ->middleware('permission:ambulance.manage|ambulance.trip.update')->name('ambulance.fuel.store');
+    });
+
+    // Insurance (Phase 6A) — companies, policies, claims on finalized
+    // Phase 5 invoices. claim.decide is Admin-only; claim.pay records
+    // company money. Documents are private-disk only.
+    Route::middleware('permission:insurance.view')->group(function () {
+        Route::get('/insurance', [InsuranceController::class, 'index'])->name('insurance.index');
+        Route::get('/insurance/claims/{claim}', [InsuranceController::class, 'show'])->name('insurance.claims.show');
+        Route::post('/insurance/companies', [InsuranceController::class, 'storeCompany'])
+            ->middleware('permission:insurance.manage')->name('insurance.companies.store');
+        Route::put('/insurance/companies/{company}', [InsuranceController::class, 'updateCompany'])
+            ->middleware('permission:insurance.manage')->name('insurance.companies.update');
+        Route::post('/insurance/policies', [InsuranceController::class, 'storePolicy'])
+            ->middleware('permission:insurance.manage')->name('insurance.policies.store');
+        Route::put('/insurance/policies/{policy}', [InsuranceController::class, 'updatePolicy'])
+            ->middleware('permission:insurance.manage')->name('insurance.policies.update');
+        Route::post('/insurance/claims', [InsuranceController::class, 'storeClaim'])
+            ->middleware('permission:insurance.manage')->name('insurance.claims.store');
+        Route::post('/insurance/claims/{claim}/submit', [InsuranceController::class, 'submitClaim'])
+            ->middleware('permission:insurance.manage')->name('insurance.claims.submit');
+        Route::post('/insurance/claims/{claim}/approve', [InsuranceController::class, 'approveClaim'])
+            ->middleware('permission:insurance.claim.decide')->name('insurance.claims.approve');
+        Route::post('/insurance/claims/{claim}/reject', [InsuranceController::class, 'rejectClaim'])
+            ->middleware('permission:insurance.claim.decide')->name('insurance.claims.reject');
+        Route::post('/insurance/claims/{claim}/cancel', [InsuranceController::class, 'cancelClaim'])
+            ->middleware('permission:insurance.manage')->name('insurance.claims.cancel');
+        Route::post('/insurance/claims/{claim}/payments', [InsuranceController::class, 'recordPayment'])
+            ->middleware('permission:insurance.claim.pay')->name('insurance.claims.payments.store');
+        Route::post('/insurance/claims/{claim}/documents', [InsuranceController::class, 'storeDocument'])
+            ->middleware('permission:insurance.manage')->name('insurance.claims.documents.store');
+        Route::get('/insurance/documents/{document}/download', [InsuranceController::class, 'downloadDocument'])
+            ->name('insurance.documents.download');
+        Route::delete('/insurance/documents/{document}', [InsuranceController::class, 'destroyDocument'])
+            ->middleware('permission:insurance.manage')->name('insurance.documents.destroy');
     });
 
     // Future module placeholder pages (professional "Phase X" screens)
