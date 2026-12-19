@@ -6,16 +6,19 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h1 class="font-display text-3xl font-semibold text-navy-900 dark:text-white">Doctors</h1><div class="teal-rule !mt-3"></div>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Doctor registry — featured doctors appear on the home page. Schedules, leaves and attendance arrive in Phase 2.</p>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Doctor registry with weekly schedules, leave and attendance · <strong>{{ $availableToday }}</strong> available today.</p>
             </div>
-            @can('doctors.create')
-                <button @click="$dispatch('open-doctor-modal')" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Add Doctor</button>
-            @endcan
+            <span class="flex flex-wrap gap-2">
+                <a href="{{ route('doctors.attendance.index') }}" class="btn-ghost"><x-icon name="clipboard-list" class="h-4 w-4" /> Attendance</a>
+                @can('doctors.create')
+                    <button @click="$dispatch('open-doctor-modal')" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Add Doctor</button>
+                @endcan
+            </span>
         </div>
     </x-slot>
 
     <div x-data="{ modal: false, editing: null, form: {} }"
-         @open-doctor-modal.window="modal = true; editing = null; form = { name:'', specialization:'', department_id:'', qualifications:'', consultation_fee:0, experience_years:0, bio:'', is_featured:false, is_available:true, is_active:true }">
+         @open-doctor-modal.window="modal = true; editing = null; form = { name:'', specialization:'', department_id:'', user_id:'', qualifications:'', consultation_fee:0, experience_years:0, bio:'', is_featured:false, is_available:true, is_active:true }">
 
         <form method="GET" class="mb-4 flex flex-wrap gap-2">
             <div class="relative w-full max-w-sm">
@@ -48,15 +51,16 @@
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
                         @if($doctor->department)<span class="badge bg-medical-50 text-medical-700 dark:bg-medical-950/50">{{ $doctor->department->name }}</span>@endif
-                        <span class="badge {{ $doctor->is_available ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $doctor->is_available ? 'Available' : 'On Leave' }}</span>
+                        <span class="badge {{ $doctor->isAvailableOn() ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $doctor->isAvailableOn() ? 'Available Today' : 'Not Available Today' }}</span>
                         @if($doctor->is_featured)<span class="badge bg-tealmed-50 text-tealmed-700">Featured</span>@endif
                         @unless($doctor->is_active)<span class="badge bg-slate-100 text-slate-500">Inactive</span>@endunless
                     </div>
                     <div class="mt-4 flex items-center justify-between border-t border-slate-200 pt-4 text-sm dark:border-navy-800">
                         <span class="text-slate-600 dark:text-slate-300">Fee: <strong>Rs {{ number_format($doctor->consultation_fee) }}</strong> · {{ $doctor->experience_years }} yrs</span>
                         <span class="inline-flex gap-1">
+                            <a href="{{ route('doctors.show', $doctor) }}" title="View profile, schedule & leave" class="rounded-lg p-2 text-tealmed-600 hover:bg-tealmed-50 dark:hover:bg-navy-800"><x-icon name="eye" class="h-4 w-4" /></a>
                             @can('doctors.update')
-                                <button @click="modal = true; editing = {{ $doctor->id }}; form = @js($doctor->only(['name','specialization','department_id','qualifications','consultation_fee','experience_years','bio','is_featured','is_available','is_active']))"
+                                <button @click="modal = true; editing = {{ $doctor->id }}; form = @js($doctor->only(['name','specialization','department_id','user_id','qualifications','consultation_fee','experience_years','bio','is_featured','is_available','is_active']))"
                                         class="rounded-lg p-2 text-medical-600 hover:bg-medical-50 dark:hover:bg-navy-800"><x-icon name="pencil" class="h-4 w-4" /></button>
                             @endcan
                             @can('doctors.delete')
@@ -109,6 +113,16 @@
                     <div>
                         <label class="hms-label">Qualifications</label>
                         <input name="qualifications" x-model="form.qualifications" class="hms-input" placeholder="MBBS, FCPS">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="hms-label">Linked User Account (Doctor login)</label>
+                        <select name="user_id" x-model="form.user_id" class="hms-input">
+                            <option value="">— Not linked —</option>
+                            @foreach($doctorUsers as $doctorUser)
+                                <option value="{{ $doctorUser->id }}">{{ $doctorUser->name }} · {{ $doctorUser->email }}</option>
+                            @endforeach
+                        </select>
+                        <p class="mt-1 text-xs text-slate-400">Linking gives this doctor their own “My Schedule” page after login.</p>
                     </div>
                     <div>
                         <label class="hms-label">Consultation Fee (Rs)</label>

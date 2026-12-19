@@ -37,7 +37,7 @@
 
         <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
             @foreach(\App\Support\Menu::groups() as $group => $items)
-                @php $visible = collect($items)->filter(fn ($i) => !isset($i['permission']) || auth()->user()->can($i['permission'])); @endphp
+                @php $visible = collect($items)->filter(fn ($i) => (!isset($i['permission']) || auth()->user()->can($i['permission'])) && (!($i['doctor_only'] ?? false) || auth()->user()->doctorProfile)); @endphp
                 @if($visible->isNotEmpty())
                     <div>
                         <p class="side-group-label">{{ $group }}</p>

@@ -1,0 +1,181 @@
+<x-app-layout>
+    <x-slot name="header">
+        <nav class="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <a href="{{ route('dashboard') }}" class="hover:text-navy-900 dark:hover:text-white">Home</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
+            <a href="{{ route('patients.index') }}" class="hover:text-navy-900 dark:hover:text-white">Patients</a> <x-icon name="chevron-right" class="h-3.5 w-3.5" />
+            <span class="font-semibold text-tealmed-600">{{ $patient->mr_number }}</span>
+        </nav>
+    </x-slot>
+
+    {{-- Identity card --}}
+    <div class="card overflow-hidden">
+        <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-tealmed-700 px-6 py-6 text-white">
+            <div class="flex flex-wrap items-center gap-5">
+                @if($patient->photoUrl())
+                    <img src="{{ $patient->photoUrl() }}" class="h-24 w-24 rounded-3xl object-cover ring-4 ring-white/25" alt="">
+                @else
+                    <span class="flex h-24 w-24 items-center justify-center rounded-3xl bg-white/15 text-3xl font-extrabold ring-4 ring-white/20">{{ $patient->initials() }}</span>
+                @endif
+                <div class="min-w-0 flex-1">
+                    <p class="text-[11px] font-bold uppercase tracking-eyebrow text-tealmed-300">Patient · {{ $patient->mr_number }}</p>
+                    <h1 class="mt-1 font-display text-3xl font-semibold text-white">{{ $patient->full_name }}</h1>
+                    <div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                        <span class="rounded-full bg-white/15 px-3 py-1">{{ $patient->age_label }} · {{ \App\Models\Patient::GENDERS[$patient->gender] ?? $patient->gender }}</span>
+                        @if($patient->blood_group)<span class="rounded-full bg-red-500/90 px-3 py-1">Blood {{ $patient->blood_group }}</span>@endif
+                        <span class="rounded-full bg-white/15 px-3 py-1">{{ $patient->phone }}</span>
+                        @if($patient->cnic)<span class="rounded-full bg-white/15 px-3 py-1">CNIC {{ $patient->cnic }}</span>@endif
+                        <span class="rounded-full {{ $patient->status === 'active' ? 'bg-emerald-500/90' : 'bg-slate-500/90' }} px-3 py-1">{{ ucfirst($patient->status) }}</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('patients.card', $patient) }}" target="_blank" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-navy-900 transition hover:bg-navy-50"><x-icon name="printer" class="h-4 w-4" /> Print Card</a>
+                    <a href="{{ route('patients.card.pdf', $patient) }}" class="inline-flex items-center gap-2 rounded-full bg-tealmed-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-tealmed-500"><x-icon name="download" class="h-4 w-4" /> Card PDF</a>
+                    @can('patients.update')
+                        <a href="{{ route('patients.edit', $patient) }}" class="inline-flex items-center gap-2 rounded-full border border-white/40 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"><x-icon name="pencil" class="h-4 w-4" /> Edit</a>
+                    @endcan
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div x-data="{ tab: 'overview' }" class="mt-6">
+        <div class="flex flex-wrap gap-2">
+            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments'] as $key => $label)
+                <button @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'bg-navy-900 text-white dark:bg-white dark:text-navy-900' : 'bg-white text-navy-900 ring-1 ring-navy-200 hover:bg-navy-50 dark:bg-navy-900 dark:text-slate-100 dark:ring-navy-700'"
+                        class="rounded-full px-4 py-2 text-sm font-semibold transition">{{ $label }}@if($key === 'documents') ({{ $patient->documents->count() }})@endif</button>
+            @endforeach
+        </div>
+
+        {{-- Overview --}}
+        <div x-show="tab === 'overview'" class="mt-4 grid gap-6 lg:grid-cols-3">
+            <div class="card p-6 lg:col-span-2">
+                <h2 class="font-bold text-slate-900 dark:text-white">Medical Background</h2><div class="teal-rule !mt-2"></div>
+                <dl class="mt-5 space-y-4 text-sm">
+                    <div>
+                        <dt class="font-semibold text-navy-900 dark:text-slate-200">Allergies</dt>
+                        <dd class="mt-1 {{ $patient->allergies ? 'rounded-xl bg-red-50 px-3 py-2 font-medium text-red-800 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900' : 'text-slate-500' }}">{{ $patient->allergies ?: 'None recorded' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-semibold text-navy-900 dark:text-slate-200">Existing Diseases</dt>
+                        <dd class="mt-1 text-slate-600 dark:text-slate-300">{{ $patient->existing_diseases ?: 'None recorded' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-semibold text-navy-900 dark:text-slate-200">Medical History</dt>
+                        <dd class="mt-1 whitespace-pre-line text-slate-600 dark:text-slate-300">{{ $patient->medical_history ?: 'None recorded' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="font-semibold text-navy-900 dark:text-slate-200">Previous Operations</dt>
+                        <dd class="mt-1 whitespace-pre-line text-slate-600 dark:text-slate-300">{{ $patient->previous_operations ?: 'None recorded' }}</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="space-y-6">
+                <div class="card p-6">
+                    <h2 class="font-bold text-slate-900 dark:text-white">Contact</h2><div class="teal-rule !mt-2"></div>
+                    <dl class="mt-4 space-y-3 text-sm">
+                        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Phone</dt><dd class="mt-0.5 font-medium">{{ $patient->phone }}</dd></div>
+                        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Email</dt><dd class="mt-0.5 font-medium">{{ $patient->email ?: '—' }}</dd></div>
+                        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Date of Birth</dt><dd class="mt-0.5 font-medium">{{ $patient->date_of_birth?->format('d-m-Y') ?: '—' }} ({{ $patient->age_label }})</dd></div>
+                        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Address</dt><dd class="mt-0.5 font-medium">{{ $patient->address ?: '—' }}</dd></div>
+                        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Registered</dt><dd class="mt-0.5 font-medium">{{ $patient->created_at->format('d-m-Y') }}@if($patient->creator) by {{ $patient->creator->name }}@endif</dd></div>
+                    </dl>
+                </div>
+                <div class="card p-6">
+                    <h2 class="font-bold text-slate-900 dark:text-white">Emergency &amp; Guardian</h2><div class="teal-rule !mt-2"></div>
+                    <dl class="mt-4 space-y-3 text-sm">
+                        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Emergency Contact</dt>
+                            <dd class="mt-0.5 font-medium">{{ $patient->emergency_contact_name ?: '—' }}@if($patient->emergency_contact_relation) ({{ $patient->emergency_contact_relation }})@endif<br><span class="text-slate-500">{{ $patient->emergency_contact_phone }}</span></dd></div>
+                        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Guardian</dt>
+                            <dd class="mt-0.5 font-medium">{{ $patient->guardian_name ?: '—' }}@if($patient->guardian_relation) ({{ $patient->guardian_relation }})@endif<br><span class="text-slate-500">{{ $patient->guardian_phone }}</span></dd></div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        {{-- Documents (private storage) --}}
+        <div x-show="tab === 'documents'" x-cloak class="mt-4">
+            <div class="card p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-slate-900 dark:text-white">Patient Documents</h2>
+                        <p class="mt-1 text-sm text-slate-500">Stored privately — files open only through this authorized screen, never by public link.</p>
+                    </div>
+                </div>
+                @can('patients.update')
+                    <form method="POST" action="{{ route('patients.documents.store', $patient) }}" enctype="multipart/form-data" class="mt-5 flex flex-wrap gap-2">
+                        @csrf
+                        <input name="title" required placeholder="Document title (e.g. CNIC Copy, Lab Report)" class="hms-input w-full max-w-xs">
+                        <input name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png" class="hms-input w-auto file:mr-3 file:rounded-lg file:border-0 file:bg-medical-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-medical-700">
+                        <button class="btn-teal"><x-icon name="upload" class="h-4 w-4" /> Upload</button>
+                        @error('file')<p class="w-full text-xs font-medium text-red-600">{{ $message }}</p>@enderror
+                        @error('title')<p class="w-full text-xs font-medium text-red-600">{{ $message }}</p>@enderror
+                    </form>
+                @endcan
+                <div class="mt-5 space-y-2">
+                    @forelse($patient->documents as $document)
+                        <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="file-text" class="h-5 w-5" /></span>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{{ $document->title }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ $document->original_name }} · {{ $document->humanSize() }} · {{ $document->created_at->format('d-m-Y') }}@if($document->uploader) · {{ $document->uploader->name }}@endif</p>
+                            </div>
+                            <a href="{{ route('patients.documents.download', [$patient, $document]) }}" class="btn-ghost !px-3 !py-2 text-xs"><x-icon name="download" class="h-4 w-4" /> Download</a>
+                            @can('patients.update')
+                                <form method="POST" action="{{ route('patients.documents.destroy', [$patient, $document]) }}" onsubmit="return confirm('Delete this document?')">
+                                    @csrf @method('DELETE')
+                                    <button class="rounded-lg p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"><x-icon name="trash-2" class="h-4 w-4" /></button>
+                                </form>
+                            @endcan
+                        </div>
+                    @empty
+                        <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-navy-700">No documents uploaded yet.</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        {{-- Visit history (fills in Phase 2B OPD) --}}
+        <div x-show="tab === 'visits'" x-cloak class="mt-4">
+            <div class="card p-10 text-center">
+                <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="clipboard-list" class="h-7 w-7" /></span>
+                <p class="mt-4 font-bold text-slate-900 dark:text-white">No visits yet</p>
+                <p class="mt-1 text-sm text-slate-500">OPD visits will appear here when the OPD module starts in Phase 2B.</p>
+            </div>
+        </div>
+
+        {{-- Appointments (fills in Phase 2B) --}}
+        <div x-show="tab === 'appointments'" x-cloak class="mt-4">
+            @if($hasAppointmentsTable && $appointments->isNotEmpty())
+                <div class="table-wrap"><div class="table-scroll"><table class="hms-table">
+                    <thead><tr><th>Appointment</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach($appointments as $appointment)
+                            <tr><td>#{{ $appointment->id }}</td><td>{{ $appointment->status ?? '—' }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table></div></div>
+            @else
+                <div class="card p-10 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="calendar-days" class="h-7 w-7" /></span>
+                    <p class="mt-4 font-bold text-slate-900 dark:text-white">No appointments yet</p>
+                    <p class="mt-1 text-sm text-slate-500">Appointments will appear here when booking starts in Phase 2B.</p>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    @can('delete', $patient)
+        <div class="mt-6 card border-red-200 p-5 dark:border-red-900">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="font-bold text-red-700 dark:text-red-300">Delete patient record</p>
+                    <p class="text-sm text-slate-500">The record is soft-deleted and the MR number is never reused.</p>
+                </div>
+                <form method="POST" action="{{ route('patients.destroy', $patient) }}" onsubmit="return confirm('Delete this patient record?')">
+                    @csrf @method('DELETE')
+                    <button class="btn-danger">Delete Patient</button>
+                </form>
+            </div>
+        </div>
+    @endcan
+</x-app-layout>

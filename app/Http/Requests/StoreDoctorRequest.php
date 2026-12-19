@@ -17,6 +17,11 @@ class StoreDoctorRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'specialization' => ['required', 'string', 'max:120'],
             'department_id' => ['nullable', 'exists:departments,id'],
+            'user_id' => [
+                'nullable', 'exists:users,id',
+                // One user account links to at most one doctor profile.
+                \Illuminate\Validation\Rule::unique('doctors', 'user_id')->ignore($this->route('doctor')?->id),
+            ],
             'qualifications' => ['nullable', 'string', 'max:200'],
             'photo' => ['nullable', 'image', 'max:2048'],
             'consultation_fee' => ['nullable', 'numeric', 'min:0'],

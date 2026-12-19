@@ -112,7 +112,9 @@ test('permissions are enforced on backend routes', function () {
     $this->actingAs($receptionist)->put('/settings', ['hospital_name' => 'Hacked'])->assertForbidden();
     $this->actingAs($receptionist)->get('/users')->assertForbidden();
     $this->actingAs($receptionist)->get('/modules/pharmacy')->assertForbidden();
-    $this->actingAs($receptionist)->get('/modules/patients')->assertOk();
+    // Patients shipped in Phase 2A — the placeholder route is gone, the real module answers.
+    $this->actingAs($receptionist)->get('/patients')->assertOk();
+    $this->actingAs($receptionist)->get('/modules/patients')->assertNotFound();
     $this->actingAs($receptionist)->get('/dashboard')->assertOk();
 });
 

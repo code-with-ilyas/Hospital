@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Department;
 use App\Models\Doctor;
+use App\Models\Patient;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 
 class GlobalSearchService
 {
@@ -18,13 +20,20 @@ class GlobalSearchService
 
         $results = [];
 
+        if ($user->can('patients.view') && Schema::hasTable('patients')) {
+            $patients = Patient::search($query)->limit(5)->get();
+            foreach ($patients as $patient) {
+                $results[] = ['group' => 'Patients', 'title' => $patient->full_name, 'subtitle' => $patient->mr_number.' · '.$patient->phone, 'url' => route('patients.show', $patient), 'icon' => 'users'];
+            }
+        }
+
         if ($user->can('doctors.view')) {
             $doctors = Doctor::active()
                 ->where(fn ($q) => $q->where('name', 'like', "%{$query}%")
                     ->orWhere('specialization', 'like', "%{$query}%"))
                 ->limit(5)->get();
             foreach ($doctors as $doctor) {
-                $results[] = ['group' => 'Doctors', 'title' => $doctor->name, 'subtitle' => $doctor->specialization, 'url' => route('doctors.index'), 'icon' => 'stethoscope'];
+                $results[] = ['group' => 'Doctors', 'title' => $doctor->name, 'subtitle' => $doctor->specialization, 'url' => route('doctors.show', $doctor), 'icon' => 'stethoscope'];
             }
         }
 
