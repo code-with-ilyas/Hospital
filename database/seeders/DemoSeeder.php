@@ -376,6 +376,164 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // ---- Phase 3B demo: emergency queue + nursing care on demo admissions ----
+        if (\Illuminate\Support\Facades\Schema::hasTable('emergency_visits')) {
+            $nurse = User::where('email', 'nurse@hospital.local')->first()
+                ?? User::role('Nurse')->first()
+                ?? $reception ?? null;
+            $erDoctor = Doctor::orderBy('id')->first();
+
+            $erDemo = function (string $name, string $phone, string $triage, string $complaint, string $mode, int $minsAgo, ?int $age, ?string $gender, array $vitals = [], string $status = 'waiting') use ($erDoctor, $reception) {
+                $patient = Patient::findByPhone($phone) ?? Patient::create([
+                    'full_name' => $name, 'phone' => $phone, 'gender' => $gender ?? 'male',
+                    'date_of_birth' => $age ? now()->subYears($age)->toDateString() : null, 'status' => 'active',
+                ]);
+                $existing = \App\Models\EmergencyVisit::where('patient_id', $patient->id)->whereDate('arrived_at', now()->toDateString())->first();
+                if ($existing) {
+                    return $existing;
+                }
+                $visit = \App\Models\EmergencyVisit::create([
+                    'patient_id' => $patient->id,
+                    'arrived_at' => now()->subMinutes($minsAgo),
+                    'arrival_mode' => $mode,
+                    'chief_complaint' => $complaint,
+                    'triage_level' => $triage,
+                    'status' => $status,
+                    'er_doctor_id' => $erDoctor?->id,
+                    'age_approx' => $age,
+                    'created_by' => $reception?->id,
+                    ...$vitals,
+                ]);
+                \App\Models\EmergencyNote::create([
+                    'emergency_visit_id' => $visit->id, 'note_type' => 'triage',
+                    'note' => 'Triaged as '.$visit->triageLabel().'. Complaint: '.$complaint,
+                    'recorded_by' => $reception?->id, 'recorded_at' => $visit->arrived_at,
+                ]);
+                if ($status === 'in_treatment') {
+                    \App\Models\EmergencyNote::create([
+                        'emergency_visit_id' => $visit->id, 'note_type' => 'treatment',
+                        'note' => 'IV line placed, monitoring started. Doctor reviewing reports.',
+                        'recorded_by' => $reception?->id, 'recorded_at' => now()->subMinutes(max(1, $minsAgo - 5)),
+                    ]);
+                }
+
+                return $visit;
+            };
+
+            $erDemo('Bilal Hussain', '0321-5550101', 'critical', 'Chest pain radiating to left arm, sweating', 'ambulance', 12, 52, 'male',
+                ['bp_systolic' => 150, 'bp_diastolic' => 95, 'temperature_f' => 98.4, 'pulse' => 112, 'spo2' => 93, 'respiratory_rate' => 22], 'in_treatment');
+            $erDemo('Ayesha Tariq', '0333-5550102', 'urgent', 'High fever 103°F with vomiting since morning', 'walk_in', 28, 24, 'female',
+                ['bp_systolic' => 105, 'bp_diastolic' => 70, 'temperature_f' => 103.1, 'pulse' => 108, 'spo2' => 97, 'respiratory_rate' => 20]);
+            $erDemo('Usman Ghani', '0345-5550103', 'stable', 'Minor cut on hand, bleeding stopped', 'walk_in', 45, 31, 'male',
+                ['bp_systolic' => 118, 'bp_diastolic' => 76, 'temperature_f' => 98.2, 'pulse' => 78, 'spo2' => 99, 'respiratory_rate' => 15]);
+            $erDemo('Fatima Noor', '0301-5550104', 'urgent', 'Road traffic accident — leg pain, possible fracture', 'ambulance', 8, 19, 'female',
+                ['bp_systolic' => 100, 'bp_diastolic' => 65, 'temperature_f' => 98.0, 'pulse' => 104, 'spo2' => 96, 'respiratory_rate' => 19]);
+
+            // One unknown patient awaiting identification.
+            if (! Patient::where('is_unknown', true)->exists()) {
+                $unknownPatient = Patient::create([
+                    'full_name' => Patient::nextUnknownName(), 'phone' => 'Not available',
+                    'gender' => 'other', 'is_unknown' => true, 'status' => 'active',
+                ]);
+                $unknownVisit = \App\Models\EmergencyVisit::create([
+                    'patient_id' => $unknownPatient->id, 'arrived_at' => now()->subMinutes(20),
+                    'arrival_mode' => 'police', 'chief_complaint' => 'Found unconscious near bus stop — identity unknown',
+                    'triage_level' => 'critical', 'status' => 'in_treatment',
+                    'er_doctor_id' => $erDoctor?->id, 'age_approx' => 40,
+                    'bp_systolic' => 95, 'bp_diastolic' => 60, 'pulse' => 118, 'spo2' => 91, 'respiratory_rate' => 24,
+                    'created_by' => $reception?->id,
+                ]);
+                \App\Models\EmergencyNote::create([
+                    'emergency_visit_id' => $unknownVisit->id, 'note_type' => 'triage',
+                    'note' => 'Triaged as Critical. Airway cleared, oxygen started. Police informed for identification.',
+                    'recorded_by' => $reception?->id, 'recorded_at' => $unknownVisit->arrived_at,
+                ]);
+            }
+
+            // Nursing care on the demo admissions: vitals trend, notes, orders + MAR, IO, rounds.
+            $demoAdmissions = \App\Models\Admission::active()->with(['patient', 'doctor'])->orderBy('admitted_at')->get();
+            foreach ($demoAdmissions as $idx => $adm) {
+                if ($adm->vitals()->exists()) {
+                    continue;
+                }
+                $base = $adm->admitted_at->copy()->addHours(2);
+                $series = [
+                    [138, 88, 101.2, 104, 94, 22, 3],
+                    [132, 84, 100.6, 98, 95, 20, 3],
+                    [126, 82, 100.1, 92, 96, 19, 2],
+                    [122, 80, 99.4, 88, 97, 18, 2],
+                    [120, 78, 98.9, 84, 98, 17, 1],
+                    [118, 76, 98.4, 80, 98, 16, 1],
+                ];
+                foreach ($series as $i => [$sys, $dia, $temp, $pulse, $spo2, $rr, $pain]) {
+                    $at = $base->copy()->addHours($i * 5);
+                    if ($at->gt(now()->subMinutes(20))) {
+                        $at = now()->subMinutes(20 + ($idx * 7) + $i);
+                    }
+                    \App\Models\NursingVital::create([
+                        'admission_id' => $adm->id, 'recorded_by' => $nurse?->id, 'recorded_at' => $at,
+                        'bp_systolic' => $sys, 'bp_diastolic' => $dia, 'temperature_f' => $temp,
+                        'pulse' => $pulse, 'spo2' => $spo2, 'respiratory_rate' => $rr,
+                        'weight_kg' => 68.5, 'pain_score' => $pain,
+                        'blood_sugar' => $i % 2 === 0 ? 142 : null,
+                    ]);
+                }
+                // Leave the last demo admission with stale vitals so the overdue badge shows.
+                if ($idx === $demoAdmissions->count() - 1) {
+                    $adm->vitals()->update(['recorded_at' => now()->subHours(7)]);
+                }
+
+                \App\Models\NursingNote::create([
+                    'admission_id' => $adm->id, 'recorded_by' => $nurse?->id, 'shift' => 'morning',
+                    'recorded_at' => now()->subHours(5),
+                    'note' => 'Patient comfortable. IV fluids running, dressing clean and dry. Encouraged oral fluids and deep breathing.',
+                ]);
+                \App\Models\NursingNote::create([
+                    'admission_id' => $adm->id, 'recorded_by' => $nurse?->id, 'shift' => 'evening',
+                    'recorded_at' => now()->subHours(1),
+                    'note' => 'Temperature settling. Family updated about progress. Will re-check vitals before night shift handover.',
+                ]);
+
+                $order = \App\Models\DoctorOrder::create([
+                    'admission_id' => $adm->id, 'doctor_id' => $adm->doctor_id, 'ordered_by' => $nurse?->id,
+                    'medicine' => 'Paracetamol', 'dose' => '500mg, 1 tab', 'frequency' => 'three_times',
+                    'instructions' => 'After food, for fever/pain', 'start_at' => now()->subHours(9), 'status' => 'active',
+                ]);
+                $order->generateDoses();
+                $order2 = \App\Models\DoctorOrder::create([
+                    'admission_id' => $adm->id, 'doctor_id' => $adm->doctor_id, 'ordered_by' => $nurse?->id,
+                    'medicine' => 'Ceftriaxone', 'dose' => '1g IV', 'frequency' => 'twice_daily',
+                    'instructions' => 'Slow IV, watch for allergy', 'start_at' => now()->subHours(9), 'status' => 'active',
+                ]);
+                $order2->generateDoses();
+
+                $given = $adm->administrations()->where('status', 'scheduled')->orderBy('scheduled_at')->take(2)->get();
+                foreach ($given as $dose) {
+                    $dose->update(['status' => 'given', 'given_at' => $dose->scheduled_at->copy()->addMinutes(10), 'administered_by' => $nurse?->id]);
+                }
+                $missed = $adm->administrations()->where('status', 'scheduled')->orderBy('scheduled_at')->first();
+                if ($missed) {
+                    $missed->update(['status' => 'missed', 'administered_by' => $nurse?->id, 'notes' => 'Patient was asleep / nil-by-mouth at dose time']);
+                }
+
+                \App\Models\IntakeOutputRecord::create(['admission_id' => $adm->id, 'recorded_by' => $nurse?->id, 'recorded_at' => now()->subHours(4), 'type' => 'intake', 'item' => 'IV fluids (Normal Saline)', 'volume_ml' => 500]);
+                \App\Models\IntakeOutputRecord::create(['admission_id' => $adm->id, 'recorded_by' => $nurse?->id, 'recorded_at' => now()->subHours(3), 'type' => 'intake', 'item' => 'Oral fluids', 'volume_ml' => 250]);
+                \App\Models\IntakeOutputRecord::create(['admission_id' => $adm->id, 'recorded_by' => $nurse?->id, 'recorded_at' => now()->subHours(2), 'type' => 'output', 'item' => 'Urine', 'volume_ml' => 400]);
+
+                \App\Models\ProgressNote::create([
+                    'admission_id' => $adm->id, 'doctor_id' => $adm->doctor_id, 'recorded_by' => $nurse?->id,
+                    'recorded_at' => now()->subHours(4),
+                    'note' => 'Seen on morning round. Breathing improved, fever trending down. Continue current antibiotics, repeat CBC tomorrow. Mobilise with assistance.',
+                ]);
+
+                \App\Models\ShiftHandover::create([
+                    'admission_id' => $adm->id, 'ward_id' => $adm->ward_id, 'recorded_by' => $nurse?->id,
+                    'shift' => 'evening', 'recorded_at' => now()->subMinutes(40),
+                    'note' => 'Night shift: re-check temperature around 2 AM, IV finishes ~4 AM. Call duty doctor if SpO2 drops below 94%.',
+                ]);
+            }
+        }
+
         $notifications = [
             ['info', 'Welcome to the Hospital Management System', 'Phase 1 foundation is live: roles, settings, home page, login and dashboard.'],
             ['warning', 'Low stock alert (demo)', 'Paracetamol 500mg stock is below the minimum level. Pharmacy module arrives in Phase 4.'],
