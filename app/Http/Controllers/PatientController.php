@@ -94,14 +94,14 @@ class PatientController extends Controller
 
         $patient->load(['documents.uploader', 'creator']);
 
-        // Visit history / appointments arrive with OPD in Phase 2B; query them
-        // only when those tables exist so this page is relation-ready.
+        // Phase 2B: real appointments + OPD visit history.
         $visits = collect();
         $appointments = collect();
         if (Schema::hasTable('appointments')) {
-            $appointments = \DB::table('appointments')
-                ->where('patient_id', $patient->id)
-                ->orderByDesc('id')->limit(10)->get();
+            $appointments = $patient->appointments()->with(['doctor', 'department'])->limit(15)->get();
+        }
+        if (Schema::hasTable('opd_visits')) {
+            $visits = $patient->opdVisits()->with(['doctor', 'prescription', 'bill'])->limit(15)->get();
         }
 
         return view('patients.show', [

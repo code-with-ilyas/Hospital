@@ -22,9 +22,23 @@ class DashboardService
         $doctorsAvailable = Doctor::availableTodayCount();
         $patientsTotal = Schema::hasTable('patients') ? Patient::count() : 0;
 
+        // Phase 2B: real appointment + OPD counts for today.
+        $appointmentsToday = 0;
+        $opdWaiting = 0;
+        $opdCompletedToday = 0;
+        if (Schema::hasTable('appointments')) {
+            $appointmentsToday = \App\Models\Appointment::forDate(now())->whereNotIn('status', ['cancelled'])->count();
+        }
+        if (Schema::hasTable('opd_visits')) {
+            $opdWaiting = \App\Models\OpdVisit::whereDate('visit_date', now()->toDateString())->where('status', 'waiting')->count();
+            $opdCompletedToday = \App\Models\OpdVisit::whereDate('visit_date', now()->toDateString())->where('status', 'completed')->count();
+        }
+
         return [
             ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
-            ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $this->countIfExists('appointments'), 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
+            ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
+            ['key' => 'opd_waiting', 'label' => 'OPD Waiting', 'value' => $opdWaiting, 'icon' => 'clipboard-list', 'tone' => 'amber', 'phase' => 2],
+            ['key' => 'opd_completed', 'label' => 'OPD Completed Today', 'value' => $opdCompletedToday, 'icon' => 'calendar-check', 'tone' => 'teal', 'phase' => 2],
             ['key' => 'doctors_total', 'label' => 'Total Doctors', 'value' => $doctorsTotal, 'icon' => 'stethoscope', 'tone' => 'blue', 'phase' => 1],
             ['key' => 'doctors_available', 'label' => 'Available Doctors', 'value' => $doctorsAvailable, 'icon' => 'user-check', 'tone' => 'teal', 'phase' => 1],
             ['key' => 'admitted', 'label' => 'Admitted Patients', 'value' => $this->countIfExists('admissions'), 'icon' => 'bed-double', 'tone' => 'blue', 'phase' => 3],
@@ -68,7 +82,23 @@ class DashboardService
             $regData = $regDays->map(fn ($d) => $counts[$d->toDateString()] ?? 0)->all();
         }
 
+        // Appointment status mix for today — real data (Phase 2B).
+        $statusLabels = ['Scheduled', 'Confirmed', 'Checked In', 'Completed', 'No Show', 'Cancelled'];
+        $statusKeys = ['scheduled', 'confirmed', 'checked_in', 'completed', 'no_show', 'cancelled'];
+        $statusData = array_fill(0, 6, 0);
+        if (Schema::hasTable('appointments')) {
+            $counts = \App\Models\Appointment::forDate(now())
+                ->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+            $statusData = array_map(fn ($k) => (int) ($counts[$k] ?? 0), $statusKeys);
+        }
+
         return [
+            'appointments_status' => json_encode([
+                'type' => 'doughnut',
+                'data' => ['labels' => $statusLabels, 'datasets' => [['data' => $statusData, 'backgroundColor' => ['#0F2A4A', '#0D9488', '#f59e0b', '#10b981', '#94a3b8', '#ef4444']]]],
+                'options' => ['responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['position' => 'bottom']]],
+            ]),
+            'appointments_status_empty' => array_sum($statusData) === 0,
             'revenue' => $line('Revenue (Rs)', array_fill(0, 7, 0), '#0d9488', 'rgba(13,148,136,0.12)'),
             'revenue_empty' => true,
             'registrations' => json_encode([

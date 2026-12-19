@@ -14,13 +14,13 @@ class Menu
             'Main' => [
                 ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'route' => 'dashboard'],
                 ['label' => 'Patients', 'icon' => 'users', 'route' => 'patients.index', 'permission' => 'patients.view'],
-                ['label' => 'Appointments', 'icon' => 'calendar-days', 'route' => 'module.appointments', 'permission' => 'appointments.view', 'phase' => 2],
+                ['label' => 'Appointments', 'icon' => 'calendar-days', 'route' => 'appointments.index', 'permission' => 'appointments.view'],
                 ['label' => 'Doctors', 'icon' => 'stethoscope', 'route' => 'doctors.index', 'permission' => 'doctors.view'],
                 ['label' => 'My Schedule', 'icon' => 'calendar-clock', 'route' => 'my-schedule', 'doctor_only' => true],
                 ['label' => 'Departments', 'icon' => 'building-2', 'route' => 'departments.index', 'permission' => 'departments.view'],
             ],
             'Clinical' => [
-                ['label' => 'OPD', 'icon' => 'clipboard-list', 'route' => 'module.opd', 'permission' => 'opd.view', 'phase' => 2],
+                ['label' => 'OPD', 'icon' => 'clipboard-list', 'route' => 'opd.index', 'permission' => 'opd.view'],
                 ['label' => 'IPD / Admissions', 'icon' => 'bed-double', 'route' => 'module.ipd', 'permission' => 'ipd.view', 'phase' => 3],
                 ['label' => 'Wards & Beds', 'icon' => 'bed', 'route' => 'module.wards', 'permission' => 'wards.view', 'phase' => 3],
                 ['label' => 'Emergency', 'icon' => 'siren', 'route' => 'module.emergency', 'permission' => 'emergency.view', 'phase' => 3],
@@ -51,8 +51,7 @@ class Menu
     public static function modules(): array
     {
         return [
-            'appointments' => ['Appointments', 2, 'Doctor appointments with time slots, availability, waiting list and double-booking protection.', 'calendar-days'],
-            'opd' => ['OPD', 2, 'Outpatient workflow: tokens, doctor queue, consultation, diagnosis, prescriptions and OPD billing.', 'clipboard-list'],
+            // appointments + opd shipped in Phase 2B — real routes, no placeholders.
             'ipd' => ['IPD / Admissions', 3, 'Admissions, progress notes, treatment plans, transfers and discharge summaries with final billing.', 'bed-double'],
             'wards' => ['Wards & Beds', 3, 'Ward, room and bed management with live availability, occupancy and cleaning status.', 'bed'],
             'emergency' => ['Emergency', 3, 'Emergency registration, triage, vitals, treatment notes and emergency billing.', 'siren'],

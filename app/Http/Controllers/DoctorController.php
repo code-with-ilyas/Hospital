@@ -42,14 +42,17 @@ class DoctorController extends Controller
             'attendances' => fn ($q) => $q->limit(14),
         ]);
 
-        // Appointments arrive in Phase 2B — read them only when the table exists.
+        // Phase 2B: real upcoming appointments for this doctor.
         $upcomingAppointments = collect();
         $totalAppointments = 0;
         if (Schema::hasTable('appointments')) {
-            $upcomingAppointments = \DB::table('appointments')
-                ->where('doctor_id', $doctor->id)
-                ->orderByDesc('id')->limit(10)->get();
-            $totalAppointments = \DB::table('appointments')->where('doctor_id', $doctor->id)->count();
+            $upcomingAppointments = $doctor->appointments()
+                ->with('patient')
+                ->active()
+                ->whereDate('date', '>=', now()->toDateString())
+                ->orderBy('date')->orderBy('slot_start')
+                ->limit(8)->get();
+            $totalAppointments = $doctor->appointments()->count();
         }
 
         return view('doctors.show', [

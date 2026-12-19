@@ -72,6 +72,16 @@ class Doctor extends Model
         return $this->hasMany(DoctorAttendance::class)->latest('date');
     }
 
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class)->latest('date')->latest('slot_start');
+    }
+
+    public function opdVisits(): HasMany
+    {
+        return $this->hasMany(OpdVisit::class)->latest('visit_date')->latest('id');
+    }
+
     public function isOnApprovedLeave($date = null): bool
     {
         if (! Schema::hasTable('doctor_leaves')) {

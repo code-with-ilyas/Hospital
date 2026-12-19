@@ -12,7 +12,9 @@ use App\Http\Controllers\MyScheduleController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientDocumentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OpdController;
 use App\Http\Controllers\PlaceholderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
@@ -111,6 +113,58 @@ Route::middleware('auth')->group(function () {
 
         return app(DoctorLeaveController::class)->store($request, $doctor);
     })->name('my-leaves.store');
+
+    // Appointments (Phase 2B) — slots, double-booking protection, waiting list
+    Route::middleware('permission:appointments.view')->group(function () {
+        Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
+        Route::get('/appointments/calendar', [AppointmentController::class, 'calendar'])->name('appointments.calendar');
+        Route::get('/appointments/slots', [AppointmentController::class, 'slots'])->name('appointments.slots');
+        Route::get('/appointments/create', [AppointmentController::class, 'create'])
+            ->middleware('permission:appointments.create')->name('appointments.create');
+        Route::post('/appointments', [AppointmentController::class, 'store'])
+            ->middleware('permission:appointments.create')->name('appointments.store');
+        Route::post('/appointments/waitlist', [AppointmentController::class, 'waitlistStore'])
+            ->middleware('permission:appointments.create')->name('appointments.waitlist.store');
+        Route::post('/appointments/{appointment}/confirm', [AppointmentController::class, 'confirm'])
+            ->middleware('permission:appointments.update')->name('appointments.confirm');
+        Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
+            ->middleware('permission:appointments.update')->name('appointments.cancel');
+        Route::post('/appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])
+            ->middleware('permission:appointments.update')->name('appointments.noShow');
+        Route::get('/appointments/{appointment}/reschedule', [AppointmentController::class, 'rescheduleForm'])
+            ->middleware('permission:appointments.update')->name('appointments.reschedule.form');
+        Route::post('/appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])
+            ->middleware('permission:appointments.update')->name('appointments.reschedule');
+        Route::post('/appointments/{appointment}/check-in', [AppointmentController::class, 'checkIn'])
+            ->middleware('permission:appointments.update')->name('appointments.checkIn');
+        Route::post('/appointments/waitlist/{waitlist}/book', [AppointmentController::class, 'waitlistBook'])
+            ->middleware('permission:appointments.update')->name('appointments.waitlist.book');
+        Route::delete('/appointments/waitlist/{waitlist}', [AppointmentController::class, 'waitlistDestroy'])
+            ->middleware('permission:appointments.update')->name('appointments.waitlist.destroy');
+    });
+
+    // OPD (Phase 2B) — tokens, queue, consultation, prescriptions, OPD billing hook
+    Route::middleware('permission:opd.view')->group(function () {
+        Route::get('/opd', [OpdController::class, 'index'])->name('opd.index');
+        Route::post('/opd/walk-in', [OpdController::class, 'walkIn'])
+            ->middleware('permission:opd.create')->name('opd.walkIn');
+        Route::get('/opd/{visit}/consultation', [OpdController::class, 'consultation'])->name('opd.consultation');
+        Route::post('/opd/{visit}/call-next', [OpdController::class, 'callNext'])
+            ->middleware('permission:opd.update')->name('opd.callNext');
+        Route::post('/opd/{visit}/vitals', [OpdController::class, 'saveVitals'])
+            ->middleware('permission:opd.update')->name('opd.vitals');
+        Route::post('/opd/{visit}/consultation', [OpdController::class, 'saveConsultation'])
+            ->middleware('permission:opd.update')->name('opd.consultation.save');
+        Route::post('/opd/{visit}/complete', [OpdController::class, 'complete'])
+            ->middleware('permission:opd.update')->name('opd.complete');
+        Route::post('/opd/{visit}/cancel', [OpdController::class, 'cancelVisit'])
+            ->middleware('permission:opd.update')->name('opd.cancel');
+        Route::get('/opd/{visit}/prescription', [OpdController::class, 'prescriptionPrint'])->name('opd.prescription.print');
+        Route::get('/opd/{visit}/prescription/pdf', [OpdController::class, 'prescriptionPdf'])->name('opd.prescription.pdf');
+        Route::get('/opd/{visit}/receipt', [OpdController::class, 'receipt'])->name('opd.receipt');
+        Route::post('/opd/{visit}/payment', [OpdController::class, 'collectPayment'])
+            ->middleware('permission:opd.update|billing.update')->name('opd.payment');
+    });
 
     // Users & roles
     Route::middleware('permission:users.view')->group(function () {

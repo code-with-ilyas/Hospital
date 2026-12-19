@@ -103,9 +103,8 @@
                     <div class="flex items-center justify-between"><dt class="text-slate-500">Scheduled Days / Week</dt><dd class="font-bold text-navy-900 dark:text-white">{{ $doctor->schedules->where('is_active', true)->pluck('day_of_week')->unique()->count() }}</dd></div>
                     <div class="flex items-center justify-between"><dt class="text-slate-500">Available Today</dt><dd class="font-bold {{ $availableToday ? 'text-emerald-600' : 'text-amber-600' }}">{{ $availableToday ? 'Yes' : 'No' }}</dd></div>
                 </dl>
-                @unless($hasAppointmentsTable)
-                    <p class="mt-3 text-xs text-slate-400">Appointment counts start when booking launches in Phase 2B.</p>
-                @endunless
+                <a href="{{ route('appointments.create', ['doctor_id' => $doctor->id]) }}" class="btn-teal mt-4 w-full !py-2 text-xs"><x-icon name="plus" class="h-4 w-4" /> Book Appointment</a>
+                <a href="{{ route('opd.index', ['doctor_id' => $doctor->id]) }}" class="btn-ghost mt-2 w-full !py-2 text-xs"><x-icon name="clipboard-list" class="h-4 w-4" /> Today's OPD Queue</a>
             </div>
 
             {{-- Upcoming appointments --}}
@@ -114,11 +113,14 @@
                 @if($hasAppointmentsTable && $upcomingAppointments->isNotEmpty())
                     <div class="mt-4 space-y-2">
                         @foreach($upcomingAppointments as $appointment)
-                            <div class="rounded-xl bg-slate-50 px-3 py-2 text-sm ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-800">Appointment #{{ $appointment->id }} · {{ $appointment->status ?? '—' }}</div>
+                            <a href="{{ route('appointments.index', ['date' => $appointment->date->toDateString(), 'doctor_id' => $doctor->id]) }}" class="block rounded-xl bg-slate-50 px-3 py-2 text-sm ring-1 ring-slate-100 transition hover:bg-navy-50 dark:bg-navy-800/60 dark:ring-navy-800 dark:hover:bg-navy-800">
+                                <span class="font-semibold">{{ $appointment->patient->full_name }}</span>
+                                <span class="block text-xs text-slate-500">{{ $appointment->date->format('d-m-Y') }} · {{ $appointment->slotLabel() }} · {{ $appointment->statusLabel() }}</span>
+                            </a>
                         @endforeach
                     </div>
                 @else
-                    <p class="mt-4 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-navy-700">No upcoming appointments. Booking starts in Phase 2B.</p>
+                    <p class="mt-4 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-navy-700">No upcoming appointments for this doctor.</p>
                 @endif
             </div>
 
