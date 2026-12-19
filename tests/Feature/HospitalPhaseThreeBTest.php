@@ -433,7 +433,7 @@ test('existing roles created before 3B get the new permissions from the migratio
         ->and($receptionist->hasPermissionTo('nursing.record'))->toBeFalse()
         ->and($doctor->hasPermissionTo('emergency.disposition'))->toBeTrue()
         ->and($doctor->hasPermissionTo('orders.create'))->toBeTrue()
-        ->and(\Spatie\Permission\Models\Permission::count())->toBe(120); // 105 after Phase 5A + 12 hr/inventory permissions in Phase 5B
+        ->and(\Spatie\Permission\Models\Permission::count())->toBe(123); // 105 after Phase 5A + 12 hr/inventory permissions in Phase 5B
 
     // Sidebar links render for an existing nurse user.
     $nurseUser = p3bUser('Nurse', 'existing.nurse');

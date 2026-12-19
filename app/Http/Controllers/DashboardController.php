@@ -29,6 +29,10 @@ class DashboardController extends Controller
             'todayAppointments' => \Illuminate\Support\Facades\Schema::hasTable('appointments')
                 ? \App\Models\Appointment::with(['patient', 'doctor'])->forDate(now())->orderBy('slot_start')->limit(6)->get()
                 : collect(),
+            // Phase 7: backup status card (admins only — backups.view).
+            'backupStatus' => auth()->user()->can('backups.view') && \Illuminate\Support\Facades\Schema::hasTable('backups')
+                ? app(\App\Services\BackupService::class)->status()
+                : null,
         ]);
     }
 }

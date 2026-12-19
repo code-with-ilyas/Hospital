@@ -212,6 +212,13 @@ class RadiologyController extends Controller
 
         abort_unless(Storage::disk('private')->exists($image->file_path), 404);
 
+        // Phase 7: every private radiology image view/download is audited.
+        AuditLogger::log(
+            $request->boolean('download') || ! $image->isPreviewable() ? 'radiology.image_downloaded' : 'radiology.image_viewed',
+            $study,
+            "Radiology image {$image->original_name} ".($request->boolean('download') ? 'downloaded' : 'viewed')." for study {$study->study_number} ({$study->patient->mr_number})",
+        );
+
         if ($request->boolean('download') || ! $image->isPreviewable()) {
             return Storage::disk('private')->download($image->file_path, $image->original_name);
         }

@@ -69,6 +69,33 @@
     </div>
     @endif
 
+    {{-- Phase 7: Backup status (admins) --}}
+    @if($backupStatus)
+    <div class="card mt-6 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><x-icon name="database" class="h-5 w-5 text-medical-600" /> Backup Status</h2>
+            <a href="{{ route('backups.index') }}" class="text-xs font-semibold text-tealmed-600 hover:underline">Open Backups →</a>
+        </div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-700">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Last Backup</p>
+                <p class="mt-1 font-bold text-navy-900 dark:text-white">{{ $backupStatus['last'] ? $backupStatus['last']->created_at->format('d-m-Y h:i A') : 'Never' }}</p>
+                <p class="text-xs text-slate-500">{{ $backupStatus['last'] ? $backupStatus['last']->typeLabel() : 'Create the first backup now.' }}</p>
+            </div>
+            <div class="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-700">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Size</p>
+                <p class="mt-1 font-bold text-navy-900 dark:text-white">{{ $backupStatus['last'] ? $backupStatus['last']->sizeLabel() : '—' }}</p>
+                <p class="text-xs text-slate-500">{{ $backupStatus['count'] }} backup(s) stored · keeping {{ $backupStatus['retention'] }}</p>
+            </div>
+            <div class="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100 dark:bg-navy-800/60 dark:ring-navy-700">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Status</p>
+                <p class="mt-1 font-bold {{ $backupStatus['last'] ? 'text-tealmed-600' : 'text-red-600' }}">{{ $backupStatus['last'] ? 'Protected' : 'No backup yet' }}</p>
+                <p class="text-xs text-slate-500">Daily 02:00 automatic · Asia/Karachi</p>
+            </div>
+        </div>
+    </div>
+    @endif
+
     {{-- Charts --}}
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <div class="card p-6 lg:col-span-2">

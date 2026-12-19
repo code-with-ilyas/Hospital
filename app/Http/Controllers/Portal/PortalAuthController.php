@@ -80,6 +80,10 @@ class PortalAuthController extends Controller
         $request->session()->regenerate();
         $request->session()->put('portal_patient_id', $patient->id);
         $request->session()->put('portal_authenticated_at', now()->toDateTimeString());
+        $request->session()->put('portal_last_activity_at', now());
+
+        // Phase 7: successful portal logins are audited like staff logins.
+        AuditLogger::log('portal.login', $patient, "Patient portal login for {$patient->mr_number}");
 
         return redirect()->route('portal.dashboard')
             ->with('success', 'Welcome, '.$patient->full_name.'. You are logged in to your patient portal.');

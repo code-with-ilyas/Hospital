@@ -57,6 +57,14 @@ class LoginRequest extends FormRequest
                 'user_agent' => substr((string) $this->userAgent(), 0, 255),
             ]);
 
+            // Phase 7: alert administrators once per account/IP per window.
+            try {
+                app(\App\Services\SecurityAlertService::class)
+                    ->checkFailedLogin((string) $this->string('email'), $this->ip());
+            } catch (\Throwable) {
+                // Security alerting must never block the login response.
+            }
+
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
