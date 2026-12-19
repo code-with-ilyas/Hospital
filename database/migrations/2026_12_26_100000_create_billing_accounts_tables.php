@@ -21,7 +21,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('billing_services', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_services', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('code', 40)->nullable()->unique();
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('billing_invoices', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_invoices', function (Blueprint $table) {
             $table->id();
             $table->string('invoice_number', 20)->unique(); // INV-000001
             $table->foreignId('patient_id')->constrained()->cascadeOnDelete();
@@ -71,7 +71,7 @@ return new class extends Migration
             $table->index('admission_id');
         });
 
-        Schema::create('billing_charges', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_charges', function (Blueprint $table) {
             $table->id();
             $table->foreignId('billing_invoice_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('patient_id')->constrained()->cascadeOnDelete();
@@ -99,7 +99,7 @@ return new class extends Migration
             $table->index(['source', 'source_id']);
         });
 
-        Schema::create('billing_payments', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('billing_invoice_id')->constrained()->cascadeOnDelete();
             $table->string('receipt_number', 20)->unique(); // RCV-000001
@@ -117,7 +117,7 @@ return new class extends Migration
             $table->index(['received_by', 'payment_date']);
         });
 
-        Schema::create('billing_advances', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_advances', function (Blueprint $table) {
             $table->id();
             $table->string('advance_number', 20)->unique(); // ADV-000001
             $table->foreignId('patient_id')->constrained()->cascadeOnDelete();
@@ -137,7 +137,7 @@ return new class extends Migration
             $table->index(['patient_id', 'admission_id']);
         });
 
-        Schema::create('billing_advance_applications', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_advance_applications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('billing_advance_id')->constrained()->cascadeOnDelete();
             $table->foreignId('billing_invoice_id')->constrained()->cascadeOnDelete();
@@ -149,7 +149,18 @@ return new class extends Migration
             $table->unique(['billing_advance_id', 'billing_invoice_id'], 'baa_advance_invoice_unique');
         });
 
-        Schema::create('billing_refunds', function (Blueprint $table) {
+        // Self-heal: an earlier failed run (MySQL 1059, identifier too long)
+        // created this table WITHOUT its unique index. Add it if missing so a
+        // plain `php artisan migrate` repairs the partial state — no manual
+        // SQL needed on the user's machine.
+        $advanceApplicationIndexes = collect(Schema::getIndexes('billing_advance_applications'))->pluck('name')->all();
+        if (! in_array('baa_advance_invoice_unique', $advanceApplicationIndexes, true)) {
+            Schema::table('billing_advance_applications', function (Blueprint $table) {
+                $table->unique(['billing_advance_id', 'billing_invoice_id'], 'baa_advance_invoice_unique');
+            });
+        }
+
+        $this->createTableIfMissing('billing_refunds', function (Blueprint $table) {
             $table->id();
             $table->string('refund_number', 20)->unique(); // REF-000001
             $table->foreignId('billing_invoice_id')->constrained()->cascadeOnDelete();
@@ -166,7 +177,7 @@ return new class extends Migration
             $table->index(['payment_date', 'method']);
         });
 
-        Schema::create('billing_discount_requests', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_discount_requests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('billing_invoice_id')->constrained()->cascadeOnDelete();
             $table->foreignId('requested_by')->nullable()->constrained('users')->nullOnDelete();
@@ -182,7 +193,7 @@ return new class extends Migration
             $table->index(['billing_invoice_id', 'status']);
         });
 
-        Schema::create('billing_expenses', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_expenses', function (Blueprint $table) {
             $table->id();
             $table->string('expense_number', 20)->unique(); // EXP-000001
             $table->string('category', 80);
@@ -201,7 +212,7 @@ return new class extends Migration
             $table->index(['paid_by', 'expense_date']);
         });
 
-        Schema::create('billing_opening_balances', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_opening_balances', function (Blueprint $table) {
             $table->id();
             $table->foreignId('cashier_id')->constrained('users')->cascadeOnDelete();
             $table->date('balance_date');
@@ -213,7 +224,7 @@ return new class extends Migration
             $table->unique(['cashier_id', 'balance_date']);
         });
 
-        Schema::create('billing_day_closings', function (Blueprint $table) {
+        $this->createTableIfMissing('billing_day_closings', function (Blueprint $table) {
             $table->id();
             $table->foreignId('cashier_id')->constrained('users')->cascadeOnDelete();
             $table->date('closing_date');
@@ -242,6 +253,19 @@ return new class extends Migration
         }
 
         $this->syncPhase5aPermissions();
+    }
+
+    /**
+     * Create a table only when it is missing, so this migration can be
+     * re-run safely after a partial failure (MySQL DDL is not
+     * transactional — a mid-migration error leaves earlier tables behind,
+     * and a plain re-run would otherwise die with "table already exists").
+     */
+    private function createTableIfMissing(string $table, callable $callback): void
+    {
+        if (! Schema::hasTable($table)) {
+            Schema::create($table, $callback);
+        }
     }
 
     /**
