@@ -8,12 +8,15 @@
                 <h1 class="font-display text-3xl font-semibold text-navy-900 dark:text-white">Notifications</h1><div class="teal-rule !mt-3"></div>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">System alerts for appointments, admissions, lab results, stock and payments.</p>
             </div>
-            @can('notifications.update')
-                <form method="POST" action="{{ route('notifications.readAll') }}">
-                    @csrf
-                    <button class="btn-ghost"><x-icon name="check" class="h-4 w-4" /> Mark all as read</button>
-                </form>
-            @endcan
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('notifications.center') }}" class="btn-primary"><x-icon name="send" class="h-4 w-4" /> Notification Center</a>
+                @can('notifications.update')
+                    <form method="POST" action="{{ route('notifications.readAll') }}">
+                        @csrf
+                        <button class="btn-ghost"><x-icon name="check" class="h-4 w-4" /> Mark all as read</button>
+                    </form>
+                @endcan
+            </div>
         </div>
     </x-slot>
 

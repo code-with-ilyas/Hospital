@@ -46,6 +46,8 @@ class Menu
                 ['label' => 'Users', 'icon' => 'user-cog', 'route' => 'users.index', 'permission' => 'users.view'],
                 ['label' => 'Roles & Permissions', 'icon' => 'key-round', 'route' => 'roles.index', 'permission' => 'roles.view'],
                 ['label' => 'Notifications', 'icon' => 'bell', 'route' => 'notifications.index', 'permission' => 'notifications.view'],
+                ['label' => 'Notification Center', 'icon' => 'send', 'route' => 'notifications.center', 'permission' => 'notifications.view'],
+                ['label' => 'Patient Portal', 'icon' => 'smartphone', 'route' => 'portal.login', 'permission' => 'notifications.view'],
                 ['label' => 'Audit Logs', 'icon' => 'scroll-text', 'route' => 'audit.index', 'permission' => 'audit.view'],
                 ['label' => 'Settings', 'icon' => 'settings', 'route' => 'settings.index', 'permission' => 'settings.view'],
             ],

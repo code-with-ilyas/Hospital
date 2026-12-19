@@ -34,6 +34,9 @@ class Setting extends Model
             // Phase 6A ambulance rates (integer paisa). Zero = free ambulance.
             'ambulance_base_charge_paisa' => '250000',
             'ambulance_per_km_paisa' => '15000',
+            // Phase 6B SMS gateway (empty URL = SMS honestly skipped).
+            'sms_gateway_url' => '',
+            'sms_gateway_token' => '',
             'invoice_footer' => 'Thank you for choosing City Care Hospital. Get well soon.',
             'receipt_footer' => 'This is a computer-generated receipt.',
         ];

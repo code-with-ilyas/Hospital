@@ -221,6 +221,9 @@ class LabService
         AuditLogger::log('lab.verified', $item,
             "Report verified & released: {$item->test->name} — {$item->order->patient->full_name} (sample {$item->sample_id})");
 
+        // Phase 6B: tell the patient their report is ready (idempotent).
+        app(NotificationService::class)->safe(fn ($n) => $n->labReportReady($item));
+
         $this->notifyOrderingDoctor($item,
             'Lab report verified',
             "{$item->test->name} report for {$item->order->patient->full_name} ({$item->order->patient->mr_number}) is verified and ready to view.");

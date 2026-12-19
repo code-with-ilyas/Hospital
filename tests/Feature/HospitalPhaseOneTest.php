@@ -92,10 +92,10 @@ test('all 21 roles and the permission matrix are seeded', function () {
     // 117 permissions since Phase 5B added 8 hr.* + 4 inventory.*
     // permissions (105 after 5A, 100 after 4B, 93 after 4A).
     expect(Role::count())->toBe(21)
-        ->and(Permission::count())->toBe(117);
+        ->and(Permission::count())->toBe(120);
 
     $superAdmin = Role::findByName('Super Admin');
-    expect($superAdmin->permissions)->toHaveCount(117);
+    expect($superAdmin->permissions)->toHaveCount(120);
 
     $receptionist = Role::findByName('Receptionist');
     expect($receptionist->hasPermissionTo('patients.create'))->toBeTrue()
