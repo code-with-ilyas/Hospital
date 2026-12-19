@@ -72,7 +72,19 @@
             </p>
         @endif
 
-        <h2>Bed History</h2>
+        
+        @if(($billingInvoices ?? collect())->isNotEmpty())
+            <div class="section"><h2>Billing</h2>
+                <p>
+                    @foreach($billingInvoices as $inv)
+                        Invoice {{ $inv->invoice_number }}: Total {{ $inv->totalLabel() }}, Received {{ $inv->receivedLabel() }}, <strong>Balance Due {{ $inv->balanceLabel() }}</strong> ({{ $inv->statusLabel() }}).<br>
+                    @endforeach
+                    @if(($billingDuePaisa ?? 0) > 0)<strong>Please clear the balance due of {{ \App\Support\Money::pkr($billingDuePaisa) }} at the billing counter.</strong>@endif
+                </p>
+            </div>
+        @endif
+
+<h2>Bed History</h2>
         <table class="history">
             <thead><tr><th>Date &amp; Time</th><th>From</th><th>To</th><th>By</th></tr></thead>
             <tbody>

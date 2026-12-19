@@ -102,6 +102,19 @@ class DashboardService
             $surgeriesInProgress = \App\Models\Surgery::where('status', 'in_progress')->count();
         }
 
+        // Phase 5A: real billing KPIs (collection / baqaya / invoices today).
+        $collectionToday = 0;
+        $collectionMonth = 0;
+        $outstandingBaqaya = 0;
+        $invoicesToday = 0;
+        if (Schema::hasTable('billing_invoices')) {
+            $accounts = app(AccountsService::class);
+            $collectionToday = (int) round($accounts->collectionForDate(now()->toDateString()) / 100);
+            $collectionMonth = (int) round($accounts->incomeExpenseSummary(now()->toDateString())['month_income_paisa'] / 100);
+            $outstandingBaqaya = (int) round(app(BillingService::class)->outstandingPaisa() / 100);
+            $invoicesToday = \App\Models\BillingInvoice::whereDate('invoice_date', now()->toDateString())->where('status', '!=', 'void')->count();
+        }
+
         return [
             ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
             ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
@@ -117,9 +130,10 @@ class DashboardService
             ['key' => 'vitals_overdue', 'label' => 'Vitals Overdue (4h+)', 'value' => $vitalsOverdue, 'icon' => 'heart-pulse', 'tone' => 'amber', 'phase' => 3],
             ['key' => 'beds_available', 'label' => 'Available Beds', 'value' => $bedsAvailable, 'icon' => 'bed', 'tone' => 'teal', 'phase' => 3],
             ['key' => 'beds_occupied', 'label' => 'Occupied Beds', 'value' => $bedsOccupied, 'icon' => 'bed', 'tone' => 'amber', 'phase' => 3],
-            ['key' => 'revenue_today', 'label' => "Today's Revenue", 'value' => 0, 'money' => true, 'icon' => 'banknote', 'tone' => 'teal', 'phase' => 5],
-            ['key' => 'revenue_month', 'label' => 'Monthly Revenue', 'value' => 0, 'money' => true, 'icon' => 'trending-up', 'tone' => 'blue', 'phase' => 5],
-            ['key' => 'pending_payments', 'label' => 'Pending Payments', 'value' => 0, 'money' => true, 'icon' => 'clock', 'tone' => 'amber', 'phase' => 5],
+            ['key' => 'revenue_today', 'label' => "Today's Collection", 'value' => $collectionToday, 'money' => true, 'icon' => 'banknote', 'tone' => 'teal', 'phase' => 5],
+            ['key' => 'revenue_month', 'label' => 'Monthly Collection', 'value' => $collectionMonth, 'money' => true, 'icon' => 'trending-up', 'tone' => 'blue', 'phase' => 5],
+            ['key' => 'pending_payments', 'label' => 'Outstanding Baqaya', 'value' => $outstandingBaqaya, 'money' => true, 'icon' => 'clock', 'tone' => 'amber', 'phase' => 5],
+            ['key' => 'invoices_today', 'label' => "Today's Invoices", 'value' => $invoicesToday, 'icon' => 'receipt', 'tone' => 'blue', 'phase' => 5],
             ['key' => 'pharmacy_waiting', 'label' => 'Prescriptions Waiting', 'value' => $pharmacyWaiting, 'icon' => 'pill', 'tone' => 'amber', 'phase' => 4],
             ['key' => 'pharmacy_sales', 'label' => 'Pharmacy Sales Today', 'value' => $pharmacySalesToday, 'money' => true, 'icon' => 'pill', 'tone' => 'teal', 'phase' => 4],
             ['key' => 'low_stock', 'label' => 'Low Stock Alerts', 'value' => $lowStockCount, 'icon' => 'package', 'tone' => 'red', 'phase' => 4],
@@ -169,6 +183,15 @@ class DashboardService
             $statusData = array_map(fn ($k) => (int) ($counts[$k] ?? 0), $statusKeys);
         }
 
+        // Phase 5A: real 7-day collection trend (payments + advances − refunds).
+        $revenueData = array_fill(0, 7, 0);
+        if (Schema::hasTable('billing_payments')) {
+            $accounts = app(AccountsService::class);
+            foreach (range(6, 0) as $i) {
+                $revenueData[6 - $i] = (int) round($accounts->collectionForDate(now()->subDays($i)->toDateString()) / 100);
+            }
+        }
+
         return [
             'appointments_status' => json_encode([
                 'type' => 'doughnut',
@@ -176,8 +199,8 @@ class DashboardService
                 'options' => ['responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['position' => 'bottom']]],
             ]),
             'appointments_status_empty' => array_sum($statusData) === 0,
-            'revenue' => $line('Revenue (Rs)', array_fill(0, 7, 0), '#0d9488', 'rgba(13,148,136,0.12)'),
-            'revenue_empty' => true,
+            'revenue' => $line('Collection (Rs)', $revenueData, '#0d9488', 'rgba(13,148,136,0.12)'),
+            'revenue_empty' => array_sum($revenueData) === 0,
             'registrations' => json_encode([
                 'type' => 'bar',
                 'data' => ['labels' => $regLabels, 'datasets' => [['label' => 'Registrations', 'data' => $regData, 'backgroundColor' => '#0d9488', 'borderRadius' => 4]]],

@@ -74,13 +74,13 @@
         <div class="card p-6 lg:col-span-2">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold text-slate-900 dark:text-white">Daily Revenue (Last 7 Days)</h2>
-                <span class="badge bg-navy-50 text-navy-600 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700">Billing · Phase 5</span>
+                <span class="badge bg-navy-50 text-navy-600 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-slate-300 dark:ring-navy-700">Billing · Phase 5A</span>
             </div>
             <div class="relative mt-4 h-64">
                 <canvas data-chart-config='{!! $charts['revenue'] !!}'></canvas>
                 @if($charts['revenue_empty'])
                     <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">No revenue data yet — billing starts in Phase 5</p>
+                        <p class="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-navy-700 ring-1 ring-navy-100 dark:bg-navy-900/90 dark:text-slate-300 dark:ring-navy-700">No collection yet in the last 7 days</p>
                     </div>
                 @endif
             </div>

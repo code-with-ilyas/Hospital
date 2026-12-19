@@ -99,6 +99,7 @@ class OtController extends Controller
             'admission_id' => ['nullable', 'exists:admissions,id'],
             'operation_theatre_id' => ['required', 'exists:operation_theatres,id'],
             'procedure_name' => ['required', 'string', 'max:200'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:10000000'],
             'surgeon_id' => ['required', 'exists:doctors,id'],
             'anaesthetist_id' => ['nullable', 'exists:doctors,id'],
             'assistant_id' => ['nullable', 'exists:doctors,id'],
@@ -114,6 +115,7 @@ class OtController extends Controller
             abort_unless($admission->patient_id === (int) $data['patient_id'], 422, 'That admission belongs to a different patient.');
         }
 
+        $data['price_paisa'] = \App\Support\Money::toPaisa($data['price'] ?? 0);
         $surgery = $this->surgeries->schedule($data);
 
         return redirect()->route('ot.surgeries.show', $surgery)

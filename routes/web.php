@@ -27,6 +27,9 @@ use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\LabController;
 use App\Http\Controllers\OtController;
 use App\Http\Controllers\RadiologyController;
+use App\Http\Controllers\AccountsController;
+use App\Http\Controllers\BillingController;
+use App\Http\Controllers\BillingServiceController;
 use App\Support\Menu;
 use Illuminate\Support\Facades\Route;
 
@@ -430,6 +433,75 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:ot.update')->name('ot.theatres.update');
         Route::delete('/ot/theatres/{theatre}', [OtController::class, 'destroyTheatre'])
             ->middleware('permission:ot.delete')->name('ot.theatres.destroy');
+    });
+
+
+    // Billing + Accounts (Phase 5A) — unified invoices, payments, discounts,
+    // refunds/void, advances, expenses and cashier day closing. Doctors get
+    // billing.view only and are scoped to their own patients in the
+    // controller; collect/manage/discount_approve/void/refund are separate.
+    Route::middleware('permission:billing.view')->group(function () {
+        Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+        Route::get('/billing/create', [BillingController::class, 'create'])
+            ->middleware('permission:billing.create')->name('billing.create');
+        Route::post('/billing', [BillingController::class, 'store'])
+            ->middleware('permission:billing.create')->name('billing.store');
+        Route::get('/billing/encounters', [BillingController::class, 'encounters'])
+            ->middleware('permission:billing.create')->name('billing.encounters');
+        Route::get('/billing/preview-charges', [BillingController::class, 'previewCharges'])
+            ->middleware('permission:billing.create')->name('billing.previewCharges');
+        Route::get('/billing/baqaya', [BillingController::class, 'baqaya'])
+            ->middleware('permission:billing.collect|billing.manage')->name('billing.baqaya');
+        Route::get('/billing/patients/{patient}/ledger', [BillingController::class, 'ledger'])->name('billing.ledger');
+        Route::post('/billing/advances', [BillingController::class, 'storeAdvance'])
+            ->middleware('permission:billing.collect')->name('billing.advances.store');
+
+        Route::get('/billing/invoices/{invoice}', [BillingController::class, 'show'])->name('billing.show');
+        Route::post('/billing/invoices/{invoice}/collect-charges', [BillingController::class, 'collectCharges'])
+            ->middleware('permission:billing.create|billing.manage')->name('billing.collectCharges');
+        Route::post('/billing/invoices/{invoice}/charges', [BillingController::class, 'storeCharge'])
+            ->middleware('permission:billing.create|billing.manage')->name('billing.charges.store');
+        Route::delete('/billing/invoices/{invoice}/charges/{charge}', [BillingController::class, 'destroyCharge'])
+            ->middleware('permission:billing.create|billing.manage')->name('billing.charges.destroy');
+        Route::post('/billing/invoices/{invoice}/discount', [BillingController::class, 'storeDiscount'])
+            ->middleware('permission:billing.collect|billing.manage|billing.discount_approve')->name('billing.discount.store');
+        Route::post('/billing/discount-requests/{discountRequest}/approve', [BillingController::class, 'approveDiscount'])
+            ->middleware('permission:billing.discount_approve')->name('billing.discount.approve');
+        Route::post('/billing/discount-requests/{discountRequest}/reject', [BillingController::class, 'rejectDiscount'])
+            ->middleware('permission:billing.discount_approve')->name('billing.discount.reject');
+        Route::post('/billing/invoices/{invoice}/payments', [BillingController::class, 'storePayment'])
+            ->middleware('permission:billing.collect')->name('billing.payments.store');
+        Route::post('/billing/invoices/{invoice}/advances/apply', [BillingController::class, 'applyAdvance'])
+            ->middleware('permission:billing.collect')->name('billing.advances.apply');
+        Route::post('/billing/invoices/{invoice}/refunds', [BillingController::class, 'storeRefund'])
+            ->middleware('permission:billing.refund')->name('billing.refunds.store');
+        Route::post('/billing/invoices/{invoice}/void', [BillingController::class, 'void'])
+            ->middleware('permission:billing.void')->name('billing.void');
+        Route::get('/billing/invoices/{invoice}/print', [BillingController::class, 'print'])->name('billing.print');
+        Route::get('/billing/invoices/{invoice}/pdf', [BillingController::class, 'pdf'])->name('billing.pdf');
+        Route::get('/billing/payments/{payment}/receipt', [BillingController::class, 'receipt'])->name('billing.receipt');
+        Route::get('/billing/payments/{payment}/receipt/pdf', [BillingController::class, 'receiptPdf'])->name('billing.receipt.pdf');
+
+        // Services catalog
+        Route::get('/billing/services', [BillingServiceController::class, 'index'])->name('billing.services.index');
+        Route::post('/billing/services', [BillingServiceController::class, 'store'])
+            ->middleware('permission:billing.manage')->name('billing.services.store');
+        Route::put('/billing/services/{service}', [BillingServiceController::class, 'update'])
+            ->middleware('permission:billing.manage')->name('billing.services.update');
+        Route::delete('/billing/services/{service}', [BillingServiceController::class, 'destroy'])
+            ->middleware('permission:billing.manage')->name('billing.services.destroy');
+    });
+
+    // Accounts (Phase 5A): cashiers close their own day; billing.manage
+    // (accountant/admin) records expenses and closes any cashier.
+    Route::middleware('permission:billing.collect|billing.manage')->group(function () {
+        Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts.index');
+        Route::post('/accounts/expenses', [AccountsController::class, 'storeExpense'])
+            ->middleware('permission:billing.manage')->name('accounts.expenses.store');
+        Route::get('/accounts/expenses/{expense}/receipt', [AccountsController::class, 'expenseReceipt'])
+            ->middleware('permission:billing.manage')->name('accounts.expenses.receipt');
+        Route::post('/accounts/opening-balances', [AccountsController::class, 'storeOpening'])->name('accounts.opening.store');
+        Route::post('/accounts/closings', [AccountsController::class, 'storeClosing'])->name('accounts.closing.store');
     });
 
     // Users & roles

@@ -35,6 +35,7 @@
                 @endif
             </div>
             <div><label class="hms-label">Procedure *</label><input name="procedure_name" required value="{{ old('procedure_name') }}" class="hms-input" placeholder="e.g. Appendectomy, C-Section, Hernia Repair"></div>
+            <div><label class="hms-label">Surgery Price (PKR)</label><input name="price" type="number" step="0.01" min="0" value="{{ old('price') }}" class="hms-input" placeholder="Billed in Phase 5A when completed"></div>
             <div><label class="hms-label">Operation Theatre *</label>
                 <select name="operation_theatre_id" required class="hms-input">
                     <option value="">Select theatre…</option>

@@ -44,12 +44,12 @@ class Surgery extends Model
         'scrub_nurse_id', 'type', 'scheduled_at', 'expected_minutes', 'status',
         'started_at', 'ended_at', 'findings', 'complications',
         'post_op_instructions', 'post_op_admission_id', 'post_op_bed_id',
-        'cancel_reason', 'scheduled_by', 'notes',
+        'cancel_reason', 'scheduled_by', 'notes', 'price_paisa',
     ];
 
     protected function casts(): array
     {
-        return ['scheduled_at' => 'datetime', 'started_at' => 'datetime', 'ended_at' => 'datetime'];
+        return ['scheduled_at' => 'datetime', 'started_at' => 'datetime', 'ended_at' => 'datetime', 'price_paisa' => 'integer'];
     }
 
     protected static function booted(): void

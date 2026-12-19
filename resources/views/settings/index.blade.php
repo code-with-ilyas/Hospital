@@ -129,6 +129,11 @@
                         <input id="tax_percent" name="tax_percent" type="number" step="0.01" min="0" max="100" value="{{ old('tax_percent', $settings['tax_percent']) }}" class="hms-input">
                     </div>
                     <div>
+                        <label class="hms-label" for="billing_discount_limit_percent">Cashier Discount Limit %</label>
+                        <input id="billing_discount_limit_percent" name="billing_discount_limit_percent" type="number" step="0.01" min="0" max="100" value="{{ old('billing_discount_limit_percent', $settings['billing_discount_limit_percent'] ?? 5) }}" class="hms-input">
+                        <p class="mt-1 text-xs text-slate-500">Discounts above this need Admin approval (Phase 5A).</p>
+                    </div>
+                    <div>
                         <label class="hms-label" for="invoice_footer">Invoice Footer</label>
                         <textarea id="invoice_footer" name="invoice_footer" rows="2" class="hms-input">{{ old('invoice_footer', $settings['invoice_footer']) }}</textarea>
                     </div>

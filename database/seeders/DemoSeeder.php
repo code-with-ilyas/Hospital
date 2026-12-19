@@ -927,6 +927,110 @@ class DemoSeeder extends Seeder
             }
         }
 
+
+        // ---- Phase 5A demo: billing + accounts (invoices, baqaya, closing) ----
+        if (\Illuminate\Support\Facades\Schema::hasTable('billing_invoices') && ! \App\Models\BillingInvoice::exists()) {
+            $cashier = User::where('email', 'cashier@hospital.local')->first();
+            $accountant = User::where('email', 'accountant@hospital.local')->first();
+            $billing = app(\App\Services\BillingService::class);
+            $accounts = app(\App\Services\AccountsService::class);
+
+            foreach ([
+                ['ECG', 'ECG', 'Diagnostics', 150000],
+                ['Dressing Change', 'DRESSING', 'Procedure', 50000],
+                ['Doctor Visit (IPD Round)', 'DOCTOR-VISIT', 'Consultation', 200000],
+                ['Laparoscopic Cholecystectomy', null, 'OT', 8500000],
+                ['Open Appendectomy', null, 'OT', 4500000],
+                ['Private Room Amenities', 'PRIVATE-AMEN', 'Ward', 100000],
+            ] as [$name, $code, $category, $price]) {
+                \App\Models\BillingService::firstOrCreate(['name' => $name], [
+                    'code' => $code, 'category' => $category, 'price_paisa' => $price, 'is_active' => true,
+                ]);
+            }
+
+            if ($cashier) {
+                \Illuminate\Support\Facades\Auth::login($cashier);
+                $accounts->setOpeningBalance($cashier, now()->toDateString(), 1000000, $cashier, 'Demo opening float');
+
+                // 1) IPD running invoice with partial payment (preview Screen 1).
+                $admission = \App\Models\Admission::active()->with('patient')->first();
+                if ($admission) {
+                    // Demo lab + pharmacy charges for this admission so the
+                    // invoice shows every source badge like the preview.
+                    $labTest = \App\Models\LabTest::firstOrCreate(['code' => 'DEMO-CBC-LFT'], [
+                        'name' => 'CBC + LFTs', 'code' => 'DEMO-CBC-LFT', 'category' => 'Hematology',
+                        'sample_type' => 'Blood', 'price_paisa' => 360000, 'is_active' => true,
+                    ]);
+                    $labOrder = \App\Models\LabOrder::create([
+                        'patient_id' => $admission->patient_id, 'doctor_id' => $admission->doctor_id,
+                        'source' => 'ipd', 'admission_id' => $admission->id, 'status' => 'verified',
+                        'total_paisa' => 360000,
+                    ]);
+                    $labOrder->items()->create(['lab_test_id' => $labTest->id, 'status' => 'verified', 'price_paisa' => 360000]);
+                    $medicine = \App\Models\Medicine::firstOrCreate(['name' => 'Demo IV Fluids 1L'], [
+                        'generic_name' => 'Normal Saline', 'unit' => 'bottle', 'sale_price_paisa' => 214000, 'is_active' => true,
+                    ]);
+                    $pharmacyBill = \App\Models\PharmacyBill::create([
+                        'patient_id' => $admission->patient_id, 'source_type' => 'ipd_order',
+                        'total_paisa' => 428000, 'status' => 'unpaid',
+                    ]);
+                    $pharmacyBill->lines()->create([
+                        'medicine_id' => $medicine->id, 'description' => 'Medicines dispensed (FEFO batches)',
+                        'quantity' => 2, 'unit_price_paisa' => 214000, 'total_paisa' => 428000,
+                    ]);
+
+                    $invoice = $billing->createInvoice($admission->patient, $admission, null, $cashier);
+                    // Welfare discount above the cashier limit, Admin-approved.
+                    $discountResult = $billing->applyDiscount($invoice, 10, 'Welfare — deserving patient (demo)', $cashier);
+                    $adminUser = User::where('email', 'hospital-administrator@hospital.local')->first();
+                    if ($adminUser && ($discountResult['request'] ?? null)) {
+                        $billing->decideDiscountRequest($discountResult['request'], true, 'Verified (demo)', $adminUser);
+                    }
+                    if ($invoice->balancePaisa() > 0) {
+                        $billing->recordAdvance($admission->patient, $admission, 500000, 'cash', $cashier, null, null, 'Demo advance');
+                        $advance = \App\Models\BillingAdvance::where('patient_id', $admission->patient_id)->latest('id')->first();
+                        if ($advance) {
+                            $billing->applyAdvance($invoice, $advance, min($advance->remainingPaisa(), $invoice->balancePaisa()), $cashier);
+                        }
+                        if ($invoice->fresh()->balancePaisa() > 0) {
+                            $billing->recordPayment($invoice, min(1500000, $invoice->fresh()->balancePaisa()), 'cash', $cashier);
+                        }
+                    }
+                }
+
+                // 2) OPD invoice paid in full.
+                $visit = \App\Models\OpdVisit::where('status', 'completed')->with('patient')->first();
+                if ($visit) {
+                    $opdInvoice = $billing->createInvoice($visit->patient, null, $visit, $cashier);
+                    if ($opdInvoice->balancePaisa() > 0) {
+                        $billing->recordPayment($opdInvoice, $opdInvoice->balancePaisa(), 'card', $cashier, null, 'DEMO-CARD-1');
+                    }
+                }
+
+                // 3) Older baqaya invoices for the follow-up list (6 and 12 days).
+                $baqayaPatients = Patient::orderBy('id')->skip(3)->take(2)->get();
+                foreach ($baqayaPatients as $i => $baqayaPatient) {
+                    $old = $billing->createInvoice($baqayaPatient, null, null, $cashier);
+                    $billing->addManualCharge($old, $i === 0 ? 'Minor procedure — wound care' : 'Day-care observation', 1, $i === 0 ? 1875000 : 1137000, null, $cashier);
+                    $old->forceFill(['invoice_date' => now()->subDays($i === 0 ? 6 : 12)->toDateString()])->save();
+                }
+                \Illuminate\Support\Facades\Auth::logout();
+            }
+
+            if ($accountant && $cashier) {
+                foreach ([
+                    ['Utilities', 'Generator diesel 40L', 1120000],
+                    ['Medical Supplies', 'Lab reagents (CBC kits)', 580000],
+                    ['Office', 'Stationery + receipt rolls', 165000],
+                ] as [$category, $description, $amount]) {
+                    $accounts->recordExpense([
+                        'category' => $category, 'description' => $description, 'amount_paisa' => $amount,
+                        'paid_by' => $cashier->id, 'expense_date' => now()->toDateString(), 'method' => 'cash',
+                    ], $accountant);
+                }
+            }
+        }
+
         $notifications = [
             ['info', 'Welcome to the Hospital Management System', 'Phase 1 foundation is live: roles, settings, home page, login and dashboard.'],
             ['warning', 'Low stock alert (demo)', 'Paracetamol 500mg stock is below the minimum level. Pharmacy module arrives in Phase 4.'],

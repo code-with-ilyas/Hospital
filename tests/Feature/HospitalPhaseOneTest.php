@@ -89,14 +89,13 @@ test('patient role is redirected to the portal', function () {
 });
 
 test('all 21 roles and the permission matrix are seeded', function () {
-    // 100 permissions since Phase 4B added radiology.schedule/perform/
-    // report/verify and ot.schedule/checklist/record, plus the Radiology
-    // Technician role (93 after 4A).
+    // 105 permissions since Phase 5A added billing.collect/manage/
+    // discount_approve/void/refund (100 after 4B, 93 after 4A).
     expect(Role::count())->toBe(21)
-        ->and(Permission::count())->toBe(100);
+        ->and(Permission::count())->toBe(105);
 
     $superAdmin = Role::findByName('Super Admin');
-    expect($superAdmin->permissions)->toHaveCount(100);
+    expect($superAdmin->permissions)->toHaveCount(105);
 
     $receptionist = Role::findByName('Receptionist');
     expect($receptionist->hasPermissionTo('patients.create'))->toBeTrue()
@@ -232,13 +231,16 @@ test('demo seeder does not run in production or without the flag', function () {
 test('placeholder module pages render with their phase', function () {
     $admin = makeUser('Super Admin');
 
-    // Pharmacy + Lab shipped in Phase 4A; Radiology + OT shipped in Phase 4B.
+    // Pharmacy + Lab shipped in Phase 4A; Radiology + OT shipped in Phase 4B;
+    // Billing + Accounts shipped in Phase 5A.
     $this->actingAs($admin)->get('/pharmacy')->assertOk()->assertSee('Pharmacy — Dispensing');
     $this->actingAs($admin)->get('/lab')->assertOk()->assertSee('Laboratory');
     $this->actingAs($admin)->get('/radiology')->assertOk()->assertSee('Radiology');
     $this->actingAs($admin)->get('/ot')->assertOk()->assertSee('Operation Theatre');
     $this->actingAs($admin)->get('/modules/radiology')->assertNotFound();
-    $this->actingAs($admin)->get('/modules/billing')->assertOk()->assertSee('Phase 5');
+    $this->actingAs($admin)->get('/billing')->assertOk()->assertSee('Patient Billing');
+    $this->actingAs($admin)->get('/accounts')->assertOk()->assertSee('Accounts & Daily Closing');
+    $this->actingAs($admin)->get('/modules/billing')->assertNotFound();
     $this->actingAs($admin)->get('/modules/unknown')->assertNotFound();
 });
 

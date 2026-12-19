@@ -69,7 +69,17 @@
                         <div class="flex justify-between gap-3"><dt class="text-slate-500">Bed charge</dt><dd class="text-right font-semibold">PKR {{ number_format($admission->bed->effectiveDailyCharge()) }}/day</dd></div>
                     </dl>
                     <button class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500"><x-icon name="log-out" class="h-4 w-4" /> Discharge &amp; Free Bed</button>
-                    <p class="mt-2 text-center text-[11px] text-slate-400">Final billing is calculated in Phase 5.</p>
+                    @if(($billingDuePaisa ?? 0) > 0)
+                        <div class="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-100 dark:bg-red-950/30 dark:text-red-300">
+                            <strong>Balance due (Baqaya): {{ \App\Support\Money::pkr($billingDuePaisa) }}</strong>@if($billingInvoice ?? null) on {{ $billingInvoice->invoice_number }}@endif.
+                            Discharge is <strong>not blocked</strong> by baqaya — the balance stays on the patient ledger for follow-up.
+                            @if($billingInvoice ?? null)<a href="{{ route('billing.show', $billingInvoice) }}" class="mt-1 block font-semibold underline">Open invoice</a>@endif
+                        </div>
+                    @elseif($billingInvoice ?? null)
+                        <p class="mt-3 text-center text-xs font-semibold text-emerald-600">Billing settled — {{ $billingInvoice->invoice_number }} paid.</p>
+                    @else
+                        <p class="mt-2 text-center text-[11px] text-slate-400">No invoice yet — create it from Billing after discharge; discharge is never blocked by billing.</p>
+                    @endif
                 </div>
                 @if($admission->patient->allergies)
                     <div class="flex items-start gap-3 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-300">

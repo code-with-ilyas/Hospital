@@ -13,6 +13,7 @@
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('admissions.summary', $admission) }}" target="_blank" class="btn-ghost"><x-icon name="printer" class="h-4 w-4" /> Print Summary</a>
                 <a href="{{ route('admissions.summary.pdf', $admission) }}" class="btn-ghost"><x-icon name="download" class="h-4 w-4" /> PDF</a>
+                @can('billing.view')<a href="{{ route('billing.create', ['patient_id' => $admission->patient_id, 'admission_id' => $admission->id]) }}" class="btn-ghost"><x-icon name="receipt" class="h-4 w-4" /> Billing</a>@endcan
                 @if($admission->isActive())
                     @can('ipd.transfer')<a href="{{ route('admissions.transfer.form', $admission) }}" class="btn-ghost"><x-icon name="arrow-right-left" class="h-4 w-4" /> Transfer Bed</a>@endcan
                     @if($canDischarge)<a href="{{ route('admissions.discharge.form', $admission) }}" class="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500"><x-icon name="log-out" class="h-4 w-4" /> Discharge Patient</a>@endif

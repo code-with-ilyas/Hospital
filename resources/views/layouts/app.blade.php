@@ -38,13 +38,13 @@
 
         <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
             @foreach(\App\Support\Menu::groups() as $group => $items)
-                @php $visible = collect($items)->filter(fn ($i) => (!isset($i['permission']) || auth()->user()->can($i['permission'])) && (!($i['doctor_only'] ?? false) || auth()->user()->doctorProfile)); @endphp
+                @php $visible = collect($items)->filter(fn ($i) => ((!isset($i['permission']) || auth()->user()->can($i['permission'])) && (!isset($i['permission_any']) || auth()->user()->canAny($i['permission_any']))) && (!($i['doctor_only'] ?? false) || auth()->user()->doctorProfile)); @endphp
                 @if($visible->isNotEmpty())
                     <div>
                         <p class="side-group-label">{{ $group }}</p>
                         <div class="space-y-1">
                             @foreach($visible as $item)
-                                @php $active = request()->routeIs($item['route']); @endphp
+                                @php $active = request()->routeIs($item['route']) || (str_starts_with($item['route'], 'billing.') && request()->routeIs('billing.*')) || (str_starts_with($item['route'], 'accounts.') && request()->routeIs('accounts.*')); @endphp
                                 <a href="{{ route($item['route']) }}"
                                    class="side-link {{ $active ? 'side-link-active' : '' }}">
                                     <x-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />

@@ -17,6 +17,15 @@ class Money
         return 'Rs '.number_format($rupees, $paisa % 100 === 0 ? 0 : 2);
     }
 
+    /** PKR label used across Billing + Accounts (Phase 5A). */
+    public static function pkr(int $paisa): string
+    {
+        $sign = $paisa < 0 ? '-' : '';
+        $abs = abs($paisa);
+
+        return $sign.'PKR '.number_format($abs / 100, $abs % 100 === 0 ? 0 : 2);
+    }
+
     public static function rupees(int $paisa): string
     {
         return number_format($paisa / 100, 2, '.', '');

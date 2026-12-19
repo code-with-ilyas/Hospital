@@ -40,9 +40,9 @@
 
     <div x-data="{ tab: 'overview' }" class="mt-6">
         <div class="flex flex-wrap gap-2">
-            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments', 'admissions' => 'Admissions (IPD)', 'lab' => 'Lab History', 'radiology' => 'Radiology', 'pharmacy' => 'Pharmacy'] as $key => $label)
+            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments', 'admissions' => 'Admissions (IPD)', 'lab' => 'Lab History', 'radiology' => 'Radiology', 'pharmacy' => 'Pharmacy', 'billing' => 'Billing'] as $key => $label)
                 <button @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'bg-navy-900 text-white dark:bg-white dark:text-navy-900' : 'bg-white text-navy-900 ring-1 ring-navy-200 hover:bg-navy-50 dark:bg-navy-900 dark:text-slate-100 dark:ring-navy-700'"
-                        class="rounded-full px-4 py-2 text-sm font-semibold transition">{{ $label }}@if($key === 'documents') ({{ $patient->documents->count() }})@endif @if($key === 'admissions' && ($admissions ?? collect())->isNotEmpty()) ({{ $admissions->count() }})@endif</button>
+                        class="rounded-full px-4 py-2 text-sm font-semibold transition">{{ $label }}@if($key === 'documents') ({{ $patient->documents->count() }})@endif @if($key === 'admissions' && ($admissions ?? collect())->isNotEmpty()) ({{ $admissions->count() }})@endif @if($key === 'billing' && ($billingDuePaisa ?? 0) > 0) <span class="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{{ \App\Support\Money::pkr($billingDuePaisa) }}</span>@endif</button>
             @endforeach
         </div>
 
@@ -327,6 +327,46 @@
                     @endforeach
                 </div>
             @endif
+        </div>
+
+
+        {{-- Billing (Phase 5A) --}}
+        <div x-show="tab === 'billing'" x-cloak class="mt-4">
+            @can('billing.view')
+                <div class="card p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-slate-900 dark:text-white">Billing &amp; Baqaya</h2><div class="teal-rule !mt-2"></div>
+                            <p class="mt-2 text-sm text-slate-500">Balance due: <strong class="{{ ($billingDuePaisa ?? 0) > 0 ? 'text-red-600' : 'text-emerald-600' }}">{{ \App\Support\Money::pkr($billingDuePaisa ?? 0) }}</strong></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="{{ route('billing.ledger', $patient) }}" class="btn-ghost"><x-icon name="scroll-text" class="h-4 w-4" /> Full Ledger</a>
+                            @can('billing.create')<a href="{{ route('billing.create', ['patient_id' => $patient->id]) }}" class="btn-teal"><x-icon name="plus" class="h-4 w-4" /> New Invoice</a>@endcan
+                        </div>
+                    </div>
+                    @if(($billingInvoices ?? collect())->isNotEmpty())
+                        <div class="mt-4 table-wrap"><div class="overflow-x-hidden"><table class="hms-table w-full">
+                            <thead><tr><th>Invoice</th><th class="hidden md:table-cell">Encounter</th><th>Total</th><th>Balance Due</th><th>Status</th><th class="text-right">Open</th></tr></thead>
+                            <tbody>
+                                @foreach($billingInvoices as $invoice)
+                                    <tr>
+                                        <td class="whitespace-nowrap font-semibold">{{ $invoice->invoice_number }}<span class="block text-xs font-normal text-slate-400">{{ $invoice->invoice_date->format('d-m-Y') }}</span></td>
+                                        <td class="hidden md:table-cell">{{ $invoice->encounterLabel() }}</td>
+                                        <td class="whitespace-nowrap font-semibold">{{ $invoice->totalLabel() }}</td>
+                                        <td class="whitespace-nowrap font-bold {{ $invoice->balancePaisa() > 0 ? 'text-red-600' : 'text-slate-400' }}">{{ $invoice->balanceLabel() }}</td>
+                                        <td><span class="badge {{ $invoice->statusBadgeClasses() }}">{{ $invoice->statusLabel() }}</span></td>
+                                        <td class="text-right"><a href="{{ route('billing.show', $invoice) }}" class="btn-ghost !px-3 !py-1.5 text-xs">Open</a></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table></div></div>
+                    @else
+                        <p class="mt-4 rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-navy-800/60">No invoices yet for this patient.</p>
+                    @endif
+                </div>
+            @else
+                <div class="card p-10 text-center"><p class="text-sm text-slate-500">You do not have permission to view billing.</p></div>
+            @endcan
         </div>
 
         {{-- Pharmacy dispensing history (Phase 4A) --}}

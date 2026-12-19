@@ -28,6 +28,7 @@ class Setting extends Model
             'timezone' => 'Asia/Karachi',
             'date_format' => 'd-m-Y',
             'tax_percent' => '0',
+            'billing_discount_limit_percent' => '5',
             'opd_timings' => 'Mon–Sat, 8:00 AM – 10:00 PM',
             'about_text' => 'City Care Hospital provides round-the-clock emergency care, specialist consultations, modern diagnostics and compassionate inpatient services for the whole family.',
             'invoice_footer' => 'Thank you for choosing City Care Hospital. Get well soon.',
