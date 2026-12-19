@@ -24,17 +24,47 @@
                         <label class="hms-label" for="tagline">Tagline</label>
                         <input id="tagline" name="tagline" value="{{ old('tagline', $settings['tagline']) }}" class="hms-input">
                     </div>
-                    <div>
+                    <div class="sm:col-span-2">
                         <label class="hms-label" for="logo">Hospital Logo</label>
-                        <input id="logo" name="logo" type="file" accept="image/*" class="hms-input file:mr-3 file:rounded-lg file:border-0 file:bg-medical-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-medical-700">
-                        <x-input-error :messages="$errors->get('logo')" class="mt-1.5" />
+                        <div class="flex flex-wrap items-center gap-4">
+                            <span class="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-navy-50 ring-1 ring-slate-200 dark:bg-navy-900 dark:ring-navy-800">
+                                <img id="logo-preview" src="{{ \App\Models\Setting::logoUrl() }}" class="h-full w-full object-cover {{ \App\Models\Setting::logoUrl() ? '' : 'hidden' }}" alt="Current logo">
+                                <span id="logo-default-mark" class="{{ \App\Models\Setting::logoUrl() ? 'hidden' : 'flex' }} h-full w-full items-center justify-center bg-navy-900 text-white">
+                                    <x-icon name="cross" class="h-8 w-8" />
+                                </span>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <input id="logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.svg,.webp" data-preview="logo-preview" data-preview-default="logo-default-mark" class="hms-input file:mr-3 file:rounded-lg file:border-0 file:bg-medical-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-medical-700">
+                                <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Shown in the sidebar, home header and login screen. PNG, JPG, SVG or WebP, max 2 MB. Square image recommended.</p>
+                                <x-input-error :messages="$errors->get('logo')" class="mt-1.5" />
+                                @if(\App\Models\Setting::logoUrl())
+                                    <label class="mt-2 flex items-center gap-2 text-sm text-red-600">
+                                        <input type="checkbox" name="remove_logo" value="1" class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                                        Remove current logo (default mark will be shown)
+                                    </label>
+                                @endif
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex items-end">
-                        @if(\App\Models\Setting::logoUrl())
-                            <img src="{{ \App\Models\Setting::logoUrl() }}" class="h-14 w-14 rounded-xl object-cover ring-1 ring-slate-200" alt="Current logo">
-                        @else
-                            <p class="text-sm text-slate-500">No logo uploaded — the default medical icon is shown.</p>
-                        @endif
+                    <div class="sm:col-span-2">
+                        <label class="hms-label" for="favicon">Browser Favicon</label>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <span class="flex shrink-0 items-end gap-2">
+                                <img id="favicon-preview" src="{{ \App\Models\Setting::uploadedFaviconUrl() ?? asset('favicon.svg') }}" class="h-12 w-12 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-navy-800" alt="Current favicon">
+                                <img src="{{ \App\Models\Setting::faviconUrl() }}" class="h-4 w-4 rounded-[3px] object-cover ring-1 ring-slate-200 dark:ring-navy-800" alt="Favicon at browser-tab size" title="Browser tab size">
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <input id="favicon" name="favicon" type="file" accept=".png,.ico,.svg" data-preview="favicon-preview" class="hms-input file:mr-3 file:rounded-lg file:border-0 file:bg-medical-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-medical-700">
+                                <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">The small icon in the browser tab, on every page. PNG, ICO or SVG, max 512 KB. A square PNG (512×512) also generates the phone home-screen icon automatically.</p>
+                                <x-input-error :messages="$errors->get('favicon')" class="mt-1.5" />
+                                @if(\App\Models\Setting::uploadedFaviconUrl())
+                                    <label class="mt-2 flex items-center gap-2 text-sm text-red-600">
+                                        <input type="checkbox" name="remove_favicon" value="1" class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                                        Remove current favicon (default icon will be used)
+                                    </label>
+                                @endif
+                            </div>
+                        </div>
                     </div>
                     <div class="sm:col-span-2">
                         <label class="hms-label" for="about_text">About Text (home page)</label>
@@ -114,4 +144,22 @@
             @endcan
         </div>
     </form>
+
+    <script>
+        // Live preview for branding uploads before saving.
+        document.querySelectorAll('input[type="file"][data-preview]').forEach(function (input) {
+            input.addEventListener('change', function () {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                const img = document.getElementById(input.dataset.preview);
+                const fallback = input.dataset.previewDefault ? document.getElementById(input.dataset.previewDefault) : null;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    if (img) { img.src = e.target.result; img.classList.remove('hidden'); }
+                    if (fallback) fallback.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+    </script>
 </x-app-layout>

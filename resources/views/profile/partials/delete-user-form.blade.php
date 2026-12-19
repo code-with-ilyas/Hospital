@@ -1,10 +1,8 @@
 <section class="space-y-6">
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Delete Account') }}
-        </h2>
+        <h2 class="flex items-center gap-2 font-bold text-red-700 dark:text-red-400"><x-icon name="trash-2" class="h-5 w-5" /> {{ __('Delete Account') }}</h2>
 
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
         </p>
     </header>
