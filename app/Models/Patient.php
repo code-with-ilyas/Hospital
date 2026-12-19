@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Support\PublicImage;
 use Illuminate\Support\Carbon;
 
 class Patient extends Model
@@ -99,7 +100,7 @@ class Patient extends Model
 
     public function photoUrl(): ?string
     {
-        return $this->photo ? asset('storage/'.$this->photo) : null;
+        return PublicImage::url($this->photo);
     }
 
     public function initials(): string

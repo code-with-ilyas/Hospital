@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Doctor;
 use App\Models\User;
 use App\Support\AuditLogger;
+use App\Support\PublicImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -70,7 +71,7 @@ class DoctorController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('doctors', 'public');
+            $data['photo'] = PublicImage::store($request->file('photo'), 'doctors', 'doctor');
         }
 
         $doctor = Doctor::create($data);
@@ -83,7 +84,8 @@ class DoctorController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('doctors', 'public');
+            PublicImage::delete($doctor->photo);
+            $data['photo'] = PublicImage::store($request->file('photo'), 'doctors', 'doctor');
         }
 
         $doctor->update($data);
@@ -95,6 +97,7 @@ class DoctorController extends Controller
     public function destroy(Doctor $doctor): RedirectResponse
     {
         $name = $doctor->name;
+        PublicImage::delete($doctor->photo);
         $doctor->delete();
         AuditLogger::log('doctors.deleted', null, "Doctor '{$name}' deleted");
 

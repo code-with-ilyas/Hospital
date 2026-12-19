@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\PublicImage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
@@ -38,7 +39,7 @@ class Doctor extends Model
 
     public function photoUrl(): ?string
     {
-        return $this->photo ? asset('storage/'.$this->photo) : null;
+        return PublicImage::url($this->photo);
     }
 
     public function initials(): string

@@ -6,6 +6,7 @@ use App\Http\Requests\StorePatientRequest;
 use App\Models\Patient;
 use App\Models\Setting;
 use App\Support\AuditLogger;
+use App\Support\PublicImage;
 use App\Support\QrCodeGenerator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -75,7 +76,7 @@ class PatientController extends Controller
         $data = $request->validated();
         unset($data['photo']);
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('patients', 'public');
+            $data['photo'] = PublicImage::store($request->file('photo'), 'patients', 'patient');
         }
         $data['status'] = $data['status'] ?? 'active';
 
@@ -124,7 +125,8 @@ class PatientController extends Controller
         $data = $request->validated();
         unset($data['photo']);
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('patients', 'public');
+            PublicImage::delete($patient->photo);
+            $data['photo'] = PublicImage::store($request->file('photo'), 'patients', 'patient');
         }
 
         $patient->update($data);
@@ -166,14 +168,9 @@ class PatientController extends Controller
         $this->authorize('view', $patient);
         AuditLogger::log('patients.card_pdf', $patient, "Registration card PDF generated for {$patient->mr_number}");
 
-        $photoData = null;
-        if ($patient->photo) {
-            $path = storage_path('app/public/'.$patient->photo);
-            if (is_file($path)) {
-                $mime = mime_content_type($path) ?: 'image/jpeg';
-                $photoData = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($path));
-            }
-        }
+        // DomPDF cannot fetch URLs reliably — embed the photo as a data URI
+        // resolved from the local file (uploads/ or legacy public disk).
+        $photoData = PublicImage::dataUri($patient->photo);
 
         $pdf = Pdf::loadView('patients.card-pdf', [
             'patient' => $patient,

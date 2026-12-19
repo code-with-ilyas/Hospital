@@ -6,6 +6,7 @@ use App\Http\Requests\UpdateSettingsRequest;
 use App\Models\Setting;
 use App\Services\ImageProcessor;
 use App\Support\AuditLogger;
+use App\Support\PublicImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -48,7 +49,7 @@ class SettingsController extends Controller
     {
         if ($request->hasFile('logo')) {
             $this->deletePublicFile(Setting::get('logo_path'));
-            $data['logo_path'] = $request->file('logo')->store('hospital', 'public');
+            $data['logo_path'] = PublicImage::store($request->file('logo'), 'hospital', 'logo');
         } elseif ($request->boolean('remove_logo')) {
             $this->deletePublicFile(Setting::get('logo_path'));
             $data['logo_path'] = null;
@@ -80,8 +81,6 @@ class SettingsController extends Controller
 
     private function deletePublicFile(?string $path): void
     {
-        if ($path) {
-            Storage::disk('public')->delete($path);
-        }
+        PublicImage::delete($path);
     }
 }

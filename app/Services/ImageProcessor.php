@@ -2,38 +2,41 @@
 
 namespace App\Services;
 
+use App\Support\PublicImage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * Small GD-based image helper for branding uploads (logo, favicon, avatars).
- * Every method degrades gracefully when GD is unavailable: the original
- * upload is stored untouched instead of failing the request.
+ * Files are stored under public/uploads/... (Jalil pattern, see
+ * App\Support\PublicImage) so they display on any host without a
+ * storage symlink. Every method degrades gracefully when GD is
+ * unavailable: the original upload is stored untouched instead of
+ * failing the request.
  */
 class ImageProcessor
 {
     /**
      * Store an avatar: center-crop to a square and resize to 256x256 (JPEG)
      * when GD is available, otherwise store the original file.
-     * Returns the path on the public disk.
+     * Returns the public-relative path (uploads/...).
      */
     public function storeAvatar(UploadedFile $file, string $directory = 'avatars'): string
     {
         if (! $this->gdAvailable()) {
-            return $file->store($directory, 'public');
+            return PublicImage::store($file, $directory, 'avatar');
         }
 
         $image = $this->loadImage($file->getRealPath(), $file->getMimeType());
         if ($image === null) {
-            return $file->store($directory, 'public');
+            return PublicImage::store($file, $directory, 'avatar');
         }
 
         $square = $this->centerCropSquare($image, 256);
         imagedestroy($image);
 
-        $path = $directory.'/'.Str::uuid().'.jpg';
-        $full = Storage::disk('public')->path($path);
+        $path = PublicImage::pathFor($directory, 'avatar-'.Str::random(16).'.jpg');
+        $full = public_path($path);
         $this->ensureDirectory($full);
         imagejpeg($square, $full, 88);
         imagedestroy($square);
@@ -50,10 +53,12 @@ class ImageProcessor
     public function storeFavicon(UploadedFile $file, string $directory = 'hospital'): array
     {
         $extension = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'png');
-        $base = $directory.'/favicon-'.Str::random(12);
-        $originalPath = $base.'.'.$extension;
+        $base = 'favicon-'.Str::random(12);
+        $originalPath = PublicImage::pathFor($directory, $base.'.'.$extension);
 
-        Storage::disk('public')->putFileAs($directory, $file, basename($originalPath));
+        $full = public_path($originalPath);
+        $this->ensureDirectory($full);
+        $file->move(dirname($full), basename($full));
 
         $result = [
             'favicon_path' => $originalPath,
@@ -66,17 +71,17 @@ class ImageProcessor
             return $result;
         }
 
-        $image = $this->loadImage($file->getRealPath(), $file->getMimeType());
+        $image = $this->loadImage($full, $file->getMimeType());
         if ($image === null) {
             return $result;
         }
 
         foreach ([32 => 'favicon_32_path', 180 => 'apple_touch_icon_path'] as $size => $key) {
             $resized = $this->centerCropSquare($image, $size, transparent: true);
-            $path = $base.'-'.$size.'.png';
-            $full = Storage::disk('public')->path($path);
-            $this->ensureDirectory($full);
-            imagepng($resized, $full);
+            $path = PublicImage::pathFor($directory, $base.'-'.$size.'.png');
+            $target = public_path($path);
+            $this->ensureDirectory($target);
+            imagepng($resized, $target);
             imagedestroy($resized);
             $result[$key] = $path;
         }

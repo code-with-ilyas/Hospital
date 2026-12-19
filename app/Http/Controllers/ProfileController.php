@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Services\ImageProcessor;
+use App\Support\PublicImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,14 +33,10 @@ class ProfileController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('photo')) {
-            if ($user->photo) {
-                Storage::disk('public')->delete($user->photo);
-            }
+            PublicImage::delete($user->photo);
             $data['photo'] = $images->storeAvatar($request->file('photo'));
         } elseif ($request->boolean('remove_photo')) {
-            if ($user->photo) {
-                Storage::disk('public')->delete($user->photo);
-            }
+            PublicImage::delete($user->photo);
             $data['photo'] = null;
         } else {
             unset($data['photo']);

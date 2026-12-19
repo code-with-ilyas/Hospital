@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Support\PublicImage;
 use Illuminate\Support\Facades\Cache;
 
 class Setting extends Model
@@ -50,9 +51,7 @@ class Setting extends Model
 
     public static function logoUrl(): ?string
     {
-        $path = static::get('logo_path');
-
-        return $path ? asset('storage/'.$path) : null;
+        return PublicImage::url(static::get('logo_path'));
     }
 
     /**
@@ -63,7 +62,7 @@ class Setting extends Model
     {
         $path = static::get('favicon_32_path') ?: static::get('favicon_path');
 
-        return $path ? asset('storage/'.$path) : asset('favicon.svg');
+        return PublicImage::url($path) ?: asset('favicon.svg');
     }
 
     public static function faviconType(): string
@@ -80,16 +79,12 @@ class Setting extends Model
 
     public static function appleTouchIconUrl(): ?string
     {
-        $path = static::get('apple_touch_icon_path');
-
-        return $path ? asset('storage/'.$path) : null;
+        return PublicImage::url(static::get('apple_touch_icon_path'));
     }
 
     /** URL of the uploaded favicon file itself (for the Settings preview). */
     public static function uploadedFaviconUrl(): ?string
     {
-        $path = static::get('favicon_path');
-
-        return $path ? asset('storage/'.$path) : null;
+        return PublicImage::url(static::get('favicon_path'));
     }
 }
