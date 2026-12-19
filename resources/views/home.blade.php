@@ -62,14 +62,14 @@
             </div>
             <div class="teal-rule"></div>
 
-            <div class="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 @foreach($departments as $department)
-                    <a href="#doctors" class="home-card group relative flex h-full flex-col p-7">
-                        <span class="absolute right-6 top-6 font-display text-sm font-semibold text-slate-300">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-navy-900 text-white">
+                    <a href="#doctors" class="home-card group relative flex h-full flex-col p-6">
+                        <span class="absolute right-5 top-5 font-display text-sm font-semibold text-slate-300">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 text-white">
                             <x-icon :name="$department->icon" class="h-5 w-5" />
                         </span>
-                        <span class="mt-5 block font-display text-[22px] font-semibold leading-snug text-navy-900">{{ $department->name }}</span>
+                        <span class="mt-4 block font-display text-[20px] font-semibold leading-snug text-navy-900">{{ $department->name }}</span>
                         <span class="teal-rule !mt-3 !w-8"></span>
                         <span class="mt-3 line-clamp-2 block text-sm leading-relaxed text-slate-500">{{ $department->description }}</span>
                         <span class="mt-auto flex items-center justify-between pt-5">
