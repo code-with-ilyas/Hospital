@@ -34,6 +34,6 @@
                 </tbody>
             </table>
         </div>
-        <div class="border-t border-slate-100 px-4 py-3 dark:border-navy-800">{{ $logs->links() }}</div>
+        <div class="border-t border-slate-200 px-4 py-3 dark:border-navy-800">{{ $logs->links() }}</div>
     </div>
 </x-app-layout>

@@ -1,5 +1,9 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
+    <p class="eyebrow">Email Verification</p>
+    <h2 class="mt-1.5 font-display text-[26px] font-semibold text-navy-900">Verify your email</h2>
+    <div class="teal-rule"></div>
+
+    <div class="mt-4 text-sm leading-relaxed text-slate-500">
         {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
     </div>
 

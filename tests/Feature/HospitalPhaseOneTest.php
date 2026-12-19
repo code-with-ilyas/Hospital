@@ -262,3 +262,20 @@ it('renders Design C error pages', function () {
         ->assertSee('Page not found')
         ->assertSee('white-premium-navy', false);
 });
+
+it('renders split no-scroll login and stronger home card borders', function () {
+    $this->get('/login')->assertOk()
+        ->assertSee('data-auth-branding', false)
+        ->assertSee('data-auth-form', false)
+        ->assertSee('h-dvh', false)
+        ->assertSee('overflow-hidden', false)
+        ->assertSee('Sign in to continue');
+
+    $this->get('/forgot-password')->assertOk()
+        ->assertSee('data-auth-branding', false)
+        ->assertSee('Forgot your password?');
+
+    $this->get('/')->assertOk()
+        ->assertSee('home-card', false)
+        ->assertSee('border-navy-200', false);
+});

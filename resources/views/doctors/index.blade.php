@@ -52,7 +52,7 @@
                         @if($doctor->is_featured)<span class="badge bg-tealmed-50 text-tealmed-700">Featured</span>@endif
                         @unless($doctor->is_active)<span class="badge bg-slate-100 text-slate-500">Inactive</span>@endunless
                     </div>
-                    <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm dark:border-navy-800">
+                    <div class="mt-4 flex items-center justify-between border-t border-slate-200 pt-4 text-sm dark:border-navy-800">
                         <span class="text-slate-600 dark:text-slate-300">Fee: <strong>Rs {{ number_format($doctor->consultation_fee) }}</strong> · {{ $doctor->experience_years }} yrs</span>
                         <span class="inline-flex gap-1">
                             @can('doctors.update')

@@ -1,5 +1,10 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
+    <p class="eyebrow">Password Help</p>
+    <h2 class="mt-1.5 font-display text-[26px] font-semibold text-navy-900">Set a new password</h2>
+    <div class="teal-rule"></div>
+    <p class="mt-2.5 text-sm text-slate-500">Choose a strong password for your hospital account.</p>
+
+    <form method="POST" action="{{ route('password.store') }}" class="mt-5">
         @csrf
 
         <!-- Password Reset Token -->
