@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AppNotification;
+use App\Models\Department;
+use App\Models\Doctor;
+use App\Models\User;
+use Illuminate\Support\Facades\Schema;
+
+class DashboardService
+{
+    /**
+     * Real counts where Phase 1 tables exist; later-phase KPIs return 0
+     * and light up automatically when their modules ship.
+     */
+    public function kpis(): array
+    {
+        $doctorsTotal = Doctor::active()->count();
+        $doctorsAvailable = Doctor::active()->where('is_available', true)->count();
+
+        return [
+            ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $this->countIfExists('patients'), 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
+            ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $this->countIfExists('appointments'), 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
+            ['key' => 'doctors_total', 'label' => 'Total Doctors', 'value' => $doctorsTotal, 'icon' => 'stethoscope', 'tone' => 'blue', 'phase' => 1],
+            ['key' => 'doctors_available', 'label' => 'Available Doctors', 'value' => $doctorsAvailable, 'icon' => 'user-check', 'tone' => 'teal', 'phase' => 1],
+            ['key' => 'admitted', 'label' => 'Admitted Patients', 'value' => $this->countIfExists('admissions'), 'icon' => 'bed-double', 'tone' => 'blue', 'phase' => 3],
+            ['key' => 'discharged', 'label' => 'Discharged Patients', 'value' => 0, 'icon' => 'log-out', 'tone' => 'teal', 'phase' => 3],
+            ['key' => 'emergency', 'label' => 'Emergency Patients', 'value' => $this->countIfExists('emergency_cases'), 'icon' => 'siren', 'tone' => 'red', 'phase' => 3],
+            ['key' => 'beds_available', 'label' => 'Available Beds', 'value' => $this->countIfExists('beds'), 'icon' => 'bed', 'tone' => 'teal', 'phase' => 3],
+            ['key' => 'beds_occupied', 'label' => 'Occupied Beds', 'value' => 0, 'icon' => 'bed', 'tone' => 'amber', 'phase' => 3],
+            ['key' => 'revenue_today', 'label' => "Today's Revenue", 'value' => 0, 'money' => true, 'icon' => 'banknote', 'tone' => 'teal', 'phase' => 5],
+            ['key' => 'revenue_month', 'label' => 'Monthly Revenue', 'value' => 0, 'money' => true, 'icon' => 'trending-up', 'tone' => 'blue', 'phase' => 5],
+            ['key' => 'pending_payments', 'label' => 'Pending Payments', 'value' => 0, 'money' => true, 'icon' => 'clock', 'tone' => 'amber', 'phase' => 5],
+            ['key' => 'pharmacy_sales', 'label' => 'Pharmacy Sales', 'value' => 0, 'money' => true, 'icon' => 'pill', 'tone' => 'teal', 'phase' => 4],
+            ['key' => 'lab_tests', 'label' => 'Laboratory Tests', 'value' => $this->countIfExists('lab_orders'), 'icon' => 'flask-conical', 'tone' => 'blue', 'phase' => 4],
+            ['key' => 'lab_pending', 'label' => 'Pending Lab Reports', 'value' => 0, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4],
+            ['key' => 'ot_schedule', 'label' => 'OT Schedule Today', 'value' => $this->countIfExists('operations'), 'icon' => 'scissors', 'tone' => 'blue', 'phase' => 4],
+            ['key' => 'departments', 'label' => 'Departments', 'value' => Department::where('is_active', true)->count(), 'icon' => 'building-2', 'tone' => 'blue', 'phase' => 1],
+            ['key' => 'staff_total', 'label' => 'Total Staff Users', 'value' => User::where('is_active', true)->count(), 'icon' => 'user-cog', 'tone' => 'teal', 'phase' => 1],
+        ];
+    }
+
+    public function charts(): array
+    {
+        $days = collect(range(6, 0))->map(fn ($i) => now()->subDays($i)->format('D d M'))->all();
+        $deptLabels = Department::active()->limit(6)->pluck('name')->all();
+        $deptData = Department::active()->withCount('doctors')->limit(6)->pluck('doctors_count')->all();
+
+        $line = fn (string $label, array $data, string $color, string $fill) => json_encode([
+            'type' => 'line',
+            'data' => ['labels' => $days, 'datasets' => [['label' => $label, 'data' => $data, 'borderColor' => $color, 'backgroundColor' => $fill, 'fill' => true, 'tension' => 0.4]]],
+            'options' => ['responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['display' => false]]],
+        ]);
+
+        return [
+            'revenue' => $line('Revenue (Rs)', array_fill(0, 7, 0), '#2563eb', 'rgba(37,99,235,0.12)'),
+            'revenue_empty' => true,
+            'registrations' => json_encode([
+                'type' => 'bar',
+                'data' => ['labels' => $days, 'datasets' => [['label' => 'Registrations', 'data' => array_fill(0, 7, 0), 'backgroundColor' => '#0d9488', 'borderRadius' => 6]]],
+                'options' => ['responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['display' => false]]],
+            ]),
+            'registrations_empty' => true,
+            'beds' => json_encode([
+                'type' => 'doughnut',
+                'data' => ['labels' => ['Available', 'Occupied', 'Reserved', 'Cleaning'], 'datasets' => [['data' => [0, 0, 0, 0], 'backgroundColor' => ['#0d9488', '#2563eb', '#f59e0b', '#94a3b8']]]],
+                'options' => ['responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['position' => 'bottom']]],
+            ]),
+            'beds_empty' => true,
+            'departments' => json_encode([
+                'type' => 'bar',
+                'data' => ['labels' => $deptLabels, 'datasets' => [['label' => 'Doctors', 'data' => $deptData, 'backgroundColor' => '#2563eb', 'borderRadius' => 6]]],
+                'options' => ['indexAxis' => 'y', 'responsive' => true, 'maintainAspectRatio' => false, 'plugins' => ['legend' => ['display' => false]], 'scales' => ['x' => ['ticks' => ['stepSize' => 1]]]],
+            ]),
+        ];
+    }
+
+    public function recentNotifications(User $user)
+    {
+        return AppNotification::visibleTo($user)->latest()->limit(6)->get();
+    }
+
+    private function countIfExists(string $table): int
+    {
+        return Schema::hasTable($table) ? (int) \DB::table($table)->count() : 0;
+    }
+}
