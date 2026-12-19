@@ -88,6 +88,20 @@ class DashboardService
             $labPendingVerification = \App\Models\LabOrderItem::where('status', 'result_entered')->count();
         }
 
+        // Phase 4B: real radiology + OT counts.
+        $radToday = 0;
+        $radPendingReports = 0;
+        $surgeriesToday = 0;
+        $surgeriesInProgress = 0;
+        if (Schema::hasTable('radiology_studies')) {
+            $radToday = \App\Models\RadiologyStudy::whereDate('created_at', now()->toDateString())->count();
+            $radPendingReports = \App\Models\RadiologyStudy::whereIn('status', ['performed', 'report_writing'])->count();
+        }
+        if (Schema::hasTable('surgeries')) {
+            $surgeriesToday = \App\Models\Surgery::whereDate('scheduled_at', now()->toDateString())->whereNotIn('status', ['cancelled'])->count();
+            $surgeriesInProgress = \App\Models\Surgery::where('status', 'in_progress')->count();
+        }
+
         return [
             ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
             ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
@@ -112,7 +126,10 @@ class DashboardService
             ['key' => 'lab_tests', 'label' => 'Lab Orders Today', 'value' => $labOrdersToday, 'icon' => 'flask-conical', 'tone' => 'blue', 'phase' => 4],
             ['key' => 'lab_awaiting_sample', 'label' => 'Lab Awaiting Sample', 'value' => $labAwaitingSample, 'icon' => 'droplet', 'tone' => 'amber', 'phase' => 4],
             ['key' => 'lab_pending', 'label' => 'Lab Pending Verification', 'value' => $labPendingVerification, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4],
-            ['key' => 'ot_schedule', 'label' => 'OT Schedule Today', 'value' => $this->countIfExists('operations'), 'icon' => 'scissors', 'tone' => 'blue', 'phase' => 4],
+            ['key' => 'radiology_today', 'label' => 'Radiology Studies Today', 'value' => $radToday, 'icon' => 'scan', 'tone' => 'blue', 'phase' => 4],
+            ['key' => 'radiology_pending', 'label' => 'Radiology Pending Reports', 'value' => $radPendingReports, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4],
+            ['key' => 'ot_schedule', 'label' => "Today's Surgeries", 'value' => $surgeriesToday, 'icon' => 'scissors', 'tone' => 'blue', 'phase' => 4],
+            ['key' => 'ot_in_progress', 'label' => 'Surgeries In Progress', 'value' => $surgeriesInProgress, 'icon' => 'activity', 'tone' => 'teal', 'phase' => 4],
             ['key' => 'departments', 'label' => 'Departments', 'value' => Department::where('is_active', true)->count(), 'icon' => 'building-2', 'tone' => 'blue', 'phase' => 1],
             ['key' => 'staff_total', 'label' => 'Total Staff Users', 'value' => User::where('is_active', true)->count(), 'icon' => 'user-cog', 'tone' => 'teal', 'phase' => 1],
         ];

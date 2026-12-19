@@ -40,7 +40,7 @@
 
     <div x-data="{ tab: 'overview' }" class="mt-6">
         <div class="flex flex-wrap gap-2">
-            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments', 'admissions' => 'Admissions (IPD)', 'lab' => 'Lab History', 'pharmacy' => 'Pharmacy'] as $key => $label)
+            @foreach(['overview' => 'Overview', 'documents' => 'Documents', 'visits' => 'Visit History', 'appointments' => 'Appointments', 'admissions' => 'Admissions (IPD)', 'lab' => 'Lab History', 'radiology' => 'Radiology', 'pharmacy' => 'Pharmacy'] as $key => $label)
                 <button @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'bg-navy-900 text-white dark:bg-white dark:text-navy-900' : 'bg-white text-navy-900 ring-1 ring-navy-200 hover:bg-navy-50 dark:bg-navy-900 dark:text-slate-100 dark:ring-navy-700'"
                         class="rounded-full px-4 py-2 text-sm font-semibold transition">{{ $label }}@if($key === 'documents') ({{ $patient->documents->count() }})@endif @if($key === 'admissions' && ($admissions ?? collect())->isNotEmpty()) ({{ $admissions->count() }})@endif</button>
             @endforeach
@@ -266,6 +266,65 @@
                     <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="flask-conical" class="h-7 w-7" /></span>
                     <p class="mt-4 font-bold text-slate-900 dark:text-white">No verified lab reports yet</p>
                     <p class="mt-1 text-sm text-slate-500">Verified laboratory reports will appear here with their results.</p>
+                </div>
+            @endif
+        </div>
+
+        {{-- Radiology history (Phase 4B) — verified reports + images only --}}
+        <div x-show="tab === 'radiology'" x-cloak class="mt-4">
+            @if(($pendingRadCount ?? 0) > 0)
+                <p class="mb-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-100 dark:bg-amber-950/30 dark:text-amber-300">{{ $pendingRadCount }} radiology study(ies) are in process. Reports and images appear here only after Radiologist verification.</p>
+            @endif
+            @if(($radHistory ?? collect())->isNotEmpty())
+                <div class="space-y-3">
+                    @foreach($radHistory as $radStudy)
+                        <div class="card p-5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="scan" class="h-5 w-5" /></span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-bold text-slate-900 dark:text-white">{{ $radStudy->investigation->name }}</p>
+                                    <p class="text-xs text-slate-500">{{ $radStudy->study_number }} · Verified {{ $radStudy->report->verified_at->format('d-m-Y g:i A') }} by {{ $radStudy->report->verifier?->name }}</p>
+                                </div>
+                                @if($radStudy->report->is_critical)<span class="badge bg-red-600 text-white ring-red-600">CRITICAL</span>@endif
+                                <a href="{{ route('radiology.studies.report', $radStudy) }}" target="_blank" class="btn-ghost !px-3 !py-2 text-xs"><x-icon name="printer" class="h-4 w-4" /> Report</a>
+                                <a href="{{ route('radiology.studies.report.pdf', $radStudy) }}" class="btn-ghost !px-3 !py-2 text-xs"><x-icon name="download" class="h-4 w-4" /> PDF</a>
+                                <a href="{{ route('radiology.studies.show', $radStudy) }}" class="btn-ghost !px-3 !py-2 text-xs">Images</a>
+                            </div>
+                            <p class="mt-3 text-sm"><span class="font-semibold">Impression:</span> {{ $radStudy->report->impression }}</p>
+                            @if($radStudy->images->isNotEmpty())
+                                <div class="mt-3 flex flex-wrap gap-2">
+                                    @foreach($radStudy->images as $img)
+                                        @if($img->isPreviewable())
+                                            <a href="{{ route('radiology.studies.show', $radStudy) }}"><img src="{{ route('radiology.studies.images.show', [$radStudy, $img]) }}" alt="{{ $img->original_name }}" class="h-20 w-24 rounded-xl bg-navy-950 object-contain ring-1 ring-slate-100"></a>
+                                        @else
+                                            <a href="{{ route('radiology.studies.images.show', [$radStudy, $img, 'download' => 1]) }}" class="badge bg-navy-50 text-navy-700 ring-1 ring-navy-100">DICOM · {{ $img->original_name }}</a>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="card p-10 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-medical-50 text-medical-600 dark:bg-navy-800"><x-icon name="scan" class="h-7 w-7" /></span>
+                    <p class="mt-4 font-bold text-slate-900 dark:text-white">No verified radiology reports yet</p>
+                    <p class="mt-1 text-sm text-slate-500">Verified radiology reports with images will appear here.</p>
+                </div>
+            @endif
+
+            @if(($surgeries ?? collect())->isNotEmpty())
+                <h3 class="mt-6 font-bold text-slate-900 dark:text-white">Surgeries</h3><div class="teal-rule !mt-2"></div>
+                <div class="mt-3 space-y-2.5">
+                    @foreach($surgeries as $surgery)
+                        <a href="{{ route('ot.surgeries.show', $surgery) }}" class="card flex flex-wrap items-center gap-2 p-4">
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-sm font-bold">{{ $surgery->procedure_name }}</span>
+                                <span class="block text-xs text-slate-500">{{ $surgery->surgery_number }} · {{ $surgery->theatre->name }} · {{ $surgery->scheduled_at->format('d-m-Y g:i A') }} · {{ $surgery->surgeon->name }}</span>
+                            </span>
+                            <span class="badge ring-1 {{ $surgery->statusBadgeClasses() }}">{{ $surgery->statusLabel() }}</span>
+                        </a>
+                    @endforeach
                 </div>
             @endif
         </div>
