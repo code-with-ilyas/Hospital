@@ -182,6 +182,21 @@ class AdmissionController extends Controller
                 ->map(fn ($m) => $m->generic_name ? $m->generic_name.' '.$m->strength : $m->name)->unique()->values();
         }
 
+        // Phase 4B: radiology for this admission (verified reports carry
+        // findings; pending studies show status only) + surgeries.
+        $radStudies = collect();
+        $verifiedRadStudies = collect();
+        $radInvestigations = collect();
+        $surgeries = collect();
+        if (\Illuminate\Support\Facades\Schema::hasTable('radiology_studies')) {
+            $radStudies = $admission->radiologyStudies()->with(['investigation', 'doctor'])->limit(10)->get();
+            $verifiedRadStudies = app(\App\Services\RadiologyService::class)->verifiedStudiesForPatient($admission->patient, 5);
+            $radInvestigations = \App\Models\RadiologyInvestigation::active()->orderBy('name')->get();
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('surgeries')) {
+            $surgeries = $admission->surgeries()->with(['theatre', 'surgeon'])->limit(5)->get();
+        }
+
         return view('admissions.show', [
             'admission' => $admission,
             'canDischarge' => $this->canDischarge($admission),
@@ -192,6 +207,10 @@ class AdmissionController extends Controller
             'verifiedLabItems' => $verifiedLabItems,
             'labTests' => $labTests,
             'medicineNames' => $medicineNames,
+            'radStudies' => $radStudies,
+            'verifiedRadStudies' => $verifiedRadStudies,
+            'radInvestigations' => $radInvestigations,
+            'surgeries' => $surgeries,
         ]);
     }
 

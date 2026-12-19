@@ -133,6 +133,15 @@ class OpdController extends Controller
             ? \App\Models\LabTest::active()->orderBy('name')->pluck('name')
             : collect();
 
+        // Phase 4B: verified radiology reports + catalog names (unverified
+        // studies never reach the doctor).
+        $verifiedRadStudies = \Illuminate\Support\Facades\Schema::hasTable('radiology_studies')
+            ? app(\App\Services\RadiologyService::class)->verifiedStudiesForPatient($visit->patient, 5)
+            : collect();
+        $radInvestigationNames = \Illuminate\Support\Facades\Schema::hasTable('radiology_investigations')
+            ? \App\Models\RadiologyInvestigation::active()->orderBy('name')->pluck('name')
+            : collect();
+
         return view('opd.consultation', [
             'visit' => $visit,
             'history' => $history,
@@ -140,6 +149,8 @@ class OpdController extends Controller
             'verifiedLabItems' => $verifiedLabItems,
             'medicineNames' => $medicineNames,
             'labTestNames' => $labTestNames,
+            'verifiedRadStudies' => $verifiedRadStudies,
+            'radInvestigationNames' => $radInvestigationNames,
         ]);
     }
 
@@ -245,6 +256,24 @@ class OpdController extends Controller
                     'status' => 'pending',
                     'created_by' => auth()->id(),
                 ]);
+
+                // Phase 4B: a radiology request that matches the
+                // investigation catalog becomes a real study immediately;
+                // unmatched names stay pending in the radiology inbox.
+                if (($r['type'] ?? 'lab') === 'radiology' && \Illuminate\Support\Facades\Schema::hasTable('radiology_studies')) {
+                    $investigation = \App\Models\RadiologyInvestigation::matchByName(trim($r['test_name']));
+                    if ($investigation) {
+                        app(\App\Services\RadiologyService::class)->createStudy(
+                            patient: $visit->patient,
+                            investigation: $investigation,
+                            doctor: $visit->doctor,
+                            source: 'opd',
+                            opdVisitId: $visit->id,
+                            clinicalIndication: $r['notes'] ?? null,
+                            opdRequest: $opdRequest,
+                        );
+                    }
+                }
 
                 // Phase 4A: a lab request that matches the test catalog
                 // becomes a real lab order immediately; unmatched names stay

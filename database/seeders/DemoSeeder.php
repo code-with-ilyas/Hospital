@@ -754,6 +754,179 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // ---- Phase 4B demo: radiology studies + OT board in every state ----
+        if (\Illuminate\Support\Facades\Schema::hasTable('radiology_studies')) {
+            $radTech = User::where('email', 'radiology-technician@hospital.local')->first();
+            $radiologist = User::where('email', 'radiologist@hospital.local')->first();
+            $receptionist = User::where('email', 'receptionist@hospital.local')->first();
+            $otManager = User::where('email', 'operation-theatre-manager@hospital.local')->first();
+            $nurse = User::where('email', 'nurse@hospital.local')->first();
+            $demoDoctor = Doctor::orderBy('id')->first();
+            $surgeon = Doctor::where('name', 'like', '%Usman Tariq%')->first() ?: $demoDoctor;
+            $anaesthetist = Doctor::orderByDesc('id')->first();
+
+            $invDefs = [
+                // name, code, modality, price Rs, room, minutes, preparation
+                ['X-Ray Chest PA', 'XR-CHEST', 'xray', 1500, 'X-Ray 1', 15, 'Remove metal objects and jewellery. No fasting needed.'],
+                ['X-Ray Knee AP/Lateral', 'XR-KNEE', 'xray', 1200, 'X-Ray 1', 15, null],
+                ['Ultrasound Abdomen', 'US-ABD', 'ultrasound', 2500, 'US-1', 30, 'Come on an empty stomach — 6 hours fasting. Drink 4 glasses of water 1 hour before.'],
+                ['Ultrasound Pelvis', 'US-PELVIS', 'ultrasound', 2500, 'US-1', 30, 'Full bladder required — drink water and do not empty the bladder.'],
+                ['CT Head Plain', 'CT-HEAD', 'ct', 8000, 'CT Room', 30, 'Remove metal objects. Inform staff about any contrast allergy.'],
+                ['CT Abdomen with Contrast', 'CT-ABD', 'ct', 15000, 'CT Room', 45, '6 hours fasting. Recent kidney function report required.'],
+                ['MRI Brain', 'MRI-BRAIN', 'mri', 18000, 'MRI Room', 60, 'No metal implants/pacemaker. Remove all metal objects.'],
+                ['ECG', 'ECG', 'ecg', 800, 'ECG Room', 10, null],
+            ];
+            $invs = [];
+            foreach ($invDefs as [$name, $code, $modality, $price, $room, $minutes, $prep]) {
+                $invs[$code] = \App\Models\RadiologyInvestigation::firstOrCreate(
+                    ['code' => $code],
+                    ['name' => $name, 'modality' => $modality, 'price_paisa' => $price * 100, 'default_room' => $room, 'duration_minutes' => $minutes, 'preparation_instructions' => $prep, 'is_active' => true]
+                );
+            }
+
+            $radService = app(\App\Services\RadiologyService::class);
+            $allergyPatient = Patient::where('full_name', 'Muhammad Ahmad')->first();
+            $ayesha = Patient::where('full_name', 'like', 'Ayesha%')->first();
+            $ali = Patient::where('full_name', 'like', 'Ali%')->first();
+
+            if ($radTech && $radiologist && $allergyPatient && $demoDoctor
+                && ! \App\Models\RadiologyStudy::where('patient_id', $allergyPatient->id)->exists()) {
+                // 1) Verified X-Ray Chest — visible to the doctor (preview Screen 3).
+                \Illuminate\Support\Facades\Auth::login($receptionist ?: $radTech);
+                $study = $radService->createStudy($allergyPatient, $invs['XR-CHEST'], $demoDoctor, 'opd', null, null, 'routine', 'Persistent cough for 3 weeks — rule out TB');
+                $radService->schedule($study, now()->setTime(17, 30), 'X-Ray 1', 15);
+                \Illuminate\Support\Facades\Auth::login($radTech);
+                $radService->perform($study->fresh());
+                // Demo scan image: generated locally, stored privately like a real upload.
+                $tmp = tempnam(sys_get_temp_dir(), 'rad').'.png';
+                $img = imagecreatetruecolor(480, 360);
+                $bg = imagecolorallocate($img, 15, 42, 74);
+                imagefill($img, 0, 0, $bg);
+                $rib = imagecolorallocate($img, 200, 220, 235);
+                for ($i = 0; $i < 6; $i++) {
+                    imagearc($img, 240, 120 + $i * 22, 300 - $i * 10, 60, 0, 360, $rib);
+                }
+                imagestring($img, 5, 150, 320, 'CHEST PA - DEMO', $rib);
+                imagepng($img, $tmp);
+                imagedestroy($img);
+                $radService->uploadImage($study->fresh(), new \Illuminate\Http\UploadedFile($tmp, 'chest-pa-demo.png', 'image/png', null, true));
+                \Illuminate\Support\Facades\Auth::login($radiologist);
+                $radService->saveReport($study->fresh(),
+                    "Both lung fields are clear. No focal consolidation, collapse or pleural effusion. Cardiac silhouette is normal in size. Bony thorax is unremarkable.",
+                    'Normal chest radiograph. No radiographic evidence of active pulmonary tuberculosis.');
+                $radService->verify($study->fresh());
+                \Illuminate\Support\Facades\Auth::logout();
+
+                // 2) Ultrasound scheduled for today (slot visible on the board).
+                \Illuminate\Support\Facades\Auth::login($receptionist ?: $radTech);
+                $us = $radService->createStudy($allergyPatient, $invs['US-ABD'], $demoDoctor, 'opd', null, null, 'routine', 'Right upper quadrant pain — ? gallstones');
+                $radService->schedule($us, now()->addHours(2), 'US-1', 30);
+                \Illuminate\Support\Facades\Auth::logout();
+            }
+
+            if ($radTech && $radiologist && $ayesha && $demoDoctor
+                && ! \App\Models\RadiologyStudy::where('patient_id', $ayesha->id)->exists()) {
+                // 3) Urgent CT Head performed — report pending (critical demo).
+                \Illuminate\Support\Facades\Auth::login($radTech);
+                $ct = $radService->createStudy($ayesha, $invs['CT-HEAD'], $demoDoctor, 'ipd', null, $ayesha->activeAdmission?->id, 'urgent', 'Road traffic accident — head injury, GCS 13');
+                $radService->perform($ct);
+                \Illuminate\Support\Facades\Auth::login($radiologist);
+                $radService->saveReport($ct->fresh(),
+                    'Small acute subdural haematoma along the left cerebral convexity, maximum thickness 6 mm. No midline shift. No skull fracture identified.',
+                    'Acute left subdural haematoma (6 mm) without midline shift. Urgent neurosurgical review advised.',
+                    true, 'Acute subdural haematoma — urgent neurosurgical review');
+                \Illuminate\Support\Facades\Auth::logout();
+            }
+
+            if ($ali && $demoDoctor && ! \App\Models\RadiologyStudy::where('patient_id', $ali->id)->exists()) {
+                // 4) ECG requested — slot pending.
+                \Illuminate\Support\Facades\Auth::login($receptionist ?: $radTech);
+                $radService->createStudy($ali, $invs['ECG'], $demoDoctor, 'direct', null, null, 'routine', 'Chest discomfort on exertion');
+                \Illuminate\Support\Facades\Auth::logout();
+            }
+
+            // Theatres + today's OT board (preview Screen 4).
+            $ot1 = \App\Models\OperationTheatre::firstOrCreate(['name' => 'OT-1'], ['type' => 'General Surgery', 'status' => 'active']);
+            $ot2 = \App\Models\OperationTheatre::firstOrCreate(['name' => 'OT-2'], ['type' => 'Gynae & Ortho', 'status' => 'active']);
+
+            if ($otManager && $surgeon && $allergyPatient && ! \App\Models\Surgery::exists()) {
+                $surgeryService = app(\App\Services\SurgeryService::class);
+                \Illuminate\Support\Facades\Auth::login($otManager);
+
+                // Completed morning surgery.
+                $done = $surgeryService->schedule([
+                    'patient_id' => $allergyPatient->id,
+                    'admission_id' => $allergyPatient->activeAdmission?->id,
+                    'operation_theatre_id' => $ot1->id,
+                    'procedure_name' => 'Laparoscopic Cholecystectomy',
+                    'surgeon_id' => $surgeon->id,
+                    'anaesthetist_id' => $anaesthetist?->id,
+                    'scrub_nurse_id' => $nurse?->id,
+                    'type' => 'elective',
+                    'scheduled_at' => now()->subHours(4),
+                    'expected_minutes' => 90,
+                ]);
+                \Illuminate\Support\Facades\Auth::login($nurse ?: $otManager);
+                foreach (array_keys(\App\Models\Surgery::CHECKLIST) as $key) {
+                    $surgeryService->tickChecklist($done, $key, true);
+                }
+                \Illuminate\Support\Facades\Auth::login($surgeon->user ?: $otManager);
+                $surgeryService->start($done->fresh());
+                $surgeryService->complete($done->fresh(), [
+                    'findings' => 'Gallbladder removed laparoscopically. Multiple cholesterol stones. No bile leak.',
+                    'complications' => null,
+                    'post_op_instructions' => 'NPO 4 hours, then sips. IV fluids, analgesia. Observe drain output. Mobilize in the evening.',
+                    'post_op_bed_id' => $allergyPatient->activeAdmission?->bed_id,
+                ]);
+                // Backdate the actual times so theatre-hours KPIs look real.
+                $done->fresh()->update([
+                    'started_at' => $done->scheduled_at->copy()->addMinutes(5),
+                    'ended_at' => $done->scheduled_at->copy()->addMinutes(85),
+                ]);
+
+                // In-progress surgery in OT-1.
+                \Illuminate\Support\Facades\Auth::login($otManager);
+                $running = $surgeryService->schedule([
+                    'patient_id' => ($ayesha ?: $allergyPatient)->id,
+                    'admission_id' => $ayesha?->activeAdmission?->id,
+                    'operation_theatre_id' => $ot1->id,
+                    'procedure_name' => 'Open Appendectomy',
+                    'surgeon_id' => $surgeon->id,
+                    'anaesthetist_id' => $anaesthetist?->id,
+                    'scrub_nurse_id' => $nurse?->id,
+                    'type' => 'emergency',
+                    'scheduled_at' => now()->subMinutes(20),
+                    'expected_minutes' => 60,
+                ]);
+                \Illuminate\Support\Facades\Auth::login($nurse ?: $otManager);
+                foreach (array_keys(\App\Models\Surgery::CHECKLIST) as $key) {
+                    $surgeryService->tickChecklist($running, $key, true);
+                }
+                \Illuminate\Support\Facades\Auth::login($surgeon->user ?: $otManager);
+                $surgeryService->start($running->fresh());
+
+                // Upcoming OT-2 surgery with a partially ticked checklist.
+                \Illuminate\Support\Facades\Auth::login($otManager);
+                $upcoming = $surgeryService->schedule([
+                    'patient_id' => ($ali ?: $allergyPatient)->id,
+                    'admission_id' => $ali?->activeAdmission?->id,
+                    'operation_theatre_id' => $ot2->id,
+                    'procedure_name' => 'Inguinal Hernia Repair',
+                    'surgeon_id' => $surgeon->id,
+                    'anaesthetist_id' => $anaesthetist?->id,
+                    'scrub_nurse_id' => $nurse?->id,
+                    'type' => 'elective',
+                    'scheduled_at' => now()->addMinutes(90),
+                    'expected_minutes' => 90,
+                ]);
+                \Illuminate\Support\Facades\Auth::login($nurse ?: $otManager);
+                foreach (['consent_signed', 'fasting_confirmed', 'blood_arranged', 'allergy_checked', 'lab_reports_verified'] as $key) {
+                    $surgeryService->tickChecklist($upcoming, $key, true);
+                }
+                \Illuminate\Support\Facades\Auth::logout();
+            }
+        }
+
         $notifications = [
             ['info', 'Welcome to the Hospital Management System', 'Phase 1 foundation is live: roles, settings, home page, login and dashboard.'],
             ['warning', 'Low stock alert (demo)', 'Paracetamol 500mg stock is below the minimum level. Pharmacy module arrives in Phase 4.'],

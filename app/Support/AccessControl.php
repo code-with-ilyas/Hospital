@@ -26,8 +26,12 @@ class AccessControl
             // Pathologist-only (Laboratory Technician collects + enters).
             'pharmacy' => ['view', 'create', 'update', 'delete', 'dispense', 'adjust'],
             'lab' => ['view', 'create', 'update', 'delete', 'collect', 'results', 'verify'],
-            'radiology' => ['view', 'create', 'update', 'delete'],
-            'ot' => ['view', 'create', 'update', 'delete'],
+            // Phase 4B: radiology.verify is Radiologist-only (the technician
+            // performs + uploads, reception schedules); ot.schedule is the
+            // OT Manager's, the surgeon records findings (ot.record) and
+            // nurses tick the pre-op checklist (ot.checklist).
+            'radiology' => ['view', 'create', 'update', 'delete', 'schedule', 'perform', 'report', 'verify'],
+            'ot' => ['view', 'create', 'update', 'delete', 'schedule', 'checklist', 'record'],
             'billing' => ['view', 'create', 'update', 'delete'],
             'hr' => ['view', 'create', 'update', 'delete'],
             'inventory' => ['view', 'create', 'update', 'delete'],
@@ -70,6 +74,7 @@ class AccessControl
             'Laboratory Technician',
             'Pathologist',
             'Radiologist',
+            'Radiology Technician',
             'Accountant',
             'Cashier',
             'HR Manager',
@@ -88,7 +93,9 @@ class AccessControl
         // the controller) and see the bed board.
         // Phase 4A: doctors view pharmacy stock (never dispense) and order
         // lab tests; lab results reach them only after Pathologist verify.
-        $clinical = ['patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'emergency.disposition', 'nursing.view', 'orders.view', 'orders.create', 'orders.update', 'pharmacy.view', 'lab.view', 'lab.create', 'radiology.view', 'reports.view', 'notifications.*'];
+        // Phase 4B: doctors order radiology (verified reports only reach
+        // them) and record surgery findings as the operating surgeon.
+        $clinical = ['patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'ipd.discharge', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'emergency.disposition', 'nursing.view', 'orders.view', 'orders.create', 'orders.update', 'pharmacy.view', 'lab.view', 'lab.create', 'radiology.view', 'radiology.create', 'ot.view', 'ot.record', 'reports.view', 'notifications.*'];
         $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'nursing.*', 'orders.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.view', 'hr.view', 'inventory.view', 'ambulance.view', 'insurance.view', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
 
         return [
@@ -99,9 +106,11 @@ class AccessControl
             'Consultant' => array_merge($clinical, ['ipd.update', 'ot.view']),
             // Phase 2B: Nurse enters OPD vitals (opd.update); Receptionist runs
             // appointments + OPD registration/check-in (opd.view + opd.create).
-            'Nurse' => ['patients.view', 'patients.update', 'appointments.view', 'opd.view', 'opd.update', 'ipd.view', 'ipd.update', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'nursing.view', 'nursing.record', 'orders.view', 'notifications.*'],
+            // Phase 4B: nurses tick the pre-op checklist (ot.checklist).
+            'Nurse' => ['patients.view', 'patients.update', 'appointments.view', 'opd.view', 'opd.update', 'ipd.view', 'ipd.update', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'nursing.view', 'nursing.record', 'orders.view', 'ot.view', 'ot.checklist', 'notifications.*'],
             // billing.update lets reception collect OPD payments at the desk (Phase 2B).
-            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'billing.view', 'billing.update', 'notifications.*'],
+            // Phase 4B: reception books radiology slots (radiology.schedule).
+            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'opd.view', 'opd.create', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'ipd.update', 'ipd.transfer', 'wards.view', 'emergency.view', 'emergency.create', 'emergency.update', 'billing.view', 'billing.update', 'radiology.view', 'radiology.schedule', 'notifications.*'],
             'Patient' => ['portal.view'],
             'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'ipd.view', 'orders.view', 'billing.view', 'reports.view', 'notifications.*'],
             // Technician collects + enters results but can NEVER verify —
@@ -109,6 +118,9 @@ class AccessControl
             'Laboratory Technician' => ['lab.view', 'lab.create', 'lab.update', 'lab.collect', 'lab.results', 'patients.view', 'reports.view', 'notifications.*'],
             'Pathologist' => ['lab.*', 'patients.view', 'reports.view', 'notifications.*'],
             'Radiologist' => ['radiology.*', 'patients.view', 'reports.view', 'notifications.*'],
+            // Technician performs studies + uploads images but can NEVER
+            // report or verify — radiology.report/verify are Radiologist-only.
+            'Radiology Technician' => ['radiology.view', 'radiology.perform', 'patients.view', 'reports.view', 'notifications.*'],
             'Accountant' => ['billing.*', 'insurance.view', 'reports.*', 'patients.view', 'notifications.*'],
             // Phase 2B: Cashier sees the OPD queue to collect OPD payments.
             'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'opd.view', 'appointments.view', 'patients.view', 'notifications.*'],
