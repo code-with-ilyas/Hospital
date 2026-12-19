@@ -1,0 +1,32 @@
+<x-app-layout>
+    <x-slot name="header">
+        <nav class="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>Home</span> <x-icon name="chevron-right" class="h-3.5 w-3.5" /> <span class="text-medical-600">Patient Portal</span>
+        </nav>
+        <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Welcome, {{ auth()->user()->name }}</h1>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Your personal health portal at {{ \App\Models\Setting::get('hospital_name') }}.</p>
+    </x-slot>
+
+    <div class="card mx-auto max-w-2xl p-10 text-center">
+        <span class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-medical-600 to-tealmed-600 text-white shadow-soft">
+            <x-icon name="heart-pulse" class="h-10 w-10" />
+        </span>
+        <span class="badge mt-6 bg-tealmed-50 text-tealmed-700 ring-1 ring-tealmed-100 dark:bg-tealmed-950/50">Patient Portal · Phase 6</span>
+        <h2 class="mt-3 text-xl font-extrabold text-slate-900 dark:text-white">Your full portal is coming soon</h2>
+        <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Soon you will be able to view your appointments, prescriptions, lab reports, medical history and bills here — securely, and only your own records.
+        </p>
+        <div class="mt-6 grid gap-3 text-left sm:grid-cols-2">
+            @foreach([['calendar-days', 'Appointments', 'View and request appointments'], ['clipboard-list', 'Prescriptions', 'Your medicines and dosage'], ['flask-conical', 'Lab Reports', 'Download verified results'], ['receipt', 'Bills & Payments', 'Invoices and payment history']] as [$icon, $t, $d])
+                <div class="flex gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100 dark:bg-slate-800/60 dark:ring-slate-800">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-medical-50 text-medical-600 dark:bg-slate-800"><x-icon :name="$icon" class="h-5 w-5" /></span>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">{{ $t }}</p>
+                        <p class="text-xs text-slate-500">{{ $d }}</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        <p class="mt-6 text-sm text-slate-500">Need help now? Call <a href="tel:{{ \App\Models\Setting::get('phone') }}" class="font-semibold text-medical-600 hover:underline">{{ \App\Models\Setting::get('phone') }}</a></p>
+    </div>
+</x-app-layout>

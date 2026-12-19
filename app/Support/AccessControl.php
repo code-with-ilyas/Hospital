@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Single source of truth for roles, permissions and the role → permission matrix.
+ */
+class AccessControl
+{
+    /** module => actions */
+    public static function modules(): array
+    {
+        return [
+            'patients' => ['view', 'create', 'update', 'delete'],
+            'appointments' => ['view', 'create', 'update', 'delete'],
+            'doctors' => ['view', 'create', 'update', 'delete'],
+            'departments' => ['view', 'create', 'update', 'delete'],
+            'opd' => ['view', 'create', 'update'],
+            'ipd' => ['view', 'create', 'update', 'delete'],
+            'wards' => ['view', 'create', 'update', 'delete'],
+            'emergency' => ['view', 'create', 'update'],
+            'pharmacy' => ['view', 'create', 'update', 'delete'],
+            'lab' => ['view', 'create', 'update', 'delete'],
+            'radiology' => ['view', 'create', 'update', 'delete'],
+            'ot' => ['view', 'create', 'update', 'delete'],
+            'billing' => ['view', 'create', 'update', 'delete'],
+            'hr' => ['view', 'create', 'update', 'delete'],
+            'inventory' => ['view', 'create', 'update', 'delete'],
+            'ambulance' => ['view', 'create', 'update', 'delete'],
+            'insurance' => ['view', 'create', 'update', 'delete'],
+            'reports' => ['view', 'export'],
+            'settings' => ['view', 'update'],
+            'users' => ['view', 'create', 'update', 'delete'],
+            'roles' => ['view', 'update'],
+            'audit' => ['view'],
+            'notifications' => ['view', 'update'],
+            'portal' => ['view'],
+        ];
+    }
+
+    public static function permissions(): array
+    {
+        $permissions = [];
+        foreach (static::modules() as $module => $actions) {
+            foreach ($actions as $action) {
+                $permissions[] = "{$module}.{$action}";
+            }
+        }
+
+        return $permissions;
+    }
+
+    public static function roles(): array
+    {
+        return [
+            'Super Admin',
+            'Hospital Administrator',
+            'Medical Director',
+            'Doctor',
+            'Consultant',
+            'Nurse',
+            'Receptionist',
+            'Patient',
+            'Pharmacist',
+            'Laboratory Technician',
+            'Radiologist',
+            'Accountant',
+            'Cashier',
+            'HR Manager',
+            'Inventory Manager',
+            'Ward Manager',
+            'Operation Theatre Manager',
+            'Ambulance Staff',
+            'Security Staff',
+        ];
+    }
+
+    /** role => list of permission patterns ('module.*' or 'module.action') */
+    public static function matrix(): array
+    {
+        $clinical = ['patients.view', 'patients.update', 'appointments.view', 'opd.*', 'ipd.view', 'emergency.view', 'lab.view', 'radiology.view', 'reports.view', 'notifications.*'];
+        $admin = ['patients.*', 'appointments.*', 'doctors.*', 'departments.*', 'opd.*', 'ipd.*', 'wards.*', 'emergency.*', 'pharmacy.view', 'lab.view', 'radiology.view', 'ot.view', 'billing.view', 'hr.view', 'inventory.view', 'ambulance.view', 'insurance.view', 'reports.*', 'settings.view', 'settings.update', 'users.view', 'users.create', 'users.update', 'audit.view', 'notifications.*'];
+
+        return [
+            'Super Admin' => ['*'],
+            'Hospital Administrator' => $admin,
+            'Medical Director' => array_merge($clinical, ['doctors.view', 'departments.view', 'ipd.update', 'ot.view', 'reports.export', 'audit.view']),
+            'Doctor' => $clinical,
+            'Consultant' => array_merge($clinical, ['ipd.update', 'ot.view']),
+            'Nurse' => ['patients.view', 'patients.update', 'appointments.view', 'opd.view', 'ipd.view', 'ipd.update', 'wards.view', 'emergency.view', 'emergency.update', 'notifications.*'],
+            'Receptionist' => ['patients.view', 'patients.create', 'patients.update', 'appointments.*', 'doctors.view', 'departments.view', 'ipd.view', 'ipd.create', 'emergency.view', 'emergency.create', 'billing.view', 'notifications.*'],
+            'Patient' => ['portal.view'],
+            'Pharmacist' => ['pharmacy.*', 'patients.view', 'opd.view', 'billing.view', 'reports.view', 'notifications.*'],
+            'Laboratory Technician' => ['lab.*', 'patients.view', 'reports.view', 'notifications.*'],
+            'Radiologist' => ['radiology.*', 'patients.view', 'reports.view', 'notifications.*'],
+            'Accountant' => ['billing.*', 'insurance.view', 'reports.*', 'patients.view', 'notifications.*'],
+            'Cashier' => ['billing.view', 'billing.create', 'billing.update', 'patients.view', 'notifications.*'],
+            'HR Manager' => ['hr.*', 'users.view', 'reports.view', 'notifications.*'],
+            'Inventory Manager' => ['inventory.*', 'pharmacy.view', 'reports.view', 'notifications.*'],
+            'Ward Manager' => ['wards.*', 'ipd.view', 'ipd.update', 'patients.view', 'notifications.*'],
+            'Operation Theatre Manager' => ['ot.*', 'ipd.view', 'patients.view', 'notifications.*'],
+            'Ambulance Staff' => ['ambulance.*', 'emergency.view', 'patients.view', 'notifications.*'],
+            'Security Staff' => ['patients.view', 'appointments.view', 'notifications.view'],
+        ];
+    }
+
+    /** Expand patterns into concrete permission names. */
+    public static function expand(array $patterns): array
+    {
+        $all = static::permissions();
+        if (in_array('*', $patterns, true)) {
+            return $all;
+        }
+
+        $expanded = [];
+        foreach ($patterns as $pattern) {
+            if (str_ends_with($pattern, '.*')) {
+                $module = substr($pattern, 0, -2);
+                foreach ($all as $permission) {
+                    if (str_starts_with($permission, $module.'.')) {
+                        $expanded[] = $permission;
+                    }
+                }
+            } elseif (in_array($pattern, $all, true)) {
+                $expanded[] = $pattern;
+            }
+        }
+
+        return array_values(array_unique($expanded));
+    }
+}
