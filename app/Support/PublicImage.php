@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Public image storage — Jalil Traders pattern.
@@ -33,8 +34,17 @@ class PublicImage
      * Store an uploaded image under public/uploads/{folder} and return
      * the public-relative path to save in the database.
      */
-    public static function store(UploadedFile $file, string $folder, ?string $prefix = null): string
+    public static function store(UploadedFile $file, string $folder, ?string $prefix = null, string $errorKey = 'photo'): string
     {
+        // An invalid upload (e.g. PHP size limit hit, temp file vanished)
+        // must surface as a friendly validation error, never a 500.
+        $tempPath = $file->getRealPath() ?: $file->getPathname();
+        if (! $file->isValid() || $tempPath === '' || ! is_file($tempPath)) {
+            throw ValidationException::withMessages([
+                $errorKey => 'The uploaded image could not be read. Please try again.',
+            ]);
+        }
+
         $folder = trim($folder, '/');
         $extension = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
         $filename = ($prefix ? Str::slug($prefix).'-' : '').Str::random(16).'.'.$extension;
@@ -79,6 +89,10 @@ class PublicImage
             $path = Str::after($path, 'storage/');
         }
 
+        if (trim($path) === '') {
+            return null;
+        }
+
         if (Str::startsWith($path, self::UPLOADS_PREFIX)) {
             return is_file(public_path($path)) ? asset($path) : null;
         }
@@ -102,6 +116,10 @@ class PublicImage
 
         if (Str::startsWith($path, 'storage/')) {
             $path = Str::after($path, 'storage/');
+        }
+
+        if (trim($path) === '') {
+            return null;
         }
 
         $candidates = Str::startsWith($path, self::UPLOADS_PREFIX)
@@ -146,6 +164,10 @@ class PublicImage
 
         if (Str::startsWith($path, 'storage/')) {
             $path = Str::after($path, 'storage/');
+        }
+
+        if (trim($path) === '') {
+            return;
         }
 
         if (Str::startsWith($path, self::UPLOADS_PREFIX)) {

@@ -33,8 +33,11 @@ class ProfileController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('photo')) {
-            PublicImage::delete($user->photo);
+            // Store the new photo FIRST, then delete the old one — if
+            // processing fails, the profile keeps its existing photo.
+            $oldPhoto = $user->photo;
             $data['photo'] = $images->storeAvatar($request->file('photo'));
+            PublicImage::delete($oldPhoto);
         } elseif ($request->boolean('remove_photo')) {
             PublicImage::delete($user->photo);
             $data['photo'] = null;
