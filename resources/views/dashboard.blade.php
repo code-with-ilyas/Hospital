@@ -16,11 +16,64 @@
         </div>
     </x-slot>
 
-    {{-- KPI cards --}}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        @foreach($kpis as $kpi)
-            <x-kpi-card :kpi="$kpi" />
-        @endforeach
+    {{-- KPI cards — Design 1: category tabs (only the opened tab's cards show) --}}
+    @php
+        $kpiTabs = [
+            'summary' => "Today's Summary",
+            'clinical' => 'Clinical',
+            'billing' => 'Billing',
+            'pharmacy_lab_ot' => 'Pharmacy · Lab · OT',
+            'hr_inventory' => 'HR · Inventory',
+            'ambulance_insurance' => 'Ambulance · Insurance',
+            'all' => 'All Cards',
+        ];
+        $kpiCounts = collect($kpis)->countBy('category');
+        $kpiCounts['summary'] = collect($kpis)->where('summary', true)->count();
+        $kpiCounts['all'] = count($kpis);
+    @endphp
+    <div x-data="{ tab: 'summary' }"
+         x-init="tab = ['summary','clinical','billing','pharmacy_lab_ot','hr_inventory','ambulance_insurance','all'].includes(localStorage.getItem('hms-dashboard-tab')) ? localStorage.getItem('hms-dashboard-tab') : 'summary'">
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Dashboard card categories">
+            @foreach($kpiTabs as $tabKey => $tabLabel)
+                <button type="button" role="tab"
+                        @click="tab = '{{ $tabKey }}'; localStorage.setItem('hms-dashboard-tab', tab)"
+                        :aria-selected="tab === '{{ $tabKey }}'"
+                        :class="tab === '{{ $tabKey }}' ? 'bg-navy-900 text-white border-navy-900 dark:bg-white dark:text-navy-900 dark:border-white' : 'bg-white text-navy-900 border-navy-200 hover:border-tealmed-600/60 dark:bg-navy-900 dark:text-slate-200 dark:border-navy-700'"
+                        class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition">
+                    {{ $tabLabel }}
+                    <span :class="tab === '{{ $tabKey }}' ? 'bg-tealmed-600 text-white' : 'bg-tealmed-50 text-tealmed-700 dark:bg-tealmed-950/50 dark:text-tealmed-300'"
+                          class="rounded-full px-2 py-0.5 text-xs font-bold">{{ $kpiCounts[$tabKey] ?? 0 }}</span>
+                </button>
+            @endforeach
+        </div>
+
+        @if(!empty($alerts))
+            <div class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-900 dark:bg-amber-950/30">
+                <span class="inline-flex items-center gap-1.5 text-sm font-bold text-amber-800 dark:text-amber-300">
+                    <x-icon name="siren" class="h-4 w-4" /> Needs attention:
+                </span>
+                @foreach($alerts as $alert)
+                    @if(\Illuminate\Support\Facades\Route::has($alert['route']))
+                        <a href="{{ route($alert['route']) }}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 transition hover:ring-amber-400 dark:bg-navy-900 dark:text-amber-200 dark:ring-amber-900">
+                            {{ $alert['label'] }}: <span class="font-bold">{{ number_format($alert['value']) }}</span>
+                        </a>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 dark:bg-navy-900 dark:text-amber-200 dark:ring-amber-900">
+                            {{ $alert['label'] }}: <span class="font-bold">{{ number_format($alert['value']) }}</span>
+                        </span>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            @foreach($kpis as $kpi)
+                <div x-cloak data-kpi-category="{{ $kpi['category'] }}" class="h-full [&>.card]:h-full"
+                     x-show="tab === 'all' || tab === '{{ $kpi['category'] }}' || (tab === 'summary' && {{ !empty($kpi['summary']) ? 'true' : 'false' }})">
+                    <x-kpi-card :kpi="$kpi" />
+                </div>
+            @endforeach
+        </div>
     </div>
 
 
@@ -201,12 +254,31 @@
             </div>
         </div>
         <div class="card p-6">
-            <h2 class="font-bold text-slate-900 dark:text-white">Recent Admissions</h2>
-            <div class="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-navy-700">
-                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tealmed-50 text-tealmed-600 dark:bg-navy-800"><x-icon name="bed-double" class="h-6 w-6" /></span>
-                <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">IPD module</p>
-                <p class="mt-1 text-xs text-slate-500">Admissions and discharges will appear here.</p>
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-slate-900 dark:text-white">Recent Admissions</h2>
+                @can('ipd.view')<a href="{{ route('admissions.index') }}" class="text-xs font-semibold text-medical-600 hover:underline">View all</a>@endcan
             </div>
+            @can('ipd.view')
+                <div class="mt-4 space-y-2">
+                    @forelse($recentAdmissions as $admission)
+                        <a href="{{ route('admissions.show', $admission) }}" class="block rounded-xl bg-slate-50 px-3 py-2 text-sm ring-1 ring-slate-100 transition hover:bg-navy-50 dark:bg-navy-800/60 dark:ring-navy-800 dark:hover:bg-navy-800">
+                            <span class="flex items-center gap-3">
+                                <span class="min-w-0 flex-1 truncate font-semibold">{{ $admission->patient->full_name }}</span>
+                                <span class="badge shrink-0 ring-1 {{ $admission->statusBadgeClasses() }}">{{ $admission->statusLabel() }}</span>
+                            </span>
+                            <span class="mt-0.5 block text-xs leading-relaxed text-slate-400">{{ $admission->admission_number }} · {{ $admission->ward->name }} · Bed {{ $admission->bed?->bed_number }} · {{ \Illuminate\Support\Carbon::parse($admission->admitted_at)->format(\App\Models\Setting::get('date_format', 'd-m-Y')) }}</span>
+                        </a>
+                    @empty
+                        <p class="rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500 dark:border-navy-700">No admissions yet.</p>
+                    @endforelse
+                </div>
+            @else
+                <div class="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-navy-700">
+                    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tealmed-50 text-tealmed-600 dark:bg-navy-800"><x-icon name="bed-double" class="h-6 w-6" /></span>
+                    <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">Recent Admissions</p>
+                    <p class="mt-1 text-xs text-slate-500">Admission details are available to clinical staff.</p>
+                </div>
+            @endcan
         </div>
         <div class="card p-6">
             <div class="flex items-center justify-between">
