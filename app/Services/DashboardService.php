@@ -159,48 +159,79 @@ class DashboardService
         }
 
         return [
-            ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2],
-            ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2],
-            ['key' => 'opd_waiting', 'label' => 'OPD Waiting', 'value' => $opdWaiting, 'icon' => 'clipboard-list', 'tone' => 'amber', 'phase' => 2],
-            ['key' => 'opd_completed', 'label' => 'OPD Completed Today', 'value' => $opdCompletedToday, 'icon' => 'calendar-check', 'tone' => 'teal', 'phase' => 2],
-            ['key' => 'doctors_total', 'label' => 'Total Doctors', 'value' => $doctorsTotal, 'icon' => 'stethoscope', 'tone' => 'blue', 'phase' => 1],
-            ['key' => 'doctors_available', 'label' => 'Available Doctors', 'value' => $doctorsAvailable, 'icon' => 'user-check', 'tone' => 'teal', 'phase' => 1],
-            ['key' => 'admitted', 'label' => 'Admitted Patients', 'value' => $admittedPatients, 'icon' => 'bed-double', 'tone' => 'blue', 'phase' => 3],
-            ['key' => 'admissions_today', 'label' => 'Admissions Today', 'value' => $admissionsToday, 'icon' => 'log-in', 'tone' => 'teal', 'phase' => 3],
-            ['key' => 'discharged', 'label' => 'Discharges Today', 'value' => $dischargesToday, 'icon' => 'log-out', 'tone' => 'teal', 'phase' => 3],
-            ['key' => 'emergency', 'label' => 'Emergency Waiting', 'value' => $emergencyWaiting, 'icon' => 'siren', 'tone' => 'red', 'phase' => 3],
-            ['key' => 'emergency_critical', 'label' => 'Emergency Critical', 'value' => $emergencyCritical, 'icon' => 'siren', 'tone' => 'red', 'phase' => 3],
-            ['key' => 'vitals_overdue', 'label' => 'Vitals Overdue (4h+)', 'value' => $vitalsOverdue, 'icon' => 'heart-pulse', 'tone' => 'amber', 'phase' => 3],
-            ['key' => 'beds_available', 'label' => 'Available Beds', 'value' => $bedsAvailable, 'icon' => 'bed', 'tone' => 'teal', 'phase' => 3],
-            ['key' => 'beds_occupied', 'label' => 'Occupied Beds', 'value' => $bedsOccupied, 'icon' => 'bed', 'tone' => 'amber', 'phase' => 3],
-            ['key' => 'revenue_today', 'label' => "Today's Collection", 'value' => $collectionToday, 'money' => true, 'icon' => 'banknote', 'tone' => 'teal', 'phase' => 5],
-            ['key' => 'revenue_month', 'label' => 'Monthly Collection', 'value' => $collectionMonth, 'money' => true, 'icon' => 'trending-up', 'tone' => 'blue', 'phase' => 5],
-            ['key' => 'pending_payments', 'label' => 'Outstanding Baqaya', 'value' => $outstandingBaqaya, 'money' => true, 'icon' => 'clock', 'tone' => 'amber', 'phase' => 5],
-            ['key' => 'invoices_today', 'label' => "Today's Invoices", 'value' => $invoicesToday, 'icon' => 'receipt', 'tone' => 'blue', 'phase' => 5],
-            ['key' => 'pharmacy_waiting', 'label' => 'Prescriptions Waiting', 'value' => $pharmacyWaiting, 'icon' => 'pill', 'tone' => 'amber', 'phase' => 4],
-            ['key' => 'pharmacy_sales', 'label' => 'Pharmacy Sales Today', 'value' => $pharmacySalesToday, 'money' => true, 'icon' => 'pill', 'tone' => 'teal', 'phase' => 4],
-            ['key' => 'low_stock', 'label' => 'Low Stock Alerts', 'value' => $lowStockCount, 'icon' => 'package', 'tone' => 'red', 'phase' => 4],
-            ['key' => 'lab_tests', 'label' => 'Lab Orders Today', 'value' => $labOrdersToday, 'icon' => 'flask-conical', 'tone' => 'blue', 'phase' => 4],
-            ['key' => 'lab_awaiting_sample', 'label' => 'Lab Awaiting Sample', 'value' => $labAwaitingSample, 'icon' => 'droplet', 'tone' => 'amber', 'phase' => 4],
-            ['key' => 'lab_pending', 'label' => 'Lab Pending Verification', 'value' => $labPendingVerification, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4],
-            ['key' => 'radiology_today', 'label' => 'Radiology Studies Today', 'value' => $radToday, 'icon' => 'scan', 'tone' => 'blue', 'phase' => 4],
-            ['key' => 'radiology_pending', 'label' => 'Radiology Pending Reports', 'value' => $radPendingReports, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4],
-            ['key' => 'ot_schedule', 'label' => "Today's Surgeries", 'value' => $surgeriesToday, 'icon' => 'scissors', 'tone' => 'blue', 'phase' => 4],
-            ['key' => 'ot_in_progress', 'label' => 'Surgeries In Progress', 'value' => $surgeriesInProgress, 'icon' => 'activity', 'tone' => 'teal', 'phase' => 4],
-            ['key' => 'departments', 'label' => 'Departments', 'value' => Department::where('is_active', true)->count(), 'icon' => 'building-2', 'tone' => 'blue', 'phase' => 1],
-            ['key' => 'staff_total', 'label' => 'Total Staff Users', 'value' => User::where('is_active', true)->count(), 'icon' => 'user-cog', 'tone' => 'teal', 'phase' => 1],
-            ['key' => 'staff_present', 'label' => 'Staff Present Today', 'value' => $staffPresentToday, 'icon' => 'user-check', 'tone' => 'teal', 'phase' => 5],
-            ['key' => 'staff_on_leave', 'label' => 'Staff on Leave Today', 'value' => $staffOnLeaveToday, 'icon' => 'calendar-days', 'tone' => 'amber', 'phase' => 5],
-            ['key' => 'payroll_status', 'label' => 'Payroll — '.now()->format('M Y'), 'value' => $payrollStatus, 'icon' => 'wallet', 'tone' => 'blue', 'phase' => 5],
-            ['key' => 'inventory_low_stock', 'label' => 'Inventory Low Stock', 'value' => $generalLowStock, 'icon' => 'package', 'tone' => 'red', 'phase' => 5],
-            ['key' => 'pending_pos', 'label' => 'POs Pending Approval', 'value' => $pendingPos, 'icon' => 'clipboard-list', 'tone' => 'amber', 'phase' => 5],
-            ['key' => 'ambulances_available', 'label' => 'Ambulances Available', 'value' => $ambulancesAvailable, 'icon' => 'ambulance', 'tone' => 'teal', 'phase' => 6],
-            ['key' => 'active_trips', 'label' => 'Active Ambulance Trips', 'value' => $activeTrips, 'icon' => 'ambulance', 'tone' => 'amber', 'phase' => 6],
-            ['key' => 'trips_today', 'label' => 'Ambulance Trips Today', 'value' => $tripsToday, 'icon' => 'ambulance', 'tone' => 'blue', 'phase' => 6],
-            ['key' => 'claims_awaiting', 'label' => 'Claims Awaiting Company', 'value' => $claimsAwaiting, 'icon' => 'shield-check', 'tone' => 'amber', 'phase' => 6],
-            ['key' => 'approved_unpaid', 'label' => 'Insurance Approved-Unpaid', 'value' => $approvedUnpaid, 'money' => true, 'icon' => 'shield-check', 'tone' => 'teal', 'phase' => 6],
-            ['key' => 'policies_expiring', 'label' => 'Policies Expiring (30d)', 'value' => $policiesExpiring, 'icon' => 'file-clock', 'tone' => 'red', 'phase' => 6],
+            ['key' => 'patients_total', 'label' => 'Total Patients', 'value' => $patientsTotal, 'icon' => 'users', 'tone' => 'blue', 'phase' => 2, 'category' => 'clinical'],
+            ['key' => 'appointments_today', 'label' => "Today's Appointments", 'value' => $appointmentsToday, 'icon' => 'calendar-days', 'tone' => 'teal', 'phase' => 2, 'category' => 'clinical', 'summary' => true],
+            ['key' => 'opd_waiting', 'label' => 'OPD Waiting', 'value' => $opdWaiting, 'icon' => 'clipboard-list', 'tone' => 'amber', 'phase' => 2, 'category' => 'clinical', 'summary' => true],
+            ['key' => 'opd_completed', 'label' => 'OPD Completed Today', 'value' => $opdCompletedToday, 'icon' => 'calendar-check', 'tone' => 'teal', 'phase' => 2, 'category' => 'clinical'],
+            ['key' => 'doctors_total', 'label' => 'Total Doctors', 'value' => $doctorsTotal, 'icon' => 'stethoscope', 'tone' => 'blue', 'phase' => 1, 'category' => 'clinical'],
+            ['key' => 'doctors_available', 'label' => 'Available Doctors', 'value' => $doctorsAvailable, 'icon' => 'user-check', 'tone' => 'teal', 'phase' => 1, 'category' => 'clinical', 'summary' => true],
+            ['key' => 'admitted', 'label' => 'Admitted Patients', 'value' => $admittedPatients, 'icon' => 'bed-double', 'tone' => 'blue', 'phase' => 3, 'category' => 'clinical', 'summary' => true],
+            ['key' => 'admissions_today', 'label' => 'Admissions Today', 'value' => $admissionsToday, 'icon' => 'log-in', 'tone' => 'teal', 'phase' => 3, 'category' => 'clinical'],
+            ['key' => 'discharged', 'label' => 'Discharges Today', 'value' => $dischargesToday, 'icon' => 'log-out', 'tone' => 'teal', 'phase' => 3, 'category' => 'clinical'],
+            ['key' => 'emergency', 'label' => 'Emergency Waiting', 'value' => $emergencyWaiting, 'icon' => 'siren', 'tone' => 'red', 'phase' => 3, 'category' => 'clinical'],
+            ['key' => 'emergency_critical', 'label' => 'Emergency Critical', 'value' => $emergencyCritical, 'icon' => 'siren', 'tone' => 'red', 'phase' => 3, 'category' => 'clinical', 'summary' => true],
+            ['key' => 'vitals_overdue', 'label' => 'Vitals Overdue (4h+)', 'value' => $vitalsOverdue, 'icon' => 'heart-pulse', 'tone' => 'amber', 'phase' => 3, 'category' => 'clinical', 'summary' => true],
+            ['key' => 'beds_available', 'label' => 'Available Beds', 'value' => $bedsAvailable, 'icon' => 'bed', 'tone' => 'teal', 'phase' => 3, 'category' => 'clinical', 'summary' => true],
+            ['key' => 'beds_occupied', 'label' => 'Occupied Beds', 'value' => $bedsOccupied, 'icon' => 'bed', 'tone' => 'amber', 'phase' => 3, 'category' => 'clinical'],
+            ['key' => 'revenue_today', 'label' => "Today's Collection", 'value' => $collectionToday, 'money' => true, 'icon' => 'banknote', 'tone' => 'teal', 'phase' => 5, 'category' => 'billing', 'summary' => true],
+            ['key' => 'revenue_month', 'label' => 'Monthly Collection', 'value' => $collectionMonth, 'money' => true, 'icon' => 'trending-up', 'tone' => 'blue', 'phase' => 5, 'category' => 'billing'],
+            ['key' => 'pending_payments', 'label' => 'Outstanding Baqaya', 'value' => $outstandingBaqaya, 'money' => true, 'icon' => 'clock', 'tone' => 'amber', 'phase' => 5, 'category' => 'billing', 'summary' => true],
+            ['key' => 'invoices_today', 'label' => "Today's Invoices", 'value' => $invoicesToday, 'icon' => 'receipt', 'tone' => 'blue', 'phase' => 5, 'category' => 'billing'],
+            ['key' => 'pharmacy_waiting', 'label' => 'Prescriptions Waiting', 'value' => $pharmacyWaiting, 'icon' => 'pill', 'tone' => 'amber', 'phase' => 4, 'category' => 'pharmacy_lab_ot', 'summary' => true],
+            ['key' => 'pharmacy_sales', 'label' => 'Pharmacy Sales Today', 'value' => $pharmacySalesToday, 'money' => true, 'icon' => 'pill', 'tone' => 'teal', 'phase' => 4, 'category' => 'pharmacy_lab_ot'],
+            ['key' => 'low_stock', 'label' => 'Low Stock Alerts', 'value' => $lowStockCount, 'icon' => 'package', 'tone' => 'red', 'phase' => 4, 'category' => 'pharmacy_lab_ot'],
+            ['key' => 'lab_tests', 'label' => 'Lab Orders Today', 'value' => $labOrdersToday, 'icon' => 'flask-conical', 'tone' => 'blue', 'phase' => 4, 'category' => 'pharmacy_lab_ot'],
+            ['key' => 'lab_awaiting_sample', 'label' => 'Lab Awaiting Sample', 'value' => $labAwaitingSample, 'icon' => 'droplet', 'tone' => 'amber', 'phase' => 4, 'category' => 'pharmacy_lab_ot'],
+            ['key' => 'lab_pending', 'label' => 'Lab Pending Verification', 'value' => $labPendingVerification, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4, 'category' => 'pharmacy_lab_ot', 'summary' => true],
+            ['key' => 'radiology_today', 'label' => 'Radiology Studies Today', 'value' => $radToday, 'icon' => 'scan', 'tone' => 'blue', 'phase' => 4, 'category' => 'pharmacy_lab_ot'],
+            ['key' => 'radiology_pending', 'label' => 'Radiology Pending Reports', 'value' => $radPendingReports, 'icon' => 'file-clock', 'tone' => 'amber', 'phase' => 4, 'category' => 'pharmacy_lab_ot'],
+            ['key' => 'ot_schedule', 'label' => "Today's Surgeries", 'value' => $surgeriesToday, 'icon' => 'scissors', 'tone' => 'blue', 'phase' => 4, 'category' => 'pharmacy_lab_ot'],
+            ['key' => 'ot_in_progress', 'label' => 'Surgeries In Progress', 'value' => $surgeriesInProgress, 'icon' => 'activity', 'tone' => 'teal', 'phase' => 4, 'category' => 'pharmacy_lab_ot'],
+            ['key' => 'departments', 'label' => 'Departments', 'value' => Department::where('is_active', true)->count(), 'icon' => 'building-2', 'tone' => 'blue', 'phase' => 1, 'category' => 'hr_inventory'],
+            ['key' => 'staff_total', 'label' => 'Total Staff Users', 'value' => User::where('is_active', true)->count(), 'icon' => 'user-cog', 'tone' => 'teal', 'phase' => 1, 'category' => 'hr_inventory'],
+            ['key' => 'staff_present', 'label' => 'Staff Present Today', 'value' => $staffPresentToday, 'icon' => 'user-check', 'tone' => 'teal', 'phase' => 5, 'category' => 'hr_inventory'],
+            ['key' => 'staff_on_leave', 'label' => 'Staff on Leave Today', 'value' => $staffOnLeaveToday, 'icon' => 'calendar-days', 'tone' => 'amber', 'phase' => 5, 'category' => 'hr_inventory'],
+            ['key' => 'payroll_status', 'label' => 'Payroll — '.now()->format('M Y'), 'value' => $payrollStatus, 'icon' => 'wallet', 'tone' => 'blue', 'phase' => 5, 'category' => 'hr_inventory'],
+            ['key' => 'inventory_low_stock', 'label' => 'Inventory Low Stock', 'value' => $generalLowStock, 'icon' => 'package', 'tone' => 'red', 'phase' => 5, 'category' => 'hr_inventory'],
+            ['key' => 'pending_pos', 'label' => 'POs Pending Approval', 'value' => $pendingPos, 'icon' => 'clipboard-list', 'tone' => 'amber', 'phase' => 5, 'category' => 'hr_inventory'],
+            ['key' => 'ambulances_available', 'label' => 'Ambulances Available', 'value' => $ambulancesAvailable, 'icon' => 'ambulance', 'tone' => 'teal', 'phase' => 6, 'category' => 'ambulance_insurance'],
+            ['key' => 'active_trips', 'label' => 'Active Ambulance Trips', 'value' => $activeTrips, 'icon' => 'ambulance', 'tone' => 'amber', 'phase' => 6, 'category' => 'ambulance_insurance', 'summary' => true],
+            ['key' => 'trips_today', 'label' => 'Ambulance Trips Today', 'value' => $tripsToday, 'icon' => 'ambulance', 'tone' => 'blue', 'phase' => 6, 'category' => 'ambulance_insurance'],
+            ['key' => 'claims_awaiting', 'label' => 'Claims Awaiting Company', 'value' => $claimsAwaiting, 'icon' => 'shield-check', 'tone' => 'amber', 'phase' => 6, 'category' => 'ambulance_insurance'],
+            ['key' => 'approved_unpaid', 'label' => 'Insurance Approved-Unpaid', 'value' => $approvedUnpaid, 'money' => true, 'icon' => 'shield-check', 'tone' => 'teal', 'phase' => 6, 'category' => 'ambulance_insurance'],
+            ['key' => 'policies_expiring', 'label' => 'Policies Expiring (30d)', 'value' => $policiesExpiring, 'icon' => 'file-clock', 'tone' => 'red', 'phase' => 6, 'category' => 'ambulance_insurance'],
         ];
+    }
+
+    /**
+     * Urgent KPI alerts for the dashboard strip — shown on every tab so
+     * critical items are never hidden behind a category. Derived from the
+     * already-computed KPI list (no extra queries); empty when all clear.
+     */
+    public function alerts(array $kpis): array
+    {
+        $routes = [
+            'emergency_critical' => 'emergency.index',
+            'vitals_overdue' => 'nursing.ward',
+            'low_stock' => 'pharmacy.medicines',
+            'inventory_low_stock' => 'inventory.index',
+        ];
+
+        $alerts = [];
+        foreach ($kpis as $kpi) {
+            if (! isset($routes[$kpi['key']]) || ! is_numeric($kpi['value']) || $kpi['value'] <= 0) {
+                continue;
+            }
+            $alerts[] = [
+                'key' => $kpi['key'],
+                'label' => $kpi['label'],
+                'value' => $kpi['value'],
+                'tone' => $kpi['tone'],
+                'route' => $routes[$kpi['key']],
+            ];
+        }
+
+        return $alerts;
     }
 
     public function charts(): array

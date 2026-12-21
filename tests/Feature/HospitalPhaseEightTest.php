@@ -259,6 +259,9 @@ test('role sweeps: key roles load their own menu pages and are blocked elsewhere
 // ---------------------------------------------------------------------------
 
 test('smoke flow: patient to appointment to OPD to invoice to payment', function () {
+    // Freeze to 08:00 so the 09:00 slot is always in the future (time-of-day proof).
+    $this->travelTo(now()->startOfDay()->addHours(8));
+
     $receptionist = p8User('Receptionist');
     $doctorUser = p8User('Doctor');
     $cashier = p8User('Cashier');
